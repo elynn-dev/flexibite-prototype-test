@@ -62,7 +62,7 @@ export function ListItem({
   const content = (
     <>
       {image && (
-        <span className={styles.image} style={{ background: imageBackground }}>
+        <span className={`${styles.image} ${typeof image === 'string' ? '' : styles.imageIcon}`} style={{ background: imageBackground }}>
           {typeof image === 'string' ? <img src={image} alt="" /> : image}
         </span>
       )}

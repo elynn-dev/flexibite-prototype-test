@@ -20,6 +20,11 @@
   background: #fff;
 }
 
+/* Swapped icon image components (pantry, recipe, spatula): their white fill is turned off */
+.imageIcon {
+  background: none;
+}
+
 .image img {
   display: block;
   width: 100%;
