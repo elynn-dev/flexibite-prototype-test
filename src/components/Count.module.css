@@ -1,0 +1,12 @@
+/* 16px circle in Icon/action, number in Label/Sm/Regular, text/on-action */
+.count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--icon-action);
+  font: 400 12px/15px var(--font-body);
+  color: var(--text-on-action);
+}

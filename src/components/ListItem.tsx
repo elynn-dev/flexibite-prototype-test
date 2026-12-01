@@ -8,12 +8,15 @@ import styles from './ListItem.module.css';
 interface ListItemProps {
   /** Figma "Label" text. */
   label: ReactNode;
-  /** Figma "image": the 48px picture (left out = image off). */
-  image?: string;
+  /** Figma "image": the 48px picture (left out = image off). A string is a photo; a node is a swapped-in
+   *  image component such as the pantry / recipe / spatula icons. */
+  image?: string | ReactNode;
   /** Colour behind the picture (Figma image styles put ingredient photos on #D1C0BB). */
   imageBackground?: string;
   /** Figma "icon": the meal-time shape before the label. */
   mealTime?: MealTime;
+  /** Figma "icon" swapped to another component (e.g. Count), in the 20px icon slot. */
+  icon?: ReactNode;
   /** Figma "link": link-small, variant outline-all. */
   link?: { label: string; onClick: () => void };
   /** Figma "icon-button": the 24px delete (close-x-exit) button. */
@@ -23,6 +26,8 @@ interface ListItemProps {
   disabled?: boolean;
   /** Instance override: no #F4F4F4 fill (rows sitting on a grey box). */
   noFill?: boolean;
+  /** Makes the whole row a button. */
+  onClick?: () => void;
   className?: string;
 }
 
@@ -35,31 +40,35 @@ export function ListItem({
   image,
   imageBackground,
   mealTime,
+  icon,
   link,
   onDelete,
   deleteLabel,
   disabled,
   noFill,
+  onClick,
   className,
 }: ListItemProps) {
   const cls = [
     styles.item,
     noFill && styles.noFill,
+    onClick && styles.clickable,
     disabled && styles.disabled,
     className,
   ]
     .filter(Boolean)
     .join(' ');
 
-  return (
-    <div className={cls}>
+  const content = (
+    <>
       {image && (
         <span className={styles.image} style={{ background: imageBackground }}>
-          <img src={image} alt="" />
+          {typeof image === 'string' ? <img src={image} alt="" /> : image}
         </span>
       )}
       <span className={styles.labelContainer}>
         {mealTime && <MealMarker meal={mealTime} size="md" />}
+        {icon && <span className={styles.icon}>{icon}</span>}
         <span className={styles.label}>{label}</span>
         {(link || onDelete) && (
           <span className={styles.actions}>
@@ -76,6 +85,14 @@ export function ListItem({
           </span>
         )}
       </span>
-    </div>
+    </>
+  );
+
+  return onClick ? (
+    <button type="button" className={cls} disabled={disabled} onClick={onClick}>
+      {content}
+    </button>
+  ) : (
+    <div className={cls}>{content}</div>
   );
 }

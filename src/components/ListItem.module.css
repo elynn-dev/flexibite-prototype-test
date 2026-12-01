@@ -9,8 +9,10 @@
   font-family: var(--font-body);
 }
 
-/* Image/meal-card/image: 48px picture on white */
+/* Image/meal-card/image: 48px picture on white (a swapped icon image sits centred in it) */
 .image {
+  display: grid;
+  place-items: center;
   flex: none;
   width: 48px;
   height: 48px;
@@ -38,6 +40,15 @@
   border-bottom: 0.703px solid var(--neutral-500);
 }
 
+/* icon slot: 20px box */
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 /* Label/Md/Regular, text/dark-green, fills the row */
 .label {
   flex: 1;
@@ -53,6 +64,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* As a button: no browser button look */
+.clickable {
+  padding: 0;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
 }
 
 /* icon-button (outline), 24px with the 24px close-x-exit icon */

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
+import { Count } from '../../components/Count';
 import { DataDisplay } from '../../components/DataDisplay';
+import { ListItem } from '../../components/ListItem';
 import { Icon, type IconName } from '../../components/Icon';
 import { MealMarker } from '../../components/MealTime';
 import type { DayKey, MealTime } from '../../data/types';
@@ -140,20 +142,11 @@ export function AssistantSheet() {
       {chip}
     </div>
   );
-  const promptChip = (icon: IconName, text: string, wide?: boolean) => (
-    <span className={`${styles.promptChip} ${wide ? styles.wide : ''}`}>
-      <span className={styles.promptIcon}>
-        <Icon name={icon} size={39} />
-      </span>
-      <span>{text}</span>
-    </span>
+  // What the user picked, shown at the top: Figma .list-items (image + label)
+  const promptChip = (icon: IconName, text: string) => (
+    <ListItem image={<Icon name={icon} size={39} />} label={text} />
   );
-  const mealChip = (
-    <span className={styles.mealChip}>
-      <img src={avocadoToast} alt="" />
-      <span>Avocado Toast</span>
-    </span>
-  );
+  const mealChip = <ListItem image={avocadoToast} label="Avocado Toast" />;
   const dateChip = date && (
     <div className={styles.dateChip}>
       <img src={avocadoToast} alt="" />
@@ -204,15 +197,7 @@ export function AssistantSheet() {
                 ['spatulaLg', 'Plan my prep ahead', null],
               ] as [IconName, string, Step | null][]
             ).map(([icon, text, to]) => (
-              <button key={text} type="button" className={styles.option} onClick={() => to && go(to)}>
-                <span className={styles.optionIcon}>
-                  <Icon name={icon} size={39} />
-                </span>
-                <span className={styles.optionLabel}>
-                  <span>{text}</span>
-                  <Icon name="chevronRight" size={24} />
-                </span>
-              </button>
+              <ListItem key={text} image={<Icon name={icon} size={39} />} label={text} onClick={() => to && go(to)} />
             ))}
           </div>
         </>
@@ -266,7 +251,7 @@ export function AssistantSheet() {
     case 'ideas':
       body = (
         <>
-          {topChip(promptChip('recipeLg', 'Suggested meal ideas', true))}
+          {topChip(promptChip('recipeLg', 'Suggested meal ideas'))}
           {step === 'ideas' && (
             <>
               <h2 className={styles.heading}>Here&rsquo;s your<br />suggested meal ideas</h2>
@@ -359,13 +344,7 @@ export function AssistantSheet() {
               <h2 className={styles.heading}>Here&rsquo;s what to prepare<br />ahead of time</h2>
               <div className={styles.prepSteps}>
                 {PREP_STEPS.map(([text, img], i) => (
-                  <div className={styles.prepStep} key={text}>
-                    <img src={img} alt="" />
-                    <span>
-                      <span className={styles.stepNumber}>{i + 1}</span>
-                      {text}
-                    </span>
-                  </div>
+                  <ListItem key={text} image={img} icon={<Count value={i + 1} />} label={text} />
                 ))}
               </div>
               <div className={styles.buttonRow}>
