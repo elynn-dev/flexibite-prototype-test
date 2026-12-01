@@ -156,10 +156,10 @@
   cursor: default;
 }
 
-/* type=edit: 46px photo, 12px gap, then the underlined quantity block; 8px right padding */
+/* type=edit: 46px photo, 12px gap, then the underlined quantity block; 8px right padding. Hugs (218px);
+   stretches when its parent makes it fill. */
 .edit {
   display: flex;
-  width: 100%;
   padding-right: 8px;
   background: var(--surface-default-secondary);
 }
@@ -181,13 +181,20 @@
 
 /* quantity-stock-container: 1px #343231 line under it, stock chip at the right */
 .stock {
-  flex: 1;
+  flex: 1 0 152px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   align-self: stretch;
   min-width: 0;
   border-bottom: 1px solid var(--border-default);
+}
+
+/* label component: meal-time shape and title, 4px apart */
+.labelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* quantity-container: 4px top padding, 3px between the name and the select */

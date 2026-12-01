@@ -147,17 +147,17 @@ export function AssistantSheet() {
     <ListItem image={<Icon name={icon} size={39} />} label={text} />
   );
   const mealChip = <ListItem image={avocadoToast} label="Avocado Toast" />;
+  // selected-date-1: Figma data-display (type=edit) with the meal photo, meal-time + date, and ×
   const dateChip = date && (
-    <div className={styles.dateChip}>
-      <img src={avocadoToast} alt="" />
-      <span className={styles.dateMarker}>
-        <MealMarker meal={date.meal} size="md" />
-      </span>
-      <span className={styles.dateText}>{chipLabel(date.day)}</span>
-      <button type="button" aria-label={`Remove ${chipLabel(date.day)}`} onClick={removeDate}>
-        <Icon name="closeAgent" size={20} />
-      </button>
-    </div>
+    <DataDisplay
+      type="edit"
+      className={styles.dateChip}
+      image={avocadoToast}
+      marker={<MealMarker meal={date.meal} size="md" />}
+      label={chipLabel(date.day)}
+      onRemove={removeDate}
+      removeLabel={`Remove ${chipLabel(date.day)}`}
+    />
   );
   const question = <h2 className={styles.heading}>Which days would you<br />like to plan meals for?</h2>;
   const dayPicker = (
@@ -231,8 +231,8 @@ export function AssistantSheet() {
               <div className={styles.pantryRows}>
                 {pantryTab === 'storage' && (
                   <>
-                    <DataDisplay type="edit" image={avocadoPhoto} label="Avocado" quantity={1} unit="Whole" chip="Added recently" />
-                    <DataDisplay type="edit" image={onionPhoto} label="Onion" quantity={4} unit="Whole" />
+                    <DataDisplay type="edit" className={styles.pantryRow} image={avocadoPhoto} label="Avocado" quantity={1} unit="Whole" chip="Added recently" />
+                    <DataDisplay type="edit" className={styles.pantryRow} image={onionPhoto} label="Onion" quantity={4} unit="Whole" />
                   </>
                 )}
               </div>

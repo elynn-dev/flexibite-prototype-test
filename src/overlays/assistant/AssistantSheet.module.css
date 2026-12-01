@@ -177,48 +177,14 @@
   opacity: 0.75;
 }
 
+/* selected-date-1 hugs its content (data-display edit) */
 .dateChip {
-  display: flex;
-  align-items: center;
-  background: var(--surface-desk);
-  color: var(--text-action);
-  font: 400 14px/16px var(--font-body);
-}
-
-.dateChip {
-  width: 188px;
-  height: 46px;
-}
-
-.dateChip > img {
-  width: 46px;
-  height: 46px;
   flex: none;
-  object-fit: cover;
 }
 
-.dateMarker {
-  margin-left: 12px;
-}
-
-.dateText {
-  flex: 1;
-  margin-left: 4px;
-}
-
-.dateChip button img {
-  width: 20px;
-  height: 20px;
-}
-
-.dateChip button {
-  width: 20px;
-  height: 20px;
-  margin-right: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+/* Pantry rows fill the width (Figma planned-meal-container) */
+.pantryRow {
+  width: 100%;
 }
 
 .dateWrap {

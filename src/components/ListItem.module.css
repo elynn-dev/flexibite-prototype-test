@@ -54,12 +54,12 @@
   height: 20px;
 }
 
-/* Label/Md/Regular, text/dark-green, fills the row */
+/* Body/Regular 14, text/dark-green, fills the row */
 .label {
   flex: 1;
   min-width: 0;
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
+  font: 400 14px/18px var(--font-body);
+  letter-spacing: 0;
   color: var(--text-dark-green);
 }
 

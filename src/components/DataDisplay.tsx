@@ -14,7 +14,7 @@ interface DataDisplayProps {
   image?: string;
   /** How the 24px picture is zoomed inside its box (Figma crop). */
   imageStyle?: CSSProperties;
-  /** Shown between the picture and the label (e.g. the meal-time shape). */
+  /** The meal-time shape before the label (outline / transparent: after the picture; edit: in the label). */
   marker?: ReactNode;
   label: ReactNode;
   /** Medium 14 number (outline / transparent) or Regular 12 number (edit). */
@@ -69,7 +69,11 @@ export function DataDisplay({
         <span className={styles.photo}>{image && <img src={image} alt="" />}</span>
         <span className={styles.stock}>
           <span className={styles.quantityContainer}>
-            <span className={styles.label}>{label}</span>
+            {/* label component: optional meal-time shape, then the title, 4px apart */}
+            <span className={styles.labelRow}>
+              {marker}
+              <span className={styles.label}>{label}</span>
+            </span>
             {(quantity != null || unit != null) && (
               <span className={styles.option}>
                 {quantity != null && <span className={`${styles.optionQty} ${quantityClassName ?? ''}`}>{quantity}</span>}
