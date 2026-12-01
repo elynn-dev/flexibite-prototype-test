@@ -261,3 +261,24 @@
 .edit.disabled .option {
   color: var(--text-disabled);
 }
+
+/* selected-date-1 instance overrides (edit) */
+.edit.picked {
+  background: var(--surface-action-secondary);
+}
+
+.picked .photo {
+  background: #fff;
+}
+
+.picked .stock {
+  border-bottom: 0;
+}
+
+.picked .quantityContainer {
+  justify-content: center;
+}
+
+.edit.picked .label {
+  font-weight: 400;
+}

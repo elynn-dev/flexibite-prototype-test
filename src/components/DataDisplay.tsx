@@ -29,6 +29,9 @@ interface DataDisplayProps {
   /** Makes the whole display a button (e.g. a quick-pick day). */
   onClick?: () => void;
   pressed?: boolean;
+  /** Instance overrides on the AI agent's selected-date-1 (edit): #EEE fill, no line, title centred in
+   *  Label/Md/Regular, picture on white. */
+  picked?: boolean;
   className?: string;
 }
 
@@ -51,9 +54,10 @@ export function DataDisplay({
   removeLabel,
   onClick,
   pressed,
+  picked,
   className,
 }: DataDisplayProps) {
-  const cls = [styles.display, styles[type], disabled ? styles.disabled : '', onClick ? styles.clickable : '', className]
+  const cls = [styles.display, styles[type], disabled ? styles.disabled : '', onClick ? styles.clickable : '', picked ? styles.picked : '', className]
     .filter(Boolean)
     .join(' ');
 

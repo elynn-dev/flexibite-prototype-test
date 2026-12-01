@@ -159,10 +159,6 @@
   height: 48px;
 }
 
-.top > :last-child:not(.dateChip) {
-  flex: 1;
-  min-width: 0;
-}
 
 .back {
   width: 44px;

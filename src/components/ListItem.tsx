@@ -26,6 +26,11 @@ interface ListItemProps {
   disabled?: boolean;
   /** Instance override: no #F4F4F4 fill (rows sitting on a grey box). */
   noFill?: boolean;
+  /** Instance overrides on the AI agent's picked item at the top: #EEE fill, no line, 6px after the
+   *  picture, label container hugging with 6px right padding and its empty 77px link-button-container. */
+  picked?: boolean;
+  /** Instance override: label colour. */
+  labelColor?: string;
   /** Makes the whole row a button. */
   onClick?: () => void;
   className?: string;
@@ -46,12 +51,15 @@ export function ListItem({
   deleteLabel,
   disabled,
   noFill,
+  picked,
+  labelColor,
   onClick,
   className,
 }: ListItemProps) {
   const cls = [
     styles.item,
     noFill && styles.noFill,
+    picked && styles.picked,
     onClick && styles.clickable,
     disabled && styles.disabled,
     className,
@@ -69,8 +77,8 @@ export function ListItem({
       <span className={styles.labelContainer}>
         {mealTime && <MealMarker meal={mealTime} size="md" />}
         {icon && <span className={styles.icon}>{icon}</span>}
-        <span className={styles.label}>{label}</span>
-        {(link || onDelete) && (
+        <span className={styles.label} style={{ color: labelColor }}>{label}</span>
+        {(link || onDelete || picked) && (
           <span className={styles.actions}>
             {link && (
               <Link variant="outline-all" className={styles.link} disabled={disabled} onClick={link.onClick}>

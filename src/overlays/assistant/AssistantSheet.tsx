@@ -144,13 +144,14 @@ export function AssistantSheet() {
   );
   // What the user picked, shown at the top: Figma .list-items (image + label)
   const promptChip = (icon: IconName, text: string) => (
-    <ListItem image={<Icon name={icon} size={39} />} label={text} />
+    <ListItem picked labelColor="#335c45" image={<Icon name={icon} size={39} />} label={text} />
   );
-  const mealChip = <ListItem image={avocadoToast} label="Avocado Toast" />;
+  const mealChip = <ListItem picked labelColor="var(--text-action)" image={avocadoToast} label="Avocado Toast" />;
   // selected-date-1: Figma data-display (type=edit) with the meal photo, meal-time + date, and ×
   const dateChip = date && (
     <DataDisplay
       type="edit"
+      picked
       className={styles.dateChip}
       image={avocadoToast}
       marker={<MealMarker meal={date.meal} size="md" />}

@@ -139,3 +139,25 @@
 .noFill:not(.disabled):hover {
   background: none;
 }
+
+.picked,
+.picked:not(.disabled):hover {
+  gap: 6px;
+  width: auto;
+  background: var(--surface-action-secondary);
+}
+
+.picked .labelContainer {
+  flex: none;
+  padding-right: 6px;
+  border-bottom: 0;
+}
+
+.picked .label {
+  flex: none;
+}
+
+.picked .actions {
+  width: 77px;
+  height: 32px;
+}
