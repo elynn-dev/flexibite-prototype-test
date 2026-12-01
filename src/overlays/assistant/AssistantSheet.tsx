@@ -177,7 +177,6 @@ export function AssistantSheet() {
           <DataDisplay
             key={day}
             className={date?.day === day ? styles.on : undefined}
-            marker={<span className={styles.lunch}><i /></span>}
             label={label}
             pressed={date?.day === day}
             onClick={() => pickDate(day)}

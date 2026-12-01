@@ -54,10 +54,15 @@
   max-width: none;
 }
 
-/* Label/Md */
+/* title: Label/Md/Regular (outline, transparent) */
 .label {
-  font: 500 14px/16px var(--font-body);
+  font: 400 14px/16px var(--font-body);
   letter-spacing: -0.14px;
+}
+
+/* edit: label in Label/Md/Medium */
+.edit .label {
+  font-weight: 500;
 }
 
 /* quantity-unit: Label/Md/Medium number + Label/Xs/Regular unit, 4px apart */

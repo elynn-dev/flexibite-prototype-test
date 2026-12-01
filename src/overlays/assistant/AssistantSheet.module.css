@@ -478,21 +478,6 @@
   overflow-x: auto;
 }
 
-/* meal-time: 12px lunch square in a 20px box */
-.lunch {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-
-.lunch i {
-  width: 12px;
-  height: 12px;
-  background: var(--meal-time-lunch);
-}
-
 /* Figma data-display (type=outline) at 40px */
 .quickDays > * {
   height: 40px;
