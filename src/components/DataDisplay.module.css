@@ -9,10 +9,10 @@
   color: var(--text-action);
 }
 
-/* type=outline: pill, 1px #343231 line, 16px sides, 6px top/bottom (the line sits inside) */
+/* type=outline: pill, 0.7px Border/default-secondary line inside, 16px sides, 6px top/bottom */
 .outline {
-  padding: 5px 15px;
-  border: 1px solid var(--border-action);
+  padding: 5.3px 15.3px;
+  border: 0.7px solid var(--border-default-secondary);
   border-radius: 30px;
   background: var(--surface-default-secondary);
 }
@@ -20,8 +20,8 @@
 /* type=transparent: 40px row with a line under it */
 .transparent {
   height: 40px;
-  padding: 8px 0 7px;
-  border-bottom: 1px solid var(--border-action);
+  padding: 8px 0 7.3px;
+  border-bottom: 0.7px solid var(--border-default-secondary);
   background: var(--surface-default-secondary);
 }
 
@@ -179,7 +179,7 @@
   object-fit: cover;
 }
 
-/* quantity-stock-container: 1px #343231 line under it, stock chip at the right */
+/* quantity-stock-container: 0.7px Border/default-secondary line under it, stock chip at the right */
 .stock {
   flex: 1 0 152px;
   display: flex;
@@ -187,7 +187,7 @@
   justify-content: space-between;
   align-self: stretch;
   min-width: 0;
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: 0.7px solid var(--border-default-secondary);
 }
 
 /* label component: meal-time shape and title, 4px apart */

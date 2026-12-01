@@ -473,7 +473,7 @@
   gap: 11px;
 }
 
-/* Figma search bar: 48px, #D6D6D6 line, 20px icon, Label/Md/Regular */
+/* Figma search bar: 48px, Border/default-secondary line, 20px icon, Label/Md/Regular */
 .ingSearchBar {
   display: flex;
   align-items: center;
