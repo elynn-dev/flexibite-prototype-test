@@ -119,3 +119,8 @@
 .cell:disabled i {
   background: var(--neutral-500);
 }
+
+/* inactive: stays in state=default, no hover / click */
+.inactive {
+  pointer-events: none;
+}

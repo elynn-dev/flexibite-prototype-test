@@ -13,6 +13,8 @@ interface MealCellProps {
   /** Keep the photo open (the meal whose recipe panel is open). */
   open?: boolean;
   disabled?: boolean;
+  /** Shown in state=default but does nothing on hover or click (its recipe has no content yet). */
+  inactive?: boolean;
   onClick?: () => void;
 }
 
@@ -20,11 +22,12 @@ interface MealCellProps {
  * Figma "meal-card" type=card-cell (layout=horizontal, size=lg): a meal in a web calendar day.
  * 140 × 28 with the meal-time shape and name; on hover it grows to show the photo (128 × 78).
  */
-export function MealCell({ meal, label, image, crop, open, disabled, onClick }: MealCellProps) {
+export function MealCell({ meal, label, image, crop, open, disabled, inactive, onClick }: MealCellProps) {
   return (
     <button
       type="button"
-      className={`${styles.cell} ${open ? styles.open : ''}`}
+      className={`${styles.cell} ${open ? styles.open : ''} ${inactive ? styles.inactive : ''}`}
+      tabIndex={inactive ? -1 : undefined}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
@@ -47,7 +50,14 @@ export function MealCell({ meal, label, image, crop, open, disabled, onClick }: 
 /** Figma "meal-card" type=card-cell, state=no label: just the 12px meal-time shape. */
 export function MealCellDot({ meal, onClick, label }: { meal: MealTime; label: string; onClick?: () => void }) {
   return (
-    <button type="button" className={`${styles.cell} ${styles.square}`} onClick={onClick} aria-label={label}>
+    <button
+      type="button"
+      // Without an action it stays as it is (no hover), like MealCell inactive.
+      className={`${styles.cell} ${styles.square} ${onClick ? '' : styles.inactive}`}
+      tabIndex={onClick ? undefined : -1}
+      onClick={onClick}
+      aria-label={label}
+    >
       <span className={styles.container}>
         <MealMarker meal={meal} size="xs" />
       </span>
