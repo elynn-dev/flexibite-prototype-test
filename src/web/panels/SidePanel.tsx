@@ -48,3 +48,8 @@ export function SidePanel({
     </aside>
   );
 }
+
+/** The panel's sticky bottom bar, for content that renders its own footer (last child of the panel). */
+export function SidePanelFooter({ children }: { children: ReactNode }) {
+  return <div className={styles.footer}>{children}</div>;
+}

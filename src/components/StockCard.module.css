@@ -1,0 +1,165 @@
+/* Figma Components → Card → stock (orientation=vertical, location=in-pantry). */
+/* size=sm: 104 wide, 8px padding (no bottom), 8px gap, button drop shadow */
+.stock {
+  position: relative;
+  flex: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 104px;
+  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
+}
+
+.stockOpen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 8px 8px 0;
+  border: 0;
+  background: var(--surface-default-secondary);
+  text-align: left;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+.stockOpen:hover {
+  background: var(--surface-action-hover-light);
+}
+
+.stockOpen:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 4px;
+}
+
+/* image container: 88px photo on the ingredient colour (#D1C0BB) */
+.stockImage {
+  display: block;
+  width: 88px;
+  height: 88px;
+  background: var(--ingredient-bg);
+}
+
+.stockImage img {
+  display: block;
+  -webkit-user-drag: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Body/Regular 14: DM Serif Display 14/18, 0.28 tracking. 8px under the image. */
+.stockName {
+  margin-top: 8px;
+  font: 400 14px/18px var(--font-display);
+  letter-spacing: 0.28px;
+  white-space: nowrap;
+  color: var(--surface-action);
+}
+
+/* quantity-container: 4.622px under the name, 13.867px bottom padding, 18px row */
+.stockQty {
+  display: flex;
+  align-items: center;
+  gap: 4.622px;
+  min-height: 18px;
+  margin-top: 4.622px;
+  margin-bottom: 13.867px;
+  font: 400 11.556px/15.022px var(--font-body);
+  color: var(--neutral-500);
+  white-space: nowrap;
+}
+
+.stockQty b {
+  font: 500 13.867px/17.333px var(--font-body);
+  color: var(--text-action);
+}
+
+/* "Plenty": Label/Xs/Regular, black. The row is as tall as the 15px delete icon. */
+.stockQty .plenty {
+  font: 400 10px/13px var(--font-body);
+  color: var(--text-action);
+}
+
+.stock:has(.plenty) .stockQty {
+  min-height: 15.095px;
+}
+
+.stockQty .highlight {
+  color: var(--red-200);
+}
+
+/* delete: 15.095px icon at the right of the quantity row (8px card padding) */
+.stockDelete {
+  position: absolute;
+  right: 8px;
+  bottom: 13.867px;
+  display: grid;
+  place-items: center;
+  width: 15.095px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.stock:has(.plenty) .stockDelete {
+  height: 15.095px;
+}
+
+.stockDelete:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* The card being moved stays in its row as a faded spot */
+.lifted {
+  opacity: 0.3;
+}
+
+/* size=lg (web pantry): 160 wide, 12px padding (no bottom), 136px photo, 12px under it */
+.lg {
+  width: 160px;
+}
+
+.lg .stockOpen {
+  padding: 12px 12px 0;
+}
+
+.lg .stockImage {
+  width: 136px;
+  height: 136px;
+}
+
+/* Heading/H6, text/default-secondary, 12px under the image */
+.lg .stockName {
+  margin-top: 12px;
+  font: 400 21px/25px var(--font-display);
+  letter-spacing: 0.42px;
+  color: var(--text-default-secondary);
+}
+
+/* quantity-container: 8px under the name, 24px bottom padding; Label/Lg/Medium + Label/Md/Regular caption */
+.lg .stockQty {
+  gap: 4px;
+  min-height: 24px;
+  margin-top: 8px;
+  margin-bottom: 24px;
+  font: 400 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+  color: var(--text-caption);
+}
+
+.lg .stockQty b {
+  font: 500 16px/21px var(--font-body);
+  letter-spacing: -0.16px;
+  color: var(--text-default-secondary);
+}
+
+/* delete: 24px at the right of the quantity row (12px card padding) */
+.lg .stockDelete {
+  right: 12px;
+  bottom: 24px;
+  width: 24px;
+  height: 24px;
+}

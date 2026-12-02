@@ -18,7 +18,7 @@
   /* Text */
   --text-action: #000000;
   --text-default-secondary: #343231;
-  --text-caption: #343231;
+  --text-caption: #93918b; /* Figma Text/caption → Neutral/500 */
   --text-dark-green: #1f281a;
   --text-heading: #1b1b1b;
   --text-on-action: #ffffff;

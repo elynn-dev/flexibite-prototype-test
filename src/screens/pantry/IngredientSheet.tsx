@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Stepper } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
@@ -91,8 +91,18 @@ export function IngredientSheet({ item, location, pantry, onClose, onSave, onDel
   );
 }
 
-/** Figma "Default" ingredient page. */
-function IngredientForm({ item, onSave, onDelete }: { item: PantryItem; onSave: (item: PantryItem) => void; onDelete: () => void }) {
+interface IngredientFormProps {
+  item: PantryItem;
+  onSave: (item: PantryItem) => void;
+  onDelete: () => void;
+  /** Replaces the sheet's padding round the content (the web panel has its own). */
+  mainClassName?: string;
+  /** Wraps the Save button: the sheet's footer by default, the web panel's sticky footer there. */
+  footer?: (save: ReactNode) => ReactNode;
+}
+
+/** Figma "Default" ingredient page (phone sheet, web ingredient panel). */
+export function IngredientForm({ item, onSave, onDelete, mainClassName = styles.sheetMain, footer }: IngredientFormProps) {
   const [plenty, setPlenty] = useState(item.quantity < 0);
   const [quantity, setQuantity] = useState(Math.max(item.quantity, 0));
   const [where, setWhere] = useState<PantryLocation>(item.location);
@@ -102,7 +112,7 @@ function IngredientForm({ item, onSave, onDelete }: { item: PantryItem; onSave: 
 
   return (
     <>
-      <div className={styles.sheetMain}>
+      <div className={mainClassName}>
         <div className={styles.sheetInfo}>
           <div className={styles.sheetImage}>
             <img src={item.image} alt="" />
@@ -165,15 +175,15 @@ function IngredientForm({ item, onSave, onDelete }: { item: PantryItem; onSave: 
           </div>
         </div>
       </div>
-      <div className={styles.sheetFooter}>
+      {(footer ?? ((save) => <div className={styles.sheetFooter}>{save}</div>))(
         <Button
           variant="default"
           size="lg"
           onClick={() => onSave({ ...item, quantity: plenty ? -1 : quantity, unit: plenty ? '' : unit, location: where, shelf })}
         >
           Save
-        </Button>
-      </div>
+        </Button>,
+      )}
     </>
   );
 }

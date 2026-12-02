@@ -9,6 +9,7 @@ import { DayPanel } from './panels/DayPanel';
 import { JoinPanel } from './panels/JoinPanel';
 import { RecipePanel } from './panels/RecipePanel';
 import { WebHome } from './WebHome';
+import { WebPantry } from './pantry/WebPantry';
 import type { WebPanel } from './panels';
 import styles from './WebApp.module.css';
 
@@ -42,14 +43,15 @@ export function WebApp() {
 
   return (
     <div className={styles.app}>
-      {!agentOpen && (navOpen || tab !== 'home') && (
+      {!agentOpen && (navOpen || tab === 'ideas') && (
         <NavFab
           active={tab}
           onTab={(t) => {
-            if (t === 'home') {
-              setTab('home');
-              dispatch({ type: 'goHome' });
-            } else hint('The web Pantry isn’t built yet');
+            // Figma hides the rail on Home and Pantry once a page is picked.
+            setPanel(null);
+            setNavOpen(false);
+            setTab(t);
+            if (t === 'home') dispatch({ type: 'goHome' });
           }}
           onMakePlan={openAgent}
           onIdeas={() => hint('The web Meal ideas aren’t built yet')}
@@ -57,15 +59,19 @@ export function WebApp() {
         />
       )}
 
-      <WebHome
-        panel={panel}
-        onPanel={(p) => {
-          if (agentOpen) closeAgent();
-          setPanel(p);
-        }}
-        onMenu={() => setNavOpen((o) => !o)}
-        agent={agentOpen ? { picking: agentPicking, picked: agentPick?.day ?? null, onPick: (day) => setAgentPick({ day, meal: 'lunch' }) } : null}
-      />
+      {tab === 'pantry' ? (
+        <WebPantry onMenu={() => setNavOpen((o) => !o)} />
+      ) : (
+        <WebHome
+          panel={panel}
+          onPanel={(p) => {
+            if (agentOpen) closeAgent();
+            setPanel(p);
+          }}
+          onMenu={() => setNavOpen((o) => !o)}
+          agent={agentOpen ? { picking: agentPicking, picked: agentPick?.day ?? null, onPick: (day) => setAgentPick({ day, meal: 'lunch' }) } : null}
+        />
+      )}
 
       {agentOpen && (
         <AssistantSheet layout="panel" onClose={closeAgent} onPickingChange={setAgentPicking} calendarPick={agentPick} />

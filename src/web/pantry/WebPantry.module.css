@@ -1,0 +1,90 @@
+/* Figma main: 40px padding, header / title / section 24px apart */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 40px;
+}
+
+/* the ingredient panel (440) sits beside the page: the page is 1000 wide */
+.withPanel {
+  padding-right: calc(440px + 40px);
+}
+
+/* header: menu button, then the used-ingredient chips 16px apart */
+.header {
+  display: flex;
+  align-items: center;
+  height: 42px;
+}
+
+.usage {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* title-container: 24px top, 44px sides; Heading/H1 */
+.titleContainer {
+  padding: 24px 44px 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-default-secondary);
+}
+
+/* section-container: 44px sides, tabs / toolbar / stock 36px apart */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding: 0 44px;
+}
+
+/* tabs-container: tabs fill, the Recipes button 54px along */
+.tabsContainer {
+  display: flex;
+  align-items: center;
+  gap: 54px;
+}
+
+.tabs {
+  flex: 1;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.searchOrder {
+  display: flex;
+  gap: 8px;
+}
+
+/* stock-row: 16px between cards, 36px under them, a 1px Neutral/500 line; rows after the first 12px down */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  /* Figma draws the line inside the row's 36px bottom padding */
+  padding-bottom: 35px;
+  border-bottom: 1px solid var(--neutral-500);
+}
+
+.row + .row {
+  padding-top: 12px;
+}
+
+/* snack-bar: full width at the bottom, 8 / 44 padding */
+.snack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+}
