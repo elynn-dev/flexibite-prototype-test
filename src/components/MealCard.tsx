@@ -10,17 +10,20 @@ interface MealCardProps {
   crop?: ImageCrop;
   onClick?: () => void;
   disabled?: boolean;
+  /** Figma type: default (Label/Lg/Medium name) or card-panel (web side panel, Body/Regular 16 name, Button shadow). */
+  type?: 'default' | 'card-panel';
 }
 
 /** Figma "meal-card" (horizontal): 74px photo + recipe name. */
-export function MealCard({ name, image, crop, onClick, disabled }: MealCardProps) {
+export function MealCard({ name, image, crop, onClick, disabled, type = 'default' }: MealCardProps) {
+  const panel = type === 'card-panel';
   return (
-    <button type="button" className={styles.card} onClick={onClick} disabled={disabled} aria-label={name}>
+    <button type="button" className={`${styles.card} ${panel ? styles.cardPanel : ''}`} onClick={onClick} disabled={disabled} aria-label={name}>
       <span className={styles.inner}>
         <span className={styles.photo}>
           <CroppedImage src={image} crop={crop} />
         </span>
-        <span className={`${styles.name} label-lg-medium`}>{name}</span>
+        <span className={`${styles.name} ${panel ? 'body-regular-16' : 'label-lg-medium'}`}>{name}</span>
       </span>
     </button>
   );

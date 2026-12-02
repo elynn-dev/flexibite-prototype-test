@@ -4,6 +4,9 @@ import bellOutline from './bell-outline.svg';
 import joinIn from './join-in.svg';
 import list from './list.svg';
 import monthlyCalendar from './monthly-calendar.svg';
+import doubleChevronRight from './double-chevron-right.svg';
+import share from './share.svg';
+import deleteIcon from './delete.svg';
 import arrowCircle from './arrow-circle.svg';
 import arrowIndicator from './arrow-indicator.svg';
 import arrowLeft from './arrow-left.svg';
@@ -95,6 +98,9 @@ import viewToggleWeekly from './view-toggle-weekly.svg';
 import viewToggle from './view-toggle.svg';
 
 export const icons = {
+  delete: deleteIcon,
+  doubleChevronRight,
+  share,
   addWhite,
   bellOutline,
   joinIn,

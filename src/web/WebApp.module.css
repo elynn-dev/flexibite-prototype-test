@@ -4,3 +4,11 @@
   min-height: 100vh;
   background: var(--surface-page);
 }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 20;
+  transform: translateX(-50%);
+}

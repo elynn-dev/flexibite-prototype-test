@@ -14,10 +14,13 @@ export function MealMarker({ meal, size = 'sm' }: { meal: MealTime; size?: 'xs' 
   );
 }
 
-/** Figma "meal-time": shape + "Breakfast" / "Lunch" / "Dinner". */
-export function MealTimeLabel({ meal, text, className }: { meal: MealTime; text?: string; className?: string }) {
+/**
+ * Figma "meal-time": shape + "Breakfast" / "Lunch" / "Dinner".
+ * size "sm" is the "Meal time" label on the web planned-meals panel (Label/Sm/Regular).
+ */
+export function MealTimeLabel({ meal, text, size = 'md', className }: { meal: MealTime; text?: string; size?: 'sm' | 'md'; className?: string }) {
   return (
-    <div className={`${styles.label} label-md-regular ${className ?? ''}`}>
+    <div className={`${styles.label} ${size === 'sm' ? 'label-sm-regular' : 'label-md-regular'} ${className ?? ''}`}>
       <MealMarker meal={meal} size="md" />
       {text ?? MEAL_LABEL[meal]}
     </div>

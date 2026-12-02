@@ -1,0 +1,156 @@
+/* Recipe content shared by the phone recipe screen and the web recipe panel. */
+/* Title, tags and photo */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 40px;
+}
+
+.title h1 {
+  flex: 1;
+  margin: 0;
+  color: var(--text-heading);
+}
+
+/* 40px tall including the top and bottom lines, as in Figma */
+.info {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--text-action);
+  border-bottom: 1px solid var(--text-action);
+}
+
+/* Chip on the page background; the plain ones drop the border */
+.info .infoChip {
+  background: transparent;
+  border-color: var(--text-action);
+}
+
+.info .plain {
+  border-color: transparent;
+}
+
+/* Figma recipe-image-container: 163px photo (246px in the web panel), upload button in the bottom-right (6px / 8px in) */
+.photo {
+  position: relative;
+  height: var(--recipe-photo-height, 163px);
+  background: #fff;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Figma upload-button: 24px, 0.857px line, 5.143px padding, 13.7px plus */
+.upload {
+  position: absolute;
+  right: 6px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0.857px solid var(--border-default);
+  background: none;
+  box-shadow: 0 13.714px 23.314px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.upload:hover {
+  background: var(--surface-action-hover-light);
+}
+
+.upload:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Steps, Ingredients, Note */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.steps {
+  padding: 10px 0;
+}
+
+.ingredients {
+  display: flex;
+  flex-direction: column;
+  /* Figma serving-pantry: rows start 18px under the select and leave 18px below */
+  gap: 18px;
+  padding-bottom: 18px;
+}
+
+/* The ingredient cards scroll sideways and their shadows need room. */
+.pantry {
+  margin: -8px calc(-1 * var(--space-page)) -40px;
+  padding: 8px var(--space-page) 40px;
+  overflow-x: auto;
+}
+
+.pantryRows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: max-content;
+}
+
+.pantryRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.addIngredient {
+  width: 44px;
+  padding: 0;
+  box-shadow: var(--shadow-card);
+}
+
+.note {
+  width: 100%;
+  height: 146px;
+  padding: 24px;
+  border: 1px solid var(--border-muted);
+  background: var(--surface-page);
+  color: var(--text-default-secondary);
+  resize: none;
+}
+
+.note::placeholder {
+  color: var(--neutral-500);
+}
+
+.note:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+

@@ -1,0 +1,8 @@
+/* Figma card-detail: 48px between sections, photo 246px tall. */
+.detail {
+  --recipe-photo-height: 246px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-bottom: 24px;
+}

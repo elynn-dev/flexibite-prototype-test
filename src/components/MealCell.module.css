@@ -41,7 +41,7 @@
   overflow: hidden;
 }
 
-/* state=hover / focus: Surface/action-hover-light, Neutral/600 label, photo shown */
+/* state=hover / focus (and the meal whose recipe is open, as in Figma L2): Surface/action-hover-light, Neutral/600 label, photo shown */
 .cell:hover:not(:disabled) .container,
 .cell:focus-visible .container,
 .open .container {
@@ -49,7 +49,8 @@
 }
 
 .cell:hover:not(:disabled) .label,
-.cell:focus-visible .label {
+.cell:focus-visible .label,
+.open .label {
   color: var(--text-action-hover);
 }
 
@@ -66,8 +67,7 @@
   box-shadow: var(--shadow-pressed);
 }
 
-.cell:active:not(:disabled) .label,
-.open .label {
+.cell:active:not(:disabled) .label {
   color: var(--text-action);
 }
 

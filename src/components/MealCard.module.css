@@ -75,6 +75,21 @@
   color: var(--text-disabled);
 }
 
+/* type=card-panel: Figma "Button" effect (0 16 27.2 10 @10%), pressed 0 4 24.2 5 @2% */
+.cardPanel .inner {
+  filter: none;
+  box-shadow: var(--shadow-button-large);
+}
+
+.cardPanel:active .inner {
+  filter: none;
+  box-shadow: var(--shadow-pressed);
+}
+
+.cardPanel:disabled .inner {
+  box-shadow: none;
+}
+
 /* Vertical tile */
 .tile {
   position: relative;

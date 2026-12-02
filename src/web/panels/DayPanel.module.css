@@ -1,0 +1,62 @@
+/* Figma planned-info: the planned list, then "Here's what to prepare" further down (119px gap). */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 119px;
+  padding-bottom: 24px;
+}
+
+.info h2 {
+  margin: 0;
+  color: var(--text-action);
+}
+
+.planned {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.meal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.prepare {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Figma button-container: keep row, then the bin and Done on the right (24px apart). */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.keep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.keepText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  color: #343131;
+}
+
+.hint {
+  color: #7a7873;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
