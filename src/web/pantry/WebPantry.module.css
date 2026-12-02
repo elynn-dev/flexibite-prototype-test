@@ -6,11 +6,9 @@
   gap: 24px;
   min-width: 0;
   padding: 40px;
-}
-
-/* the ingredient panel (440) sits beside the page: the page is 1000 wide */
-.withPanel {
-  padding-right: calc(440px + 40px);
+  /* an open side panel or the AI agent sits beside the page (PushPanel) */
+  padding-right: calc(40px + var(--panel-push));
+  transition: padding-right var(--panel-duration) var(--panel-ease);
 }
 
 /* header: menu button, then the used-ingredient chips 16px apart */

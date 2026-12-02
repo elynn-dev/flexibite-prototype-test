@@ -6,9 +6,13 @@
   flex: 1;
   min-width: 0;
   padding: 40px;
+  /* an open side panel or the AI agent sits beside the page (PushPanel) */
+  padding-right: calc(40px + var(--panel-push));
+  transition: padding-right var(--panel-duration) var(--panel-ease);
 }
 
-/* Create a plan in calendar edit mode: the 440 panel sits beside the page instead of over it */
-.pushed {
-  padding-right: calc(440px + 40px);
+/* L1 · Home(yearly): the page fills the window and the months scroll inside it */
+.yearly {
+  height: 100vh;
+  padding-bottom: 0;
 }

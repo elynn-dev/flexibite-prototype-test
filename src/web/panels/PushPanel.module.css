@@ -1,0 +1,53 @@
+/* Fixed on the right; the page makes room for it through --panel-push (see web.css). */
+.frame {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+}
+
+/* Slides in from the right edge, on the same curve the page uses to make room */
+.slide {
+  animation: slideIn var(--panel-duration) var(--panel-ease) both;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* Drag area over the panel's left line */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.handle:hover::after,
+.active::after {
+  background: var(--neutral-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation-duration: 0.01s;
+  }
+}

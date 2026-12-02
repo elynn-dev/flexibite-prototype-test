@@ -439,14 +439,15 @@
 
 /* ---- layout=panel: the web AI-agent column (Figma AI-agent-1…5) ----
    497 wide, 1px Neutral/500 line on the left, padding 40 / 48 / 145 / 44, 36px under the header.
-   The conversation sits at the bottom of the column and scrolls when it is taller. */
+   The conversation sits at the bottom of the column and scrolls when it is taller.
+   It fills the web PushPanel that places, slides and sizes it. */
 .panel {
   --space-page: 44px;
-  flex: none;
-  width: 497px;
-  height: 100vh;
-  position: sticky;
-  top: 0;
+  /* ease-out-quint */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   outline: 0;
   border-left: 1px solid var(--neutral-500);
@@ -490,7 +491,44 @@
   display: flex;
   flex-direction: column;
   gap: 72px;
-  animation: reveal 0.4s cubic-bezier(0, 0, 0.58, 1) both;
+}
+
+/* A new message eases in part by part (the user's pick, then the reply's blocks): a soft ease-out
+   that starts quick and settles slowly, instead of the near-linear curve. */
+.webMessage > .userChip,
+.webBody > * {
+  animation: settle 0.7s var(--ease-settle) both;
+}
+
+.webMessage > :not(:first-child) > :first-child {
+  animation-delay: 0.12s;
+}
+.webBody > :nth-child(2) {
+  animation-delay: 0.22s;
+}
+.webBody > :nth-child(3) {
+  animation-delay: 0.32s;
+}
+.webBody > :nth-child(n + 4) {
+  animation-delay: 0.42s;
+}
+.webMessage > .userChip:last-child:not(:first-child) {
+  animation-delay: 0.5s;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webMessage > .userChip,
+  .webBody > * {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
 }
 
 .webBody > .heading:first-child {
@@ -509,12 +547,4 @@
   flex-direction: column;
   gap: 16px;
   margin-top: 72px;
-}
-
-/* Web: the agent column lies over the calendar until the calendar button pushes it aside */
-.overlay {
-  position: fixed;
-  top: 0;
-  right: 0;
-  z-index: 10;
 }

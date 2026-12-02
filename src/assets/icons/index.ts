@@ -4,6 +4,7 @@ import bellOutline from './bell-outline.svg';
 import joinIn from './join-in.svg';
 import list from './list.svg';
 import monthlyCalendar from './monthly-calendar.svg';
+import yearlyCalendar from './yearly-calendar.svg';
 import doubleChevronRight from './double-chevron-right.svg';
 import share from './share.svg';
 import deleteIcon from './delete.svg';
@@ -114,6 +115,7 @@ export const icons = {
   joinIn,
   list,
   monthlyCalendar,
+  yearlyCalendar,
   arrowCircle,
   arrowIndicator,
   arrowLeft,

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { PushPanel } from './PushPanel';
 import styles from './SidePanel.module.css';
 
 interface SidePanelProps {
@@ -19,7 +20,8 @@ interface SidePanelProps {
   footer?: ReactNode;
 }
 
-/** Figma web "card-detail panel": a column on the right over the main area, with a left line. */
+/** Figma web "card-detail panel": a column on the right that pushes the main area aside, with a left line.
+ *  It slides in and its left edge can be dragged (PushPanel); `width` is the Figma width it opens at. */
 export function SidePanel({
   width = 440,
   gap = 36,
@@ -32,7 +34,6 @@ export function SidePanel({
   footer,
 }: SidePanelProps) {
   const style = {
-    width,
     gap,
     paddingLeft: padLeft,
     paddingRight: padRight,
@@ -42,10 +43,12 @@ export function SidePanel({
     '--footer-padding': footerPadding,
   } as CSSProperties;
   return (
-    <aside className={styles.panel} style={style} aria-label={label}>
-      {children}
-      {footer && <div className={styles.footer}>{footer}</div>}
-    </aside>
+    <PushPanel id={`side-${width}`} width={width}>
+      <aside className={styles.panel} style={style} aria-label={label}>
+        {children}
+        {footer && <div className={styles.footer}>{footer}</div>}
+      </aside>
+    </PushPanel>
   );
 }
 

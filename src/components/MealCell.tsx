@@ -65,3 +65,12 @@ export function MealCellAdd({ onClick, label = 'Add a meal' }: { onClick?: () =>
     </button>
   );
 }
+
+/** Figma "meal-card" type=card-yearly, state=no label: the 12px meal-time shape on a 12px square (no shadow). */
+export function MealCellYearly({ meal, label }: { meal: MealTime; label: string }) {
+  return (
+    <span className={styles.yearly} role="img" aria-label={label}>
+      <MealMarker meal={meal} size="xs" />
+    </span>
+  );
+}

@@ -7,6 +7,7 @@ import { NavFab, type WebTab } from "./NavFab";
 import { CreatePlanPanel } from "./panels/CreatePlanPanel";
 import { DayPanel } from "./panels/DayPanel";
 import { JoinPanel } from "./panels/JoinPanel";
+import { PushPanel } from "./panels/PushPanel";
 import { RecipePanel } from "./panels/RecipePanel";
 import { WebHome } from "./WebHome";
 import { WebPantry } from "./pantry/WebPantry";
@@ -16,7 +17,7 @@ import styles from "./WebApp.module.css";
 
 /**
  * Desktop layout from the Figma "Web" page: the nav-fab rail (hidden on Home until the menu button
- * opens it), the main area, the AI-agent column beside it, and side panels over the right edge.
+ * opens it), the main area, and the AI-agent column or a side panel that pushes it aside on the right.
  */
 export function WebApp() {
   const { toast } = usePlanner();
@@ -25,6 +26,7 @@ export function WebApp() {
   const [navOpen, setNavOpen] = useState(false);
   const [panel, setPanelOnly] = useState<WebPanel>(null);
   const [planEdit, setPlanEdit] = useState(false);
+  const [calendarView, setCalendarView] = useState<"month" | "year">("month");
   const setPanel = useCallback((p: WebPanel) => {
     setPanelOnly(p);
     setPlanEdit(false);
@@ -68,6 +70,7 @@ export function WebApp() {
     setPanel(null);
     setNavOpen(false);
     setTab("home");
+    setCalendarView("month");
     window.scrollTo({ top: 0 });
   };
 
@@ -111,6 +114,8 @@ export function WebApp() {
             }}
             onMenu={() => setNavOpen((o) => !o)}
             planEdit={planEdit}
+            view={calendarView}
+            onView={setCalendarView}
             agent={
               agentOpen
                 ? {
@@ -124,12 +129,14 @@ export function WebApp() {
         )}
 
         {agentOpen && (
-          <AssistantSheet
-            layout="panel"
-            onClose={closeAgent}
-            onPickingChange={setAgentCalendar}
-            calendarPick={agentPick}
-          />
+          <PushPanel id="agent" width={497}>
+            <AssistantSheet
+              layout="panel"
+              onClose={closeAgent}
+              onPickingChange={setAgentCalendar}
+              calendarPick={agentPick}
+            />
+          </PushPanel>
         )}
 
         {panel?.kind === "recipe" && (

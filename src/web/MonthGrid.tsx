@@ -23,10 +23,12 @@ interface MonthGridProps {
   mode?: 'view' | 'edit';
   /** Days picked for the agent or the plan (dates mode=edit state=action). */
   picked?: DayKey[];
+  /** The monthly-calendar icon: switch to the yearly calendar. */
+  onYearly?: () => void;
 }
 
 /** Figma web "month": month-day heading, calendar icon, weekday letters and the 5-week grid. */
-export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd, mode = 'view', picked = [] }: MonthGridProps) {
+export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd, mode = 'view', picked = [], onYearly }: MonthGridProps) {
   const edit = mode === 'edit';
   const { plans } = usePlanner();
   // When a day gets too narrow for the 140px card-cell (plus the day's 10px sides), meals show as
@@ -50,7 +52,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
     <section className={styles.month}>
       <div className={styles.monthRow}>
         <MonthDay month={MONTH_SHORT[CALENDAR_MONTH]} heading="h1" />
-        <button type="button" className={styles.calendarIcon} aria-label="Monthly calendar">
+        <button type="button" className={styles.calendarIcon} aria-label="Monthly calendar, show the year" onClick={onYearly}>
           <img src={icons.monthlyCalendar} width={48} height={48} alt="" />
         </button>
       </div>

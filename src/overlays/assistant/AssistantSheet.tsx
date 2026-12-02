@@ -92,7 +92,7 @@ interface AssistantSheetProps {
   onClose?: () => void;
   /** panel: tells the page when the conversation is waiting for a day from the calendar (picking), and when
    *  the calendar button has put the calendar in edit mode beside the column (edit, Figma L1 · Home(edit)-2/3).
-   *  Otherwise the column lies over the calendar (Home(edit)-1). */
+   *  The column always sits beside the calendar (it pushes the page aside). */
   onPickingChange?: (state: { picking: boolean; edit: boolean }) => void;
   /** panel: a day picked on the web calendar; a new object each time. */
   calendarPick?: { day: DayKey; meal: MealTime } | null;
@@ -477,7 +477,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
       {!panel && <div className={`${styles.scrim} ${closing ? styles.fadeOut : ''}`} onClick={close} />}
       <section
         ref={sheetRef}
-        className={`${panel ? styles.panel : styles.sheet} ${panel && !(step === 'calendar' || step === 'dayPicked') ? styles.overlay : ''} ${closing ? styles.out : ''}`}
+        className={`${panel ? styles.panel : styles.sheet} ${closing ? styles.out : ''}`}
         role={panel ? 'complementary' : 'dialog'}
         aria-modal={panel ? undefined : true}
         aria-label="Plan a meal"

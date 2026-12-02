@@ -1,0 +1,104 @@
+/* Figma "month" row of L1 · Home(yearly): 44px sides, the year and the yearly-calendar icon at the bottom right */
+.year {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex: none;
+  padding: 0 44px;
+}
+
+.calendarIcon {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.calendarIcon:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Figma "months": 44px sides, rows 48px apart; it scrolls under the year row */
+.months {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: 0 44px 40px;
+  overflow-y: auto;
+}
+
+/* months-row: three months, 24px apart (408 wide each at 1440) */
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+/* month: month-row (56) and month-grid, 12px apart */
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.monthRow {
+  display: flex;
+  height: 56px;
+}
+
+/* month-grid: 339px tall, weekdays and weeks spread over it */
+.grid {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 339.2px;
+}
+
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* Weekday letters: the monthly Label/Sm/Medium scaled to 6.8px, Neutral/500 */
+.weekdays {
+  height: 13.07px;
+  overflow: hidden;
+}
+
+.weekdays span {
+  padding: 0 0 4.55px 13.07px;
+  font: 500 6.82px/8.52px var(--font-body);
+  color: var(--neutral-500);
+}
+
+/* A day: 0.57px Neutral/300 line on top, at least 62.5px tall */
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 62.5px;
+  padding: 3.41px 5.68px 4.55px;
+  border-top: 0.57px solid var(--border-disabled);
+}
+
+/* The dates instance (36 × 36, mode=view) scaled to 20 × 20 */
+.date {
+  display: block;
+  zoom: calc(20 / 36);
+}
+
+/* planned-meal-container: 20 wide under the date, card-yearly 2px apart */
+.meals {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 20px;
+}

@@ -51,7 +51,7 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
   };
 
   return (
-    <main className={`${styles.main} ${openItem || recipesOpen ? styles.withPanel : ''}`}>
+    <main className={styles.main}>
       <header className={styles.header}>
         <Button variant="outline" noStroke aria-label="Menu" onClick={onMenu}>
           <Icon name="list" size={20} />

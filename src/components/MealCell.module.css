@@ -8,14 +8,15 @@
   cursor: pointer;
 }
 
-/* card-container: 6px padding, 6px gap, Figma "Button" shadow */
+/* card-container: 6px padding, 6px gap, Figma "Button" shadow.
+   The Figma frame does not clip content, so Figma draws the effect without its 10px spread. */
 .container {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 6px;
   background: var(--surface-default-secondary);
-  box-shadow: var(--shadow-button-large);
+  box-shadow: var(--shadow-button-large-no-spread);
 }
 
 .labelRow {
@@ -105,17 +106,27 @@
 }
 
 .add .container,
-.add:hover .container {
+.add:hover:not(:disabled) .container,
+.add:focus-visible .container,
+.add:active:not(:disabled) .container {
   background: var(--surface-action-hover);
 }
 
 /* state=add has no drop shadow */
 .add .container,
-.add:active .container {
+.add:active:not(:disabled) .container {
   box-shadow: none;
 }
 
 /* Figma disabled: the meal-time shape turns Neutral/500. */
 .cell:disabled i {
   background: var(--neutral-500);
+}
+
+/* type=card-yearly, state=no label: 12 × 12, Surface/default-secondary, no effects */
+.yearly {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--surface-default-secondary);
 }

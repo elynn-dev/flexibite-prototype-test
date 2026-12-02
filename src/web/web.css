@@ -3,3 +3,19 @@ body {
   padding: 0;
   background: var(--surface-page);
 }
+
+/* Side panels and the AI agent push the page aside: PushPanel sets --panel-push to its width,
+   pages add it to their right padding and follow on the same curve as the panel sliding in. */
+:root {
+  --panel-push: 0px;
+  --panel-duration: 0.5s;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* While a panel edge is dragged the page follows the pointer directly */
+html.panel-dragging,
+html.panel-dragging * {
+  cursor: col-resize !important;
+  user-select: none;
+  transition: none !important;
+}
