@@ -109,6 +109,12 @@
   background: var(--surface-action-hover);
 }
 
+/* state=add has no drop shadow */
+.add .container,
+.add:active .container {
+  box-shadow: none;
+}
+
 /* Figma disabled: the meal-time shape turns Neutral/500. */
 .cell:disabled i {
   background: var(--neutral-500);

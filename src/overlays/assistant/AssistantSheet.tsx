@@ -5,7 +5,10 @@ import { DataDisplay } from '../../components/DataDisplay';
 import { ListItem } from '../../components/ListItem';
 import { Icon, type IconName } from '../../components/Icon';
 import { MealMarker } from '../../components/MealTime';
+import { MealCard } from '../../components/MealCard';
 import { PanelHeader } from '../../components/PanelHeader';
+import { SectionHeader } from '../../components/SectionHeader';
+import { RECIPES } from '../../data/recipes';
 import type { DayKey, MealTime } from '../../data/types';
 import { TODAY, addDays, chipLabel, fromKey, toKey } from '../../lib/dates';
 import { usePlannerDispatch } from '../../state/PlannerContext';
@@ -62,6 +65,11 @@ const MESSAGE: Record<Step, string> = {
   prep: 'prep',
 };
 
+/** Web: the day question, the calendar and the picked day stay one message. */
+const WEB_MESSAGE: Record<Step, string> = { ...MESSAGE, calendar: 'meal', dayPicked: 'meal' };
+
+const LOREM = 'loram sumloram sumloram sumloram sumloram sum';
+
 const QUICK_DAYS: [string, DayKey][] = [
   ['Today', TODAY],
   ['Tomorrow', toKey(addDays(fromKey(TODAY), 1))],
@@ -82,8 +90,10 @@ interface AssistantSheetProps {
   layout?: 'sheet' | 'panel';
   /** panel: closes the column (Escape, Finish planning). */
   onClose?: () => void;
-  /** panel: tells the page when the conversation is waiting for a day from the calendar. */
-  onPickingChange?: (picking: boolean) => void;
+  /** panel: tells the page when the conversation is waiting for a day from the calendar (picking), and when
+   *  the calendar button has put the calendar in edit mode beside the column (edit, Figma L1 · Home(edit)-2/3).
+   *  Otherwise the column lies over the calendar (Home(edit)-1). */
+  onPickingChange?: (state: { picking: boolean; edit: boolean }) => void;
   /** panel: a day picked on the web calendar; a new object each time. */
   calendarPick?: { day: DayKey; meal: MealTime } | null;
 }
@@ -91,7 +101,14 @@ interface AssistantSheetProps {
 export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, calendarPick }: AssistantSheetProps = {}) {
   const panel = layout === 'panel';
   const dispatch = usePlannerDispatch();
-  const [step, setStep] = useState<Step>('start');
+  const [step, setStepOnly] = useState<Step>('start');
+  // Web conversation: one entry per message, holding that message's latest step.
+  const [log, setLog] = useState<Step[]>(['start']);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const setStep = useCallback((to: Step) => {
+    setStepOnly(to);
+    setLog((l) => (l.length && WEB_MESSAGE[l[l.length - 1]] === WEB_MESSAGE[to] ? [...l.slice(0, -1), to] : [...l, to]));
+  }, []);
   const [history, setHistory] = useState<Step[]>([]);
   const [pantryTab, setPantryTab] = useState<'storage' | 'fridge' | 'freezer'>('storage');
   const [date, setDate] = useState<{ day: DayKey; meal: MealTime } | null>(null);
@@ -109,14 +126,23 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
   // Web: the day question (and calendar step) take a day picked on the page's month calendar.
   useEffect(() => {
-    onPickingChange?.(panel && (step === 'pickDay' || step === 'calendar'));
+    onPickingChange?.({
+      picking: panel && (step === 'pickDay' || step === 'calendar'),
+      edit: panel && (step === 'calendar' || step === 'dayPicked'),
+    });
   }, [panel, step, onPickingChange]);
 
   useEffect(() => {
     if (!calendarPick) return;
     setDate(calendarPick);
     setStep('dayPicked');
-  }, [calendarPick]);
+  }, [calendarPick, setStep]);
+
+  // Web: keep the newest message in view.
+  useEffect(() => {
+    const feed = feedRef.current;
+    if (panel && feed) feed.scrollTo({ top: feed.scrollHeight, behavior: 'smooth' });
+  }, [panel, log]);
 
   // Loading steps move on by themselves.
   useEffect(() => {
@@ -124,7 +150,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     if (!next) return;
     const t = setTimeout(() => setStep(next), 1000);
     return () => clearTimeout(t);
-  }, [step]);
+  }, [step, setStep]);
 
   useEffect(() => {
     sheetRef.current?.focus({ preventScroll: true });
@@ -163,6 +189,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     setDate(null);
     setStep('pickDay');
   };
+
+  const hint = (text: string) => () => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
 
   // --- Building blocks ------------------------------------------------------
   const topChip = (chip: ReactNode) => (
@@ -212,11 +240,18 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
   );
 
   // --- Steps ----------------------------------------------------------------
+  /**
+   * One "message": what the user picked (chip), the reply (body) and, on the web, the picked date
+   * under the day question (after). `prev` is the message before it in the web conversation.
+   */
+  const render = (s: Step, prev?: Step) => {
   let body: ReactNode;
+  let chip: ReactNode;
+  let after: ReactNode;
   let inputLabel = '';
   let placeholder = 'Enter a message';
 
-  switch (step) {
+  switch (s) {
     case 'start':
       body = (
         <>
@@ -240,10 +275,10 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     case 'pantry':
       inputLabel = 'Anything else to add?';
       placeholder = 'Type ingredients';
-      body = (
+      chip = promptChip('pantryLg', 'Check my pantry');
+      body = s === 'pantry' && (
         <>
-          {topChip(promptChip('pantryLg', 'Check my pantry'))}
-          {step === 'pantry' && (
+          {(
             <>
               <h2 className={styles.heading}>Here&rsquo;s what you have<br />in your pantry</h2>
               <div className={styles.tabs} role="tablist">
@@ -281,10 +316,15 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
     case 'ideasLoading':
     case 'ideas':
-      body = (
+      // Web: after the pantry reply its "Suggested meal ideas" button stays in the conversation.
+      chip = panel
+        ? MESSAGE[prev ?? 'start'] === 'pantry'
+          ? null
+          : promptChip('recipeLg', 'Find meals for me')
+        : promptChip('recipeLg', 'Suggested meal ideas');
+      body = s === 'ideas' && (
         <>
-          {topChip(promptChip('recipeLg', 'Suggested meal ideas'))}
-          {step === 'ideas' && (
+          {(
             <>
               <h2 className={styles.heading}>Here&rsquo;s your<br />suggested meal ideas</h2>
               <div className={`${styles.ingredients} hide-scrollbar`}>
@@ -308,6 +348,14 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
                   />
                 ))}
               </div>
+              {panel ? (
+                <div className={styles.webMeals}>
+                  <SectionHeader size="lg" as="h3" titleStyle="label-xlg-medium" icon={<Icon name="pantry24" size={24} />} title="Based on your pantry" />
+                  <MealCard type="detail" name="Avocado Toast" image={avocadoToast} crop={RECIPES['avocado-toast'].cardCrop} description={LOREM} onClick={() => go('mealLoading')} />
+                  <MealCard type="detail" name="Rainbow Salad" image={rainbowSalad} description={LOREM} onClick={hint('Only Avocado Toast can be planned for now')} />
+                </div>
+              ) : (
+              <>
               <div className={styles.section}>
                 <Icon name="pantry" size={16} />
                 Based on your pantry
@@ -334,6 +382,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
                   </span>
                 </button>
               </div>
+              </>
+              )}
             </>
           )}
         </>
@@ -342,36 +392,44 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
     case 'mealLoading':
     case 'pickDay':
-      body = (
-        <>
-          {topChip(mealChip)}
-          {step === 'pickDay' && (
+      chip = mealChip;
+      body = s === 'pickDay' && (
             <>
               {question}
               {dayPicker}
             </>
-          )}
-        </>
       );
       break;
 
     case 'calendar':
     case 'dayPicked':
+      // Web: the day question stays where it was; the picked date follows it on the right.
+      if (panel) {
+        chip = mealChip;
+        body = (
+          <>
+            {question}
+            {dayPicker}
+          </>
+        );
+        after = s === 'dayPicked' && dateChip;
+        break;
+      }
       body = (
         <>
           <h2 className={`${styles.heading} ${styles.first}`}>Which days would you<br />like to plan meals for?</h2>
           {dayPicker}
-          {step === 'dayPicked' && <div className={styles.dateWrap}>{dateChip}</div>}
+          {s === 'dayPicked' && <div className={styles.dateWrap}>{dateChip}</div>}
         </>
       );
       break;
 
     case 'prepLoading':
     case 'prep':
-      body = (
+      if (!panel) chip = dateChip;
+      body = s === 'prep' && (
         <>
-          {topChip(dateChip)}
-          {step === 'prep' && (
+          {(
             <>
               <h2 className={styles.heading}>Here&rsquo;s what to prepare<br />ahead of time</h2>
               <div className={styles.prepSteps}>
@@ -408,14 +466,18 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
       break;
   }
 
-  const hint = (text: string) => () => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
+  return { chip, body, after, inputLabel, placeholder };
+  };
+
+  const current = render(step);
+  const { inputLabel, placeholder } = current;
 
   return (
     <>
       {!panel && <div className={`${styles.scrim} ${closing ? styles.fadeOut : ''}`} onClick={close} />}
       <section
         ref={sheetRef}
-        className={`${panel ? styles.panel : styles.sheet} ${closing ? styles.out : ''}`}
+        className={`${panel ? styles.panel : styles.sheet} ${panel && !(step === 'calendar' || step === 'dayPicked') ? styles.overlay : ''} ${closing ? styles.out : ''}`}
         role={panel ? 'complementary' : 'dialog'}
         aria-modal={panel ? undefined : true}
         aria-label="Plan a meal"
@@ -436,12 +498,29 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
             <i />
           </div>
         )}
-        <div className={`${styles.feed} hide-scrollbar`} style={panel ? undefined : { bottom: inputLabel ? 112 : 128 }}>
+        <div ref={feedRef} className={`${styles.feed} hide-scrollbar`} style={panel ? undefined : { bottom: inputLabel ? 112 : 128 }}>
           {/* A new key per message replays the "message arrives" animation. A loading step and the
               reply after it share a key, so the reply just appears under the choice that stays put. */}
-          <div className={styles.body} key={MESSAGE[step]}>
-            {body}
-          </div>
+          {panel ? (
+            // Web: the whole conversation stays, newest at the bottom (Figma content-list, 72px apart).
+            <div className={styles.conversation}>
+              {log.map((s, i) => {
+                const m = render(s, log[i - 1]);
+                return (
+                  <div className={styles.webMessage} key={`${i}-${WEB_MESSAGE[s]}`}>
+                    {m.chip && <div className={styles.userChip}>{m.chip}</div>}
+                    {m.body && <div className={styles.webBody}>{m.body}</div>}
+                    {m.after && <div className={styles.userChip}>{m.after}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={styles.body} key={MESSAGE[step]}>
+              {current.chip && topChip(current.chip)}
+              {current.body}
+            </div>
+          )}
         </div>
         <div className={styles.message}>
           {inputLabel && <div className={styles.messageLabel}>{inputLabel}</div>}

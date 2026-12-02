@@ -9,6 +9,8 @@ import styles from './WebHome.module.css';
 export interface AgentCalendar {
   /** The agent is waiting for a day (its calendar step). */
   picking: boolean;
+  /** The calendar button was pressed: the calendar is in edit mode, pushed aside by the agent. */
+  edit: boolean;
   picked: DayKey | null;
   onPick: (day: DayKey) => void;
 }
@@ -44,7 +46,7 @@ export function WebHome({ panel, onPanel, onMenu, agent }: WebHomeProps) {
       <MonthGrid
         selectedDays={planning ? draft.dates : panel?.kind === 'day' ? [panel.day] : []}
         openMeal={panel?.kind === 'recipe' ? { day: panel.day, recipeId: panel.recipeId } : null}
-        mode={agent ? 'edit' : 'view'}
+        mode={agent?.edit ? 'edit' : 'view'}
         picked={agent?.picked ?? null}
         onOpenDay={(day) => {
           if (agent) {

@@ -477,3 +477,44 @@
   left: 44px;
   right: 48px;
 }
+
+/* Web conversation (Figma content-list): messages 72px apart, sitting at the bottom of the column */
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  margin: auto 48px 0 44px;
+}
+
+.webMessage {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  animation: reveal 0.4s cubic-bezier(0, 0, 0.58, 1) both;
+}
+
+.webBody > .heading:first-child {
+  margin-top: 0;
+}
+
+/* What the user picked sits on the right (Figma suggested-meals-list / selected-date, right-aligned) */
+.userChip {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Figma content-container-5: section-header-lg, then meal-card type=detail, 16px apart */
+.webMeals {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 72px;
+}
+
+/* Web: the agent column lies over the calendar until the calendar button pushes it aside */
+.overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 10;
+}

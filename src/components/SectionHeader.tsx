@@ -11,9 +11,9 @@ interface SectionHeaderProps {
   trailing?: ReactNode;
   /** Heading level for screen readers; looks the same. */
   as?: 'h1' | 'h2' | 'h3';
-  /** Instance text-style override on section-header-sm: H5 (web pantry recipes title) or Label/Md/Medium
-   *  ("You have" / "You need"). */
-  titleStyle?: 'h5' | 'label-md-medium';
+  /** Instance text-style override: H5 (web pantry recipes title), Label/Md/Medium ("You have" / "You need")
+   *  or Label/Xlg/Medium (web AI agent "Based on your pantry", section-header-lg). */
+  titleStyle?: 'h5' | 'label-md-medium' | 'label-xlg-medium';
   className?: string;
 }
 

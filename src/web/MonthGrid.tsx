@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { DateCell } from '../components/DateCell';
 import { MealCell, MealCellAdd, MealCellDot } from '../components/MealCell';
 import { MonthDay } from '../components/MonthDay';
@@ -15,7 +16,7 @@ interface MonthGridProps {
   onOpenDay: (day: DayKey) => void;
   onOpenMeal: (day: DayKey, recipeId: RecipeId) => void;
   onAdd?: (day: DayKey) => void;
-  /** edit = AI agent open: dashed date boxes, meals as shapes only (card-cell state=no label). */
+  /** edit = calendar picking for the agent / a plan: dashed date boxes, meals as shapes only (card-cell state=no label). */
   mode?: 'view' | 'edit';
   /** The day the agent picked (dates mode=edit state=action). */
   picked?: DayKey | null;
@@ -25,6 +26,18 @@ interface MonthGridProps {
 export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd, mode = 'view', picked = null }: MonthGridProps) {
   const edit = mode === 'edit';
   const { plans } = usePlanner();
+  // When a day gets too narrow for the 140px card-cell (plus the day's 10px sides), meals show as
+  // card-cell state=no label, as in edit mode.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const ro = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width / 7 < 160));
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, []);
+  const noLabel = edit || narrow;
 
   return (
     <section className={styles.month}>
@@ -35,7 +48,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
         </button>
       </div>
 
-      <div className={styles.grid}>
+      <div className={styles.grid} ref={gridRef}>
         <div className={styles.weekdays} aria-hidden="true">
           {WEEKDAY_LETTERS.map((l, i) => (
             <span key={i} className="label-sm-medium">
@@ -61,7 +74,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                     aria-label={`${longLabel(day)}, ${meals.length} planned`}
                     onClick={() => onOpenDay(day)}
                   />
-                  {meals.length > 0 && edit ? (
+                  {meals.length > 0 && noLabel ? (
                     <div className={`${styles.meals} ${styles.dots}`}>
                       {meals.map((m) => (
                         <MealCellDot

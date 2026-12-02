@@ -25,13 +25,13 @@ export function WebApp() {
   const [navOpen, setNavOpen] = useState(false);
   const [panel, setPanel] = useState<WebPanel>(null);
   const [agentOpen, setAgentOpen] = useState(false);
-  const [agentPicking, setAgentPicking] = useState(false);
+  const [agentCalendar, setAgentCalendar] = useState({ picking: false, edit: false });
   const [agentPick, setAgentPick] = useState<{ day: DayKey; meal: MealTime } | null>(null);
   const close = () => setPanel(null);
   const dismissToast = useCallback(() => dispatch({ type: 'clearToast' }), [dispatch]);
   const closeAgent = useCallback(() => {
     setAgentOpen(false);
-    setAgentPicking(false);
+    setAgentCalendar({ picking: false, edit: false });
   }, []);
 
   const hint = (text: string) => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
@@ -80,12 +80,12 @@ export function WebApp() {
             setPanel(p);
           }}
           onMenu={() => setNavOpen((o) => !o)}
-          agent={agentOpen ? { picking: agentPicking, picked: agentPick?.day ?? null, onPick: (day) => setAgentPick({ day, meal: 'lunch' }) } : null}
+          agent={agentOpen ? { ...agentCalendar, picked: agentPick?.day ?? null, onPick: (day) => setAgentPick({ day, meal: 'lunch' }) } : null}
         />
       )}
 
       {agentOpen && (
-        <AssistantSheet layout="panel" onClose={closeAgent} onPickingChange={setAgentPicking} calendarPick={agentPick} />
+        <AssistantSheet layout="panel" onClose={closeAgent} onPickingChange={setAgentCalendar} calendarPick={agentPick} />
       )}
 
       {panel?.kind === 'recipe' && <RecipePanel key={panel.recipeId} recipeId={panel.recipeId} onClose={close} />}

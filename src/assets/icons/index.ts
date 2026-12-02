@@ -66,6 +66,7 @@ import onion from './onion.svg';
 import pantryLg from './pantry-lg.svg';
 import pantryNeeds from './pantry-needs.svg';
 import pantry from './pantry.svg';
+import pantry24 from './pantry-24.svg';
 import basketCart from './basket-shopping-cart-16.svg';
 import note from './note.svg';
 import people from './people.svg';
@@ -169,6 +170,7 @@ export const icons = {
   pantryLg,
   pantryNeeds,
   pantry,
+  pantry24,
   basketCart,
   note,
   people,
