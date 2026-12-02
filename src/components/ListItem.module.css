@@ -135,6 +135,10 @@
 }
 
 /* Instance overrides */
+.noLine .labelContainer {
+  border-bottom: 0;
+}
+
 .noFill,
 .noFill:not(.disabled):hover {
   background: none;

@@ -1,0 +1,16 @@
+/* gauge-bar: 0.4px Border/action frame, five equal 4px progress segments (surface/default when filled) */
+.bar {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border: 0.4px solid var(--border-action);
+}
+
+.bar i {
+  flex: 1;
+  height: 4px;
+}
+
+.bar .on {
+  background: var(--surface-default);
+}

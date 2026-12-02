@@ -16,8 +16,7 @@
   padding: 56px var(--space-page) 0;
 }
 
-.bell:focus-visible,
-.checkInButton:focus-visible {
+.bell:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
@@ -83,7 +82,7 @@
   border-color: var(--border-default);
 }
 
-/* create-join-in-button: 45.714 × 48, 18.286px icon, larger drop shadow */
+/* create-join-in-button (link-small instance): 45.714 × 48, 18.286px icon, larger drop shadow */
 button.create {
   flex: none;
   width: 45.714px;
@@ -184,47 +183,73 @@ button.create {
   bottom: 0;
 }
 
-/* Group */
+/* Group (Figma Join-in group screen). cheking-in-container: #E5E5E5, 56px top / 24px sides / 36px bottom,
+   tabs then join-in-info 36px apart */
 .groupTop {
   position: relative;
-  padding-bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  /* Figma fixes the container at 609px; the feed starts below it */
+  height: 609px;
+  padding: 56px var(--space-page) 36px;
   background: #e5e5e5;
-  box-shadow: 0 16px 27.2px 5.5px rgba(0, 0, 0, 0.04);
+}
+
+.groupTop .tabs {
+  padding: 0;
+}
+
+/* join-in-info: image, heading, details, button, 36px apart */
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 36px;
 }
 
 .hero {
+  align-self: stretch;
   height: 112px;
-  /* Figma join-in-info: 36px under the tabs, then 42px between image, title and details */
-  margin: 36px var(--space-page) 0;
   overflow: hidden;
+  background: #fff;
 }
 
 .hero img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* Heading/H3, #343231 */
 .groupTitle {
-  margin: 42px var(--space-page) 0;
-  /* Heading/H3 */
+  margin: 0;
   font: 400 39px/44px var(--font-display);
   text-transform: capitalize;
+  white-space: nowrap;
   color: var(--text-default-secondary);
 }
 
-/* Figma participants-duration: 40px row between two lines, 51px after the member count */
+/* participants-duration: 1px Border/default-secondary line on top, 24px top/bottom, 16px gap */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: stretch;
+  /* the 1px line sits inside the 24px top padding */
+  padding: 23px 0 24px;
+  border-top: 1px solid var(--border-default-secondary);
+}
+
+/* info: member count, then the dates 51px along */
 .status {
   display: flex;
   align-items: center;
   gap: 51px;
-  height: 40px;
-  margin: 42px var(--space-page) 0;
-  border-top: 1px solid var(--text-default-secondary);
-  border-bottom: 1px solid var(--text-default-secondary);
 }
 
-/* people icon + count, Label/Md/Regular */
+/* people icon + count, Label/Md/Regular, black */
 .members {
   display: inline-flex;
   align-items: center;
@@ -233,115 +258,98 @@ button.create {
   color: var(--text-action);
 }
 
-/* dates | 3 DAYS / WEEK, 15px apart */
+/* duration-container: APR.01-MAY.01 | 3 DAYS / WEEK, 15px apart, Ubuntu Medium 13 */
 .duration {
   display: inline-flex;
   align-items: center;
   gap: 15px;
   font: 500 13px/15px var(--font-body);
+  white-space: nowrap;
+  color: var(--text-default-secondary);
+}
+
+/* divider: 16px vertical line */
+.statusBar {
+  width: 1px;
+  height: 16px;
+  background: var(--border-default);
+}
+
+.goalText {
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--text-action);
+}
+
+/* gauge-bar-container: THIS WEEK (Label/Xs/Regular | Uppercase), then the gauge bar 8px along */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 10px/14px var(--font-body);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-default-secondary);
 }
 
-.statusBar {
-  width: 1px;
-  height: 16px;
-  background: var(--text-action);
-}
-
-.goalText {
-  line-height: 16px;
-  color: var(--text-action);
-}
-
-.progress {
-  display: flex;
-  align-items: center;
-  height: 13px;
-  margin: 16px var(--space-page) 0;
-  font-size: 10px;
-  text-transform: uppercase;
+/* indicator: 16px ▲ with 80% (Label/Xs/Bold | Uppercase) under it, at x298 / y469 in the container */
+.indicator {
+  position: absolute;
+  top: 469px;
+  left: 298px;
+  width: 26px;
+  height: 26px;
+  font: 700 10px/14px var(--font-body);
+  text-align: center;
+  padding-top: 11.5px;
   color: var(--text-default-secondary);
 }
 
-.track {
-  position: relative;
-  flex: 1;
-  height: 6px;
-  margin-left: 24px;
-  border: 1px solid var(--border-default);
-}
-
-.track i {
+.indicator img {
   position: absolute;
   top: 0;
-  bottom: 0;
-  left: 0;
-  width: 80%;
-  background: var(--surface-default);
+  left: 5px;
 }
 
-.track u {
-  position: absolute;
-  top: 10px;
-  left: 80%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateX(-50%);
-  font-size: 10px;
-  font-weight: 700;
-  text-decoration: none;
+/* button- medium instance: 44px tall, 12/16 padding, 8px gap, hugs its label */
+.info button.checkInButton {
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
 }
 
-.track u::before {
-  content: '';
-  border: 7px solid transparent;
-  border-top: 0;
-  border-bottom: 10px solid var(--surface-default);
+/* Keep on track! (outline instance): 16px padding with the 1.2px line inside, 5.25px gap */
+.info button.keep {
+  gap: 5.25px;
+  padding: 0 14.8px;
 }
 
-/* Figma check-in-button: design-system button- large; only the spacing and avatar are local */
-button.checkInButton {
-  width: calc(100% - 48px);
-  /* Figma: 60px under the progress row (the 80% marker hangs below it) */
-  margin: 60px var(--space-page) 0;
-  /* Figma overrides the label to Label/Lg/Regular, uppercase */
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
-.checkInButton img {
+/* left-icon: Avatar/Female 02 (#DCC3A4 behind the picture), round */
+.avatar {
   width: 20px;
   height: 20px;
   border-radius: 50%;
+  background: #dcc3a4;
   object-fit: cover;
 }
 
-.ok {
+/* Keep on track!: Label/Md/Regular | Uppercase */
+.upper {
   text-transform: uppercase;
 }
 
+/* feed: white, 36px top padding, tool bar then the post 36px below */
 .feed {
   min-height: 560px;
-  padding: 32px var(--space-page) 160px;
+  padding: 36px var(--space-page) 160px;
   background: #fff;
 }
 
+/* tool-bar container: select + search 12px apart on the left, create-post on the right */
 .tools {
   display: flex;
+  align-items: center;
   gap: 12px;
-}
-
-.tools button {
-  background: #fff;
-}
-
-.all {
-  width: 60px;
-  padding: 0;
 }
 
 .toolSquare {
@@ -403,13 +411,13 @@ button.checkInButton {
 .checkInHead span {
   font: 400 10px/13px var(--font-body);
   text-transform: uppercase;
-  color: var(--text-default-secondary);
+  color: #343231;
 }
 
-/* Body/Md/Regular */
+/* Body/Regular 16 */
 .question {
   margin: 0;
-  font: 400 16px/24px var(--font-body);
+  font: 400 16px/20px var(--font-body);
   color: var(--text-default-secondary);
 }
 
@@ -429,44 +437,9 @@ button.checkInButton {
   color: var(--text-default-secondary);
 }
 
-/* Figma planned-meal: 48px picture, 11px gap, name over a thin line */
-.checkInItem {
-  display: flex;
-  align-items: center;
-  gap: 11.24px;
-  height: 48px;
-}
-
-.checkInPicture {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  overflow: hidden;
-  background: #fff;
-}
-
-.checkInPicture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.checkInText {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 48px;
-  padding: 8px 0;
-  border-bottom: 0.703px solid var(--neutral-500);
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  color: var(--text-dark-green);
-}
-
 .checkInDivider {
   height: 1px;
-  background: var(--surface-default);
+  background: var(--border-default-secondary);
 }
 
 /* weekly-goal-container: 30px top padding, 12px gap */

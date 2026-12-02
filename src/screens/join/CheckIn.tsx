@@ -1,5 +1,6 @@
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Controls';
+import { ListItem } from '../../components/ListItem';
 import { MealTimeLabel } from '../../components/MealTime';
 import { RECIPES } from '../../data/recipes';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
@@ -7,7 +8,7 @@ import styles from './Join.module.css';
 
 const GOAL = 3;
 
-/** "Did you cook at home today?" dialog (Figma Check in-1 / Check in-2). Tap outside to close.. */
+/** "Did you cook at home today?" dialog (Figma Check in-1 / Check in-2). Tap outside to close. */
 export function CheckIn({ onDone, onClose }: { onDone: () => void; onClose: () => void }) {
   const { join } = usePlanner();
   const dispatch = usePlannerDispatch();
@@ -42,15 +43,13 @@ export function CheckIn({ onDone, onClose }: { onDone: () => void; onClose: () =
         {meals.map(({ meal, recipe }, i) => (
           <div key={meal} className={styles.checkInMealRow}>
             <MealTimeLabel meal={meal} className={styles.checkInMeal} />
-            <div className={styles.checkInItem}>
-              <span className={styles.checkInPicture}>
-                <img src={recipe.thumb} alt="" />
-              </span>
-              <span className={styles.checkInText}>
-                {recipe.name}
-                <Checkbox size={24} checked={join.checked[i]} label={recipe.name} onChange={() => toggle(i as 0 | 1)} />
-              </span>
-            </div>
+            {/* planned-meal: design-system .list-items, no line, icon-button swapped to the .checkbox */}
+            <ListItem
+              noLine
+              image={recipe.thumb}
+              label={recipe.name}
+              iconButton={<Checkbox size={24} checked={join.checked[i]} label={recipe.name} onChange={() => toggle(i as 0 | 1)} />}
+            />
           </div>
         ))}
         </div>
@@ -68,7 +67,7 @@ export function CheckIn({ onDone, onClose }: { onDone: () => void; onClose: () =
           </span>
         </div>
         <div className={styles.goalHint}>
-          {left > 0 ? `${left} more day${left > 1 ? 's' : ''} to reach your goal` : 'You’ve reached your goal!'}
+          {left > 0 ? `${left} more day${left > 1 ? 's' : ''} to reach your goal` : "You've reached your goal!"}
         </div>
         </div>
         {/* Figma check-in-button: design-system button- large, "Done" */}

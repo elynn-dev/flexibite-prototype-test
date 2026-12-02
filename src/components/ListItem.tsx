@@ -22,6 +22,10 @@ interface ListItemProps {
   /** Figma "icon-button": the 24px delete (close-x-exit) button. */
   onDelete?: () => void;
   deleteLabel?: string;
+  /** Figma "icon-button" swapped to another control (e.g. the .checkbox in Check in), 24px. */
+  iconButton?: ReactNode;
+  /** Instance override: no line under the label container. */
+  noLine?: boolean;
   /** Figma state=disabled. */
   disabled?: boolean;
   /** Instance override: no #F4F4F4 fill (rows sitting on a grey box). */
@@ -49,6 +53,8 @@ export function ListItem({
   link,
   onDelete,
   deleteLabel,
+  iconButton,
+  noLine,
   disabled,
   noFill,
   picked,
@@ -59,6 +65,7 @@ export function ListItem({
   const cls = [
     styles.item,
     noFill && styles.noFill,
+    noLine && styles.noLine,
     picked && styles.picked,
     onClick && styles.clickable,
     disabled && styles.disabled,
@@ -78,7 +85,7 @@ export function ListItem({
         {mealTime && <MealMarker meal={mealTime} size="md" />}
         {icon && <span className={styles.icon}>{icon}</span>}
         <span className={styles.label} style={{ color: labelColor }}>{label}</span>
-        {(link || onDelete || picked) && (
+        {(link || onDelete || iconButton || picked) && (
           <span className={styles.actions}>
             {link && (
               <Link variant="outline-all" className={styles.link} disabled={disabled} onClick={link.onClick}>
@@ -90,6 +97,7 @@ export function ListItem({
                 <Icon name="close" size={24} />
               </button>
             )}
+            {iconButton}
           </span>
         )}
       </span>

@@ -3,7 +3,6 @@ import { Link } from '../../components/Link';
 import { Post } from '../../components/Post';
 import { SectionHeader } from '../../components/SectionHeader';
 import { Chip } from '../../components/Chip';
-import { Button } from '../../components/Button';
 
 import { Icon } from '../../components/Icon';
 import { MealRow } from '../../components/MealRow';
@@ -109,9 +108,10 @@ export function JoinScreen() {
                 <Icon name="search" size={20} />
                 <input type="text" placeholder="Explore" aria-label="Explore" />
               </label>
-              <Button variant="default" className={styles.create} aria-label="Create a group">
+              {/* create-join-in-button: link-small, variant default (instance: 45.714 × 48) */}
+              <Link variant="default" className={styles.create} aria-label="Create a group">
                 <Icon name="plusWhiteThick" size={18.286} />
-              </Button>
+              </Link>
             </div>
           </div>
 

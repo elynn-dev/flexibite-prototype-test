@@ -1,5 +1,6 @@
 // Every icon in one place. To add one, drop the .svg in this folder and add an import + entry here.
 import arrowCircle from './arrow-circle.svg';
+import arrowIndicator from './arrow-indicator.svg';
 import arrowLeft from './arrow-left.svg';
 import backCircle from './back-circle.svg';
 import backOnIt from './back-on-it.svg';
@@ -54,6 +55,7 @@ import onion from './onion.svg';
 import pantryLg from './pantry-lg.svg';
 import pantryNeeds from './pantry-needs.svg';
 import pantry from './pantry.svg';
+import note from './note.svg';
 import people from './people.svg';
 import person from './person.svg';
 import plusBlack from './plus-black.svg';
@@ -89,6 +91,7 @@ import viewToggle from './view-toggle.svg';
 
 export const icons = {
   arrowCircle,
+  arrowIndicator,
   arrowLeft,
   backCircle,
   backOnIt,
@@ -143,6 +146,7 @@ export const icons = {
   pantryLg,
   pantryNeeds,
   pantry,
+  note,
   people,
   person,
   plusBlack,
