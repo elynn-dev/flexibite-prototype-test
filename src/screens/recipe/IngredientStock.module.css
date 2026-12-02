@@ -81,3 +81,29 @@
   height: 16px;
   color: var(--text-action);
 }
+
+/* orientation=vertical (web recipe panel): 104 wide, the 66px-tall photo fills the width, text under it;
+   name in Body/Regular 14 over its line, "Need" 6px from its number */
+.vertical {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 104px;
+}
+
+.vertical .picture {
+  width: 100%;
+}
+
+.vertical .content {
+  width: 100%;
+}
+
+.vertical .name {
+  font: 400 14px/18px var(--font-body);
+  letter-spacing: 0;
+}
+
+.vertical .need {
+  gap: 6px;
+}

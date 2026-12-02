@@ -25,10 +25,13 @@ interface RecipeBodyProps {
    * (all outlined), section-header-lg, larger steps, Body/Regular 16 note.
    */
   size?: 'sm' | 'lg';
+  /** Figma stock orientation for the ingredient cards: horizontal (phone) or vertical (web recipe panel,
+   *  Figma serving-pantry → pantry orientation=vertical: cards 16px apart). */
+  stockOrientation?: 'horizontal' | 'vertical';
 }
 
 /** Recipe title, tags, photo, steps, ingredients and note (Figma card-detail). */
-export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm' }: RecipeBodyProps) {
+export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal' }: RecipeBodyProps) {
   const lg = size === 'lg';
   const firstRow = recipe.ingredients.slice(0, perRow);
   const secondRow = recipe.ingredients.slice(perRow);
@@ -65,18 +68,18 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
 
         <section className={styles.section}>
           <SectionHeader size={size} title="Ingredients" />
-          <div className={styles.ingredients}>
+          <div className={`${styles.ingredients} ${stockOrientation === 'vertical' ? styles.verticalIngredients : ''}`}>
             <ServingSelect value={servings} onChange={onServings} />
             <div className={`${styles.pantry} hide-scrollbar`}>
-              <div className={styles.pantryRows}>
+              <div className={`${styles.pantryRows} ${stockOrientation === 'vertical' ? styles.verticalRows : ''}`}>
                 <div className={styles.pantryRow}>
                   {firstRow.map((ing) => (
-                    <IngredientStock key={ing.id} ingredient={ing} servings={servings} />
+                    <IngredientStock key={ing.id} ingredient={ing} servings={servings} orientation={stockOrientation} />
                   ))}
                 </div>
                 <div className={styles.pantryRow}>
                   {secondRow.map((ing) => (
-                    <IngredientStock key={ing.id} ingredient={ing} servings={servings} />
+                    <IngredientStock key={ing.id} ingredient={ing} servings={servings} orientation={stockOrientation} />
                   ))}
                   <Button variant="default" className={styles.addIngredient} aria-label="Add ingredient" onClick={onAddIngredient}>
                     <Icon name="plusWhite" size={20} />

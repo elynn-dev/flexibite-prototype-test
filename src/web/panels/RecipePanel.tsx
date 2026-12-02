@@ -50,6 +50,7 @@ export function RecipePanel({ recipeId, onClose }: { recipeId: RecipeId; onClose
         <RecipeBody
           recipe={recipe}
           perRow={4}
+          stockOrientation="vertical"
           titleAction={
             <Link variant="outline-all" aria-label="Search recipes" onClick={notBuilt('Search')}>
               <Icon name="search" size={16} />

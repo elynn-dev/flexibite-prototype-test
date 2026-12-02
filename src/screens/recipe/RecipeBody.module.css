@@ -129,6 +129,16 @@
   gap: 12px;
 }
 
+/* serving-pantry with vertical cards is 415 tall: 13px under the two rows */
+.verticalIngredients {
+  padding-bottom: 13px;
+}
+
+/* pantry orientation=vertical: cards 16px apart */
+.verticalRows .pantryRow {
+  gap: 16px;
+}
+
 .addIngredient {
   width: 44px;
   padding: 0;

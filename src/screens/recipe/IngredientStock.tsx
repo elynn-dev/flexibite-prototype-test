@@ -16,13 +16,15 @@ interface IngredientStockProps {
   servings: number;
   /** How many the user has in the pantry. */
   inPantry?: number;
+  /** Figma "orientation": horizontal (phone recipe) or vertical (web recipe panel, 104 wide, photo on top). */
+  orientation?: 'horizontal' | 'vertical';
 }
 
-/** Figma "stock": ingredient picture, name, how much the recipe needs and how much is in the pantry. */
-export function IngredientStock({ ingredient, servings, inPantry = 0 }: IngredientStockProps) {
+/** Figma "stock" (location=in-recipe, size=sm): ingredient picture, name, how much the recipe needs and how much is in the pantry. */
+export function IngredientStock({ ingredient, servings, inPantry = 0, orientation = 'horizontal' }: IngredientStockProps) {
   const need = Math.round(ingredient.amount * servings * 100) / 100;
   return (
-    <div className={styles.stock}>
+    <div className={`${styles.stock} ${orientation === 'vertical' ? styles.vertical : ''}`}>
       {/* image-container: 66px photo on the ingredient colour style */}
       <span className={styles.picture}>
         <img src={INGREDIENT_IMAGE[ingredient.id]} alt="" />
