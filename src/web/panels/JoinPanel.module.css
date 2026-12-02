@@ -1,0 +1,88 @@
+/* heading-container: 36px top / bottom, tabs then search 24px apart */
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 36px 0;
+}
+
+/* the phone adds page padding round the tabs; the panel already has its own */
+.tabs {
+  padding: 0;
+}
+
+/* tab-container (joining): 36px top, 24px bottom */
+.tabContainer {
+  padding: 36px 0 24px;
+}
+
+/* join-in-info: 42px apart */
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 42px;
+}
+
+/* indicator: x391 / y73 inside participants-duration */
+.indicator {
+  top: 73px;
+  left: 391px;
+}
+
+/* button-container: 36px top */
+.buttonContainer {
+  display: flex;
+  padding-top: 36px;
+}
+
+/* "2 of 3 days": button- large instance at a fixed 155px */
+.days {
+  width: 155px;
+}
+
+/* "Keep on track!": button- large outline hugging its content; label Label/Md/Regular | Uppercase */
+.keep {
+  width: auto;
+}
+
+.upper {
+  font: 400 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+  text-transform: uppercase;
+}
+
+/* left-icon: Avatar/Female 02 (#DCC3A4 behind), 20px on default, 25px on Keep on track! */
+.avatarSm,
+.avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #dcc3a4;
+  object-fit: cover;
+}
+
+.avatar {
+  width: 25px;
+  height: 25px;
+}
+
+/* feed: 36px top */
+.feed {
+  padding-top: 36px;
+}
+
+.snack {
+  position: fixed;
+  right: 48px;
+  bottom: 32px;
+  z-index: 30;
+  width: 487px;
+}
+
+/* Check-in dialog over the whole page */
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}

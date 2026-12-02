@@ -6,6 +6,7 @@ import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { NavFab, type WebTab } from './NavFab';
 import { CreatePlanPanel } from './panels/CreatePlanPanel';
 import { DayPanel } from './panels/DayPanel';
+import { JoinPanel } from './panels/JoinPanel';
 import { RecipePanel } from './panels/RecipePanel';
 import { WebHome } from './WebHome';
 import type { WebPanel } from './panels';
@@ -80,6 +81,7 @@ export function WebApp() {
         />
       )}
       {panel?.kind === 'plan' && <CreatePlanPanel onClose={close} />}
+      {panel?.kind === 'join' && <JoinPanel onClose={close} />}
 
       {toast && (
         <div className={styles.toast}>

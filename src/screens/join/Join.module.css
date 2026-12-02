@@ -96,6 +96,10 @@ button.create {
   display: flex;
   flex-direction: column;
   gap: 69px;
+}
+
+/* phone: the lists keep the page margins */
+.listsPage {
   margin: 0 var(--space-page);
 }
 
@@ -233,6 +237,7 @@ button.create {
 
 /* participants-duration: 1px Border/default-secondary line on top, 24px top/bottom, 16px gap */
 .details {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;

@@ -40,7 +40,7 @@ export function WebHome({ panel, onPanel, onMenu, agent }: WebHomeProps) {
 
   return (
     <main className={styles.main}>
-      <WebHeader onMenu={onMenu} />
+      <WebHeader onMenu={onMenu} onJoinIn={() => onPanel(panel?.kind === 'join' ? null : { kind: 'join' })} />
       <MonthGrid
         selectedDays={planning ? draft.dates : panel?.kind === 'day' ? [panel.day] : []}
         openMeal={panel?.kind === 'recipe' ? { day: panel.day, recipeId: panel.recipeId } : null}

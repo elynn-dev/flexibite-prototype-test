@@ -1,17 +1,14 @@
 import { Button } from '../../components/Button';
-import { Link } from '../../components/Link';
 import { useEffect, useRef, useState } from 'react';
 import { SnackBar } from '../../components/Controls';
-import { GaugeBar } from '../../components/GaugeBar';
 import { Icon } from '../../components/Icon';
-import { SelectButton } from '../../components/Select';
 import { MainTabBar } from '../../components/TabBar';
-import { Post } from '../../components/Post';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import homeCooking from '../../assets/images/group-home-cooking.jpg';
 import avatar from '../../assets/images/posts/avatar-peachy.png';
-import tomatoSoup from '../../assets/images/tomato-soup.jpg';
 import { CheckIn } from './CheckIn';
+import { GroupDetails } from './GroupDetails';
+import { GroupFeed } from './GroupFeed';
 import { JoinTabs } from './JoinTabs';
 import styles from './Join.module.css';
 
@@ -60,24 +57,7 @@ export function GroupScreen() {
               <br />
               home cooking
             </h1>
-            {/* participants-duration: line on top, 24px padding, 16px gap */}
-            <div className={styles.details}>
-              <div className={styles.status}>
-                <span className={styles.members}>
-                  <Icon name="people" size={20} />
-                  56
-                </span>
-                <span className={styles.duration}>
-                  <span>APR.01-MAY.01</span>
-                  <span className={styles.statusBar} />
-                  <span className={styles.goalText}>3 days / week</span>
-                </span>
-              </div>
-              <div className={styles.progress}>
-                <span>This week</span>
-                <GaugeBar percent={80} />
-              </div>
-            </div>
+            <GroupDetails />
             {join.done ? (
               <Button variant="outline" className={`${styles.checkInButton} ${styles.keep}`} onClick={() => setCheckInOpen(true)}>
                 <img className={styles.avatar} src={avatar} alt="" />
@@ -101,26 +81,7 @@ export function GroupScreen() {
         </div>
 
         <div className={styles.feed}>
-          <div className={styles.tools}>
-            <SelectButton label="All" chevron="down" onClick={() => {}} />
-            <Link variant="outline-all" className={styles.toolSquare} aria-label="Search">
-              <Icon name="search" size={16} />
-            </Link>
-            <span className={styles.spacer} />
-            <Link variant="outline-all" className={styles.toolSquare} aria-label="New post">
-              <Icon name="note" size={16} />
-            </Link>
-          </div>
-          {/* Figma Components → post (no profile picture yet: outlined circle) */}
-          <Post
-            className={styles.groupPost}
-            name="Name"
-            time="3 min ago"
-            image={tomatoSoup}
-            imageAlt="Tomato soup with bread"
-            note="I made tomato soup today!"
-            comments={2}
-          />
+          <GroupFeed />
         </div>
       </div>
 

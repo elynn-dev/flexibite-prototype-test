@@ -6,4 +6,6 @@ export type WebPanel =
   | { kind: 'day'; day: DayKey }
   /** Create a plan: the draft lives in the shared state (state.draft). */
   | { kind: 'plan' }
+  /** Join in (join-in / joining tabs) from the header button. */
+  | { kind: 'join' }
   | null;
