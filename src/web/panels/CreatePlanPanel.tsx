@@ -68,9 +68,7 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
       key={c.name}
       label={c.name}
       image={c.image}
-      // Only Avocado Toast can be planned for now; the others show state=disabled.
-      disabled={c.recipeId !== 'avocado-toast'}
-      link={{ label: 'Add to plan', onClick: () => c.recipeId === 'avocado-toast' && choose(c.recipeId) }}
+      link={{ label: 'Add to plan', onClick: c.recipeId ? () => choose(c.recipeId!) : hint(`${c.name} isn't in the recipes yet`) }}
     />
   );
 

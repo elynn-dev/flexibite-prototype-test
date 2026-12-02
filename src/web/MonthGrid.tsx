@@ -10,6 +10,9 @@ import { usePlanner } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
 import styles from './MonthGrid.module.css';
 
+/** Only Avocado Toast has its recipe filled in for now; other meals show card-cell state=disabled. */
+const OPENABLE: RecipeId[] = ['avocado-toast'];
+
 interface MonthGridProps {
   selectedDays: DayKey[];
   openMeal: { day: DayKey; recipeId: RecipeId } | null;
@@ -81,7 +84,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                           key={m.meal}
                           meal={m.meal}
                           label={RECIPES[m.recipeId].name}
-                          onClick={() => onOpenMeal(day, m.recipeId)}
+                          onClick={OPENABLE.includes(m.recipeId) ? () => onOpenMeal(day, m.recipeId) : undefined}
                         />
                       ))}
                     </div>
@@ -96,6 +99,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                             label={recipe.name}
                             image={recipe.image}
                             open={openMeal?.day === day && openMeal.recipeId === m.recipeId}
+                            disabled={!OPENABLE.includes(m.recipeId)}
                             onClick={() => onOpenMeal(day, m.recipeId)}
                           />
                         );
