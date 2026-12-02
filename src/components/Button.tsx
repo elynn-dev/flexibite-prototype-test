@@ -10,6 +10,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Figma "button- small" (32px), "button- medium" (42px), "button- large" (52px, full width). */
   size?: ButtonSize;
   ref?: Ref<HTMLButtonElement>;
+  /** Figma instance with its stroke turned off (web header buttons): outline look without the border. */
+  noStroke?: boolean;
+  /** Hug the content instead of the fixed size (web Join-in: a large button at 8px padding, 41px tall). */
+  hug?: boolean;
 }
 
 /**
@@ -17,7 +21,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * The Figma "state" property maps to CSS: default, :hover, :active (action), :focus-visible, :disabled.
  * A button with only an icon inside becomes square.
  */
-export function Button({ variant, size = 'md', className, type = 'button', ...rest }: ButtonProps) {
-  const cls = [styles.button, styles[variant], styles[size], className].filter(Boolean).join(' ');
+export function Button({ variant, size = 'md', noStroke, hug, className, type = 'button', ...rest }: ButtonProps) {
+  const cls = [styles.button, styles[variant], styles[size], noStroke && styles.noStroke, hug && styles.hug, className]
+    .filter(Boolean)
+    .join(' ');
   return <button type={type} className={cls} {...rest} />;
 }

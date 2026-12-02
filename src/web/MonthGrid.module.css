@@ -1,0 +1,63 @@
+/* Figma "month": 44px side padding, 20px between the month row and the grid. */
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 44px;
+}
+
+.monthRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.calendarIcon {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* Weekday letters: Label/Sm/Medium, Neutral/500, 23px in, 8px above the grid. */
+.weekdays span {
+  padding: 0 0 8px 23px;
+  color: var(--neutral-500);
+}
+
+/* A day: 1px Border/disabled line on top, min 110px tall. */
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 110px;
+  padding: 6px 10px 8px;
+  border-top: 1px solid var(--border-disabled);
+}
+
+.meals {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+/* The add square shows when the pointer is over an empty day (Figma day-7). */
+.add {
+  padding: 0 8px;
+  opacity: 0;
+}
+
+.day:hover .add,
+.add:focus-within {
+  opacity: 1;
+}

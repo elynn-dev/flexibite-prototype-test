@@ -1,0 +1,9 @@
+/* Figma "main": 40px padding, 48px between header and month. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  flex: 1;
+  min-width: 0;
+  padding: 40px;
+}

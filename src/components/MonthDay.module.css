@@ -1,0 +1,42 @@
+.monthDay {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--text-default-secondary);
+  cursor: pointer;
+}
+
+.month {
+  white-space: nowrap;
+}
+
+.monthDay:hover .month {
+  color: var(--text-action-hover);
+}
+
+/* chevron-down-sm, coloured by state: Neutral/500, Neutral/600 on hover. */
+.chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: var(--neutral-500);
+  mask: url('../assets/icons/chevron-down-sm.svg') center / 16px 16px no-repeat;
+  -webkit-mask: url('../assets/icons/chevron-down-sm.svg') center / 16px 16px no-repeat;
+}
+
+.monthDay:hover .chevron {
+  background: var(--neutral-600);
+}
+
+.monthDay:active .month {
+  color: var(--text-action);
+}
+
+.monthDay:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

@@ -1,0 +1,88 @@
+import { DateCell } from '../components/DateCell';
+import { MealCell, MealCellAdd } from '../components/MealCell';
+import { MonthDay } from '../components/MonthDay';
+import { icons } from '../assets/icons';
+import { RECIPES } from '../data/recipes';
+import type { DayKey, RecipeId } from '../data/types';
+import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, calendarWeeks, longLabel, toKey } from '../lib/dates';
+import { usePlanner } from '../state/PlannerContext';
+import { mealsOn } from '../state/plannerReducer';
+import styles from './MonthGrid.module.css';
+
+interface MonthGridProps {
+  selectedDay: DayKey | null;
+  openMeal: { day: DayKey; recipeId: RecipeId } | null;
+  onOpenDay: (day: DayKey) => void;
+  onOpenMeal: (day: DayKey, recipeId: RecipeId) => void;
+  onAdd?: (day: DayKey) => void;
+}
+
+/** Figma web "month": month-day heading, calendar icon, weekday letters and the 5-week grid. */
+export function MonthGrid({ selectedDay, openMeal, onOpenDay, onOpenMeal, onAdd }: MonthGridProps) {
+  const { plans } = usePlanner();
+
+  return (
+    <section className={styles.month}>
+      <div className={styles.monthRow}>
+        <MonthDay month={MONTH_SHORT[CALENDAR_MONTH]} heading="h1" />
+        <button type="button" className={styles.calendarIcon} aria-label="Monthly calendar">
+          <img src={icons.monthlyCalendar} width={48} height={48} alt="" />
+        </button>
+      </div>
+
+      <div className={styles.grid}>
+        <div className={styles.weekdays} aria-hidden="true">
+          {WEEKDAY_LETTERS.map((l, i) => (
+            <span key={i} className="label-sm-medium">
+              {l}
+            </span>
+          ))}
+        </div>
+        {calendarWeeks().map((week) => (
+          <div className={styles.week} key={toKey(week[0])}>
+            {week.map((d) => {
+              const day = toKey(d);
+              const meals = mealsOn(plans, day);
+              const outside = d.getMonth() !== CALENDAR_MONTH;
+              return (
+                <div className={styles.day} key={day}>
+                  <DateCell
+                    date={d.getDate()}
+                    today={day === TODAY}
+                    selected={day === selectedDay}
+                    disabled={outside}
+                    aria-label={`${longLabel(day)}, ${meals.length} planned`}
+                    onClick={() => onOpenDay(day)}
+                  />
+                  {meals.length > 0 ? (
+                    <div className={styles.meals}>
+                      {meals.map((m) => {
+                        const recipe = RECIPES[m.recipeId];
+                        return (
+                          <MealCell
+                            key={m.meal}
+                            meal={m.meal}
+                            label={recipe.name}
+                            image={recipe.image}
+                            open={openMeal?.day === day && openMeal.recipeId === m.recipeId}
+                            onClick={() => onOpenMeal(day, m.recipeId)}
+                          />
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    !outside && (
+                      <div className={styles.add}>
+                        <MealCellAdd label={`Plan a meal on ${longLabel(day)}`} onClick={() => onAdd?.(day)} />
+                      </div>
+                    )
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

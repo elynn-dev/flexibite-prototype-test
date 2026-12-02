@@ -1,0 +1,6 @@
+.app {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  background: var(--surface-page);
+}

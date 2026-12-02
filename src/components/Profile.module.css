@@ -1,0 +1,15 @@
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  color: var(--text-caption);
+}
+
+/* Figma: 1.2px Border/default stroke inside a 24px circle. */
+.avatar {
+  width: 24px;
+  height: 24px;
+  border: 1.2px solid var(--border-default);
+  border-radius: 50%;
+}

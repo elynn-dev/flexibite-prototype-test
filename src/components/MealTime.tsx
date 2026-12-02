@@ -3,9 +3,10 @@ import styles from './MealTime.module.css';
 
 /**
  * Meal-time shape: circle = breakfast, square = lunch, triangle = dinner.
- * "sm" is the 6px dot under calendar days, "md" is the 12px shape next to labels.
+ * "sm" is the 6px dot under calendar days, "md" is the 12px shape next to labels,
+ * "xs" is meal-time scaled to 12px as on the web calendar's meal-card (type=card-cell).
  */
-export function MealMarker({ meal, size = 'sm' }: { meal: MealTime; size?: 'sm' | 'md' }) {
+export function MealMarker({ meal, size = 'sm' }: { meal: MealTime; size?: 'xs' | 'sm' | 'md' }) {
   return (
     <span className={`${styles.marker} ${styles[size]}`} aria-hidden="true">
       <i className={styles[meal]} />

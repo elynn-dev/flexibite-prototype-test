@@ -1,4 +1,5 @@
 /* Text styles from Figma. Use these classes instead of setting font sizes by hand. */
+.heading-h1 { font: 400 52px/63px var(--font-display); }
 .heading-h2 { font: 400 48px/56px var(--font-display); }
 .heading-h4 { font: 400 36px/40px var(--font-display); letter-spacing: 0.36px; }
 .heading-h6 { font: 400 21px/25px var(--font-display); letter-spacing: 0.42px; }

@@ -151,3 +151,25 @@
   background: var(--surface-disabled);
   color: var(--text-disabled);
 }
+
+/* Option: stroke off (Figma instance override). The box keeps its size; padding takes the border's place. */
+.outline.noStroke,
+.outline.noStroke:hover:not(:disabled),
+.outline.noStroke:active:not(:disabled) {
+  border-color: transparent;
+}
+
+/* Option: hug the content (Figma auto-layout hug on both axes). */
+.hug {
+  width: auto;
+}
+
+.lg.hug {
+  height: auto;
+  padding: 8px;
+}
+
+/* Figma strokes sit inside the box, so the border takes its width from the padding. */
+.outline.lg.hug {
+  padding: 6.8px;
+}

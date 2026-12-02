@@ -1,0 +1,5 @@
+/* The web version fills the browser window (Figma "Web" frames are 1440 × 900). */
+body {
+  padding: 0;
+  background: var(--surface-page);
+}

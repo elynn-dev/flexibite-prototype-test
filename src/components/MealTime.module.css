@@ -13,6 +13,11 @@
   height: 10px;
 }
 
+.xs {
+  width: 12px;
+  height: 12px;
+}
+
 .md {
   width: 20px;
   height: 20px;
@@ -52,6 +57,17 @@
 .md .dinner {
   width: 14px;
   height: 12px;
+}
+
+.xs .breakfast,
+.xs .lunch {
+  width: 7.2px;
+  height: 7.2px;
+}
+
+.xs .dinner {
+  width: 8.34px;
+  height: 7.2px;
 }
 
 .label {

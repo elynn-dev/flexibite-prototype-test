@@ -1,4 +1,9 @@
 // Every icon in one place. To add one, drop the .svg in this folder and add an import + entry here.
+import addWhite from './add-white.svg';
+import bellOutline from './bell-outline.svg';
+import joinIn from './join-in.svg';
+import list from './list.svg';
+import monthlyCalendar from './monthly-calendar.svg';
 import arrowCircle from './arrow-circle.svg';
 import arrowIndicator from './arrow-indicator.svg';
 import arrowLeft from './arrow-left.svg';
@@ -90,6 +95,11 @@ import viewToggleWeekly from './view-toggle-weekly.svg';
 import viewToggle from './view-toggle.svg';
 
 export const icons = {
+  addWhite,
+  bellOutline,
+  joinIn,
+  list,
+  monthlyCalendar,
   arrowCircle,
   arrowIndicator,
   arrowLeft,

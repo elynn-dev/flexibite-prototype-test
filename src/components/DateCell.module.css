@@ -1,0 +1,50 @@
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 4px 0 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--surface-default-secondary);
+  color: var(--text-default-secondary);
+  cursor: pointer;
+}
+
+.today {
+  display: block;
+  width: 36px;
+  height: 2px;
+  background: var(--surface-action);
+}
+
+.selected {
+  background: var(--secondary-warm-light);
+  color: var(--text-action);
+}
+
+.date:hover:not(:disabled) {
+  background: var(--surface-action-hover-light);
+}
+
+.selected:hover:not(:disabled) {
+  color: var(--text-action-hover);
+}
+
+.date:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.date:disabled {
+  background: var(--surface-default-secondary);
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+.date:disabled .today {
+  background: var(--surface-disabled);
+}
