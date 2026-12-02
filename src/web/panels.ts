@@ -4,4 +4,6 @@ import type { DayKey, RecipeId } from '../data/types';
 export type WebPanel =
   | { kind: 'recipe'; recipeId: RecipeId; day: DayKey }
   | { kind: 'day'; day: DayKey }
+  /** Create a plan: the draft lives in the shared state (state.draft). */
+  | { kind: 'plan' }
   | null;

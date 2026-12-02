@@ -154,3 +154,26 @@
   outline-offset: 2px;
 }
 
+
+/* size=lg (web Create-a-plan): 56px title row, 60px tag row, 27.4px upload button, 42px between sections */
+.lg .title {
+  height: 56px;
+}
+
+.lg .title h1 {
+  color: var(--text-default-secondary);
+}
+
+.lg .info {
+  padding: 11px 0;
+}
+
+.lg .upload {
+  width: 27.43px;
+  height: 27.43px;
+  border-width: 1.03px;
+}
+
+.sections.lg {
+  gap: 42px;
+}

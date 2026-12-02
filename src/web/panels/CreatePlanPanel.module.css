@@ -1,0 +1,42 @@
+/* Figma dates-search-container: chips, then the search 24px below. */
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Figma list-scroll container: 389px tall when open. */
+.dropdown {
+  --dropdown-max-height: 389px;
+}
+
+/* Figma card-detail (step 3): 52px between the chips, the recipe header and the sections. */
+.detail {
+  --recipe-photo-height: 246px;
+  --space-page: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+  padding-bottom: 24px;
+}
+
+/* Figma selected-dates: 44px date-button, chips 8px apart */
+.selectedDates {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 44px;
+}
+
+.dateButton {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  box-shadow: var(--shadow-button-large);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}

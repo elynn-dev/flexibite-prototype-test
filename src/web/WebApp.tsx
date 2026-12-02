@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { ToastMessage } from '../components/ToastMessage';
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
+import { CreatePlanPanel } from './panels/CreatePlanPanel';
 import { DayPanel } from './panels/DayPanel';
 import { RecipePanel } from './panels/RecipePanel';
 import { WebHome } from './WebHome';
@@ -28,6 +29,8 @@ export function WebApp() {
           onOpenRecipe={(recipeId) => setPanel({ kind: 'recipe', recipeId, day: panel.day })}
         />
       )}
+
+      {panel?.kind === 'plan' && <CreatePlanPanel onClose={close} />}
 
       {toast && (
         <div className={styles.toast}>

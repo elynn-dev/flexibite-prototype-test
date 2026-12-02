@@ -102,8 +102,15 @@ export function DataDisplay({
               <img src={image} alt="" style={imageStyle} />
             </span>
           )}
-          {marker}
-          <span className={styles.label}>{label}</span>
+          {/* label component: optional meal-time shape, then the title, 4px apart */}
+          {marker ? (
+            <span className={styles.labelRow}>
+              {marker}
+              <span className={styles.label}>{label}</span>
+            </span>
+          ) : (
+            <span className={styles.label}>{label}</span>
+          )}
         </span>
         {(quantity != null || unit != null) && (
           <span className={styles.quantityUnit}>

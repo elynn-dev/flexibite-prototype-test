@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { OverlayHeader } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
 import { MealMarker } from '../../components/MealTime';
 import { ListItem } from '../../components/ListItem';
+import { SearchDropdown } from '../../components/SearchDropdown';
 import { RECIPES } from '../../data/recipes';
 import type { DayKey, MealTime, RecipeId } from '../../data/types';
 import { chipLabel } from '../../lib/dates';
@@ -31,15 +32,6 @@ export function PlanBuilderScreen() {
   const { draft } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => !searchRef.current?.contains(e.target as Node) && setOpen(false);
-    document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
-  }, [open]);
 
   const removeChip = (day: DayKey, meal: MealTime) => {
     const types = draftTypes(draft, day);
@@ -97,39 +89,17 @@ export function PlanBuilderScreen() {
           </div>
         </div>
 
-        <div ref={searchRef}>
-          <label className={styles.search}>
-            <Icon name="search" size={20} />
-            <input
-              type="text"
-              placeholder="Choosing a recipe"
-              aria-label="Search recipes"
-              value={query}
-              onFocus={() => setOpen(true)}
-              onClick={() => setOpen(true)}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setOpen(true);
-              }}
-            />
-          </label>
-          {open && (
-            <div className={styles.dropdown}>
-              {recent.length > 0 && (
-                <div className={styles.dropSection}>
-                  <h3>Recent</h3>
-                  <div className={styles.dropList}>{recent.map(item)}</div>
-                </div>
-              )}
-              {goTo.length > 0 && (
-                <div className={styles.dropSection}>
-                  <h3>Go-to meal</h3>
-                  <div className={styles.dropList}>{goTo.map(item)}</div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        <SearchDropdown
+          className={styles.searchArea}
+          value={query}
+          onChange={setQuery}
+          placeholder="Choosing a recipe"
+          ariaLabel="Search recipes"
+          sections={[
+            { title: 'Recent', items: recent.map(item) },
+            { title: 'Go-to meal', items: goTo.map(item) },
+          ]}
+        />
       </div>
     </section>
   );

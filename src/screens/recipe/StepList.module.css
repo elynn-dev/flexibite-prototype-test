@@ -69,3 +69,25 @@
   border-radius: 50%;
   background: var(--border-tab-bar);
 }
+
+/* size=lg */
+.lg .list {
+  gap: 20px;
+}
+
+.lg .step {
+  gap: 13.79px;
+  width: 179.33px;
+  height: 269px;
+}
+
+.lg .picture {
+  width: 179.33px;
+  height: 179.33px;
+}
+
+.lg .step p {
+  font-size: 20.65px;
+  line-height: 25.42px;
+  letter-spacing: 0.21px;
+}

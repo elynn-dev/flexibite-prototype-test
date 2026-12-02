@@ -10,7 +10,7 @@ import { mealsOn } from '../state/plannerReducer';
 import styles from './MonthGrid.module.css';
 
 interface MonthGridProps {
-  selectedDay: DayKey | null;
+  selectedDays: DayKey[];
   openMeal: { day: DayKey; recipeId: RecipeId } | null;
   onOpenDay: (day: DayKey) => void;
   onOpenMeal: (day: DayKey, recipeId: RecipeId) => void;
@@ -18,7 +18,7 @@ interface MonthGridProps {
 }
 
 /** Figma web "month": month-day heading, calendar icon, weekday letters and the 5-week grid. */
-export function MonthGrid({ selectedDay, openMeal, onOpenDay, onOpenMeal, onAdd }: MonthGridProps) {
+export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd }: MonthGridProps) {
   const { plans } = usePlanner();
 
   return (
@@ -49,7 +49,7 @@ export function MonthGrid({ selectedDay, openMeal, onOpenDay, onOpenMeal, onAdd 
                   <DateCell
                     date={d.getDate()}
                     today={day === TODAY}
-                    selected={day === selectedDay}
+                    selected={selectedDays.includes(day)}
                     disabled={outside}
                     aria-label={`${longLabel(day)}, ${meals.length} planned`}
                     onClick={() => onOpenDay(day)}

@@ -219,73 +219,9 @@
   color: var(--text-action);
 }
 
-/* Figma search bar: 48px, light border, 20px icon */
-.search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 48px;
+/* Search dropdown sits 12px under the chips, page padding at the sides. */
+.searchArea {
   margin: 12px var(--space-page) 0;
-  padding: 0 12px;
-  border: 1px solid var(--border-default-secondary);
-  background: var(--surface-default-secondary);
-}
-
-.search input {
-  width: 100%;
-  border: 0;
-  background: none;
-  outline: 0;
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  color: var(--icon-action);
-}
-
-.search:focus-within {
-  border-color: var(--border-default);
-}
-
-/* list-scroll container */
-.dropdown {
-  display: flex;
-  flex-direction: column;
-  gap: 27px;
-  max-height: 312px;
-  margin: 11px var(--space-page) 0;
-  padding: 17px 4px 17px 12px;
-  overflow-y: auto;
-  background: var(--surface-default-secondary);
-  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
-}
-
-/* Figma .scroll bar: 6px pill */
-.dropdown::-webkit-scrollbar {
-  width: 14px;
-}
-
-.dropdown::-webkit-scrollbar-thumb {
-  border: 4px solid var(--surface-default-secondary);
-  border-radius: 1000px;
-  background: var(--neutral-400);
-}
-
-.dropSection {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.dropSection h3 {
-  margin: 0;
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  color: var(--text-action);
-}
-
-.dropList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 /* ---- Summary (Figma Choosing dates-9) ---- */

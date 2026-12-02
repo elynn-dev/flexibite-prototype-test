@@ -84,3 +84,10 @@
 .disabled .quantity {
   color: inherit;
 }
+
+/* Option upperLabel: Label/Lg/Regular | Uppercase (16/21, no tracking) */
+.lg.upperLabel .label {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}

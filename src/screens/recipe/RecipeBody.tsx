@@ -20,25 +20,31 @@ interface RecipeBodyProps {
   titleAction?: ReactNode;
   /** Ingredient cards in the first row: 3 on the phone, 4 in the web panel (Figma serving-pantry). */
   perRow?: number;
+  /**
+   * lg = the wide web Create-a-plan recipe (Figma "create a plan-3"): Heading/H2 title, chip size=lg
+   * (all outlined), section-header-lg, larger steps, Body/Regular 16 note.
+   */
+  size?: 'sm' | 'lg';
 }
 
 /** Recipe title, tags, photo, steps, ingredients and note (Figma card-detail). */
-export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIngredient, titleAction, perRow = 3 }: RecipeBodyProps) {
+export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm' }: RecipeBodyProps) {
+  const lg = size === 'lg';
   const firstRow = recipe.ingredients.slice(0, perRow);
   const secondRow = recipe.ingredients.slice(perRow);
 
   return (
     <>
-      <div className={styles.head}>
+      <div className={`${styles.head} ${lg ? styles.lg : ''}`}>
         <div className={styles.titleBlock}>
           <div className={styles.title}>
-            <h1 className="heading-h4">{recipe.name}</h1>
+            <h1 className={lg ? 'heading-h2' : 'heading-h4'}>{recipe.name}</h1>
             {titleAction}
           </div>
           {/* Figma recipe-info: the first chip is outlined, the others have no border */}
           <div className={styles.info}>
             {recipe.info.map((t, i) => (
-              <Chip key={t} type="outline" label={t} className={i === 0 ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
+              <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={i === 0 || lg ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
             ))}
           </div>
         </div>
@@ -46,19 +52,19 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
           <img src={recipe.image} alt={recipe.name} />
           {/* Uploading a photo isn't built yet: the button has no action */}
           <button type="button" className={styles.upload} aria-label="Upload a photo">
-            <Icon name="plusUpload" size={13.714} />
+            <Icon name="plusUpload" size={lg ? 17.143 : 13.714} />
           </button>
         </div>
       </div>
 
-      <div className={styles.sections}>
+      <div className={`${styles.sections} ${lg ? styles.lg : ''}`}>
         <section className={`${styles.section} ${styles.steps}`}>
-          <SectionHeader title="Steps" trailing={<Icon name="editSteps" size={16} />} />
-          <StepList steps={recipe.steps} />
+          <SectionHeader size={size} title="Steps" trailing={<Icon name="editSteps" size={lg ? 24 : 16} />} />
+          <StepList steps={recipe.steps} size={size} />
         </section>
 
         <section className={styles.section}>
-          <SectionHeader title="Ingredients" />
+          <SectionHeader size={size} title="Ingredients" />
           <div className={styles.ingredients}>
             <ServingSelect value={servings} onChange={onServings} />
             <div className={`${styles.pantry} hide-scrollbar`}>
@@ -82,9 +88,9 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
         </section>
 
         <section className={styles.section}>
-          <SectionHeader title="Note" />
+          <SectionHeader size={size} title="Note" />
           <textarea
-            className={`${styles.note} body-sm-regular`}
+            className={`${styles.note} ${lg ? 'body-regular-16' : 'body-sm-regular'}`}
             placeholder="Placeholder"
             aria-label="Note"
             value={note}

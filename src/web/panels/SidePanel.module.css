@@ -1,4 +1,4 @@
-/* Figma: 40 / 48 / 40 / 44 padding, 1px Neutral/500 line on the left. */
+/* Figma: 40px top / bottom padding (sides from props), 1px Neutral/500 line on the left. */
 .panel {
   --space-page: 44px;
   position: fixed;
@@ -8,7 +8,8 @@
   z-index: 10;
   display: flex;
   flex-direction: column;
-  padding: 40px 48px 40px 44px;
+  padding-top: 40px;
+  padding-bottom: 40px;
   overflow-y: auto;
   border-left: 1px solid var(--neutral-500);
   background: var(--surface-page);
@@ -24,7 +25,8 @@
   position: sticky;
   bottom: -40px;
   flex: none;
-  margin: auto -48px -40px -42px;
-  padding: 24px 24px 32px;
+  /* the panel's 1px line is outside the padding */
+  margin: auto calc(-1 * var(--pad-right)) -40px calc(var(--footer-left) - 1px - var(--pad-left));
+  padding: var(--footer-padding);
   background: var(--surface-page);
 }
