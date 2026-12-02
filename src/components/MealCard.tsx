@@ -41,15 +41,25 @@ interface MealTileProps {
   caption?: ReactNode;
   /** Darkened "MORE" tile at the end of a row. */
   more?: boolean;
+  /** Figma layout: vertical (124 × 164) or square (size sm 98, lg 180). */
+  layout?: 'vertical' | 'square';
+  size?: 'sm' | 'lg';
+  /** Hide the hover caption (web Explore: the title sits under the tile). */
+  noCaption?: boolean;
+  /** Instance resized in Figma (web Trending videos: 220 × 291). */
+  className?: string;
 }
 
-/** Figma "meal-card" (vertical): 124 × 164 photo tile. */
-export function MealTile({ label, image, crop, onClick, badge, caption, more }: MealTileProps) {
+/** Figma "meal-card" (vertical 124 × 164, or square) photo tile. */
+export function MealTile({ label, image, crop, onClick, badge, caption, more, layout = 'vertical', size = 'sm', noCaption, className }: MealTileProps) {
+  const cls = [styles.tile, layout === 'square' && styles.square, layout === 'square' && size === 'lg' && styles.squareLg, more && styles.more, className]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <button type="button" className={`${styles.tile} ${more ? styles.more : ''}`} onClick={onClick} aria-label={label}>
+    <button type="button" className={cls} onClick={onClick} aria-label={label}>
       <CroppedImage src={image} crop={crop} />
       {badge && <span className={styles.badge}>{badge}</span>}
-      {more ? <span className={styles.moreText}>MORE</span> : <span className={styles.caption}>{caption ?? label}</span>}
+      {more ? <span className={styles.moreText}>MORE</span> : !noCaption && <span className={styles.caption}>{caption ?? label}</span>}
     </button>
   );
 }

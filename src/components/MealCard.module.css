@@ -103,6 +103,17 @@
   cursor: pointer;
 }
 
+/* layout=square: size=sm 98, size=lg 180 */
+.square {
+  width: 98px;
+  height: 98px;
+}
+
+.squareLg {
+  width: 180px;
+  height: 180px;
+}
+
 
 /* Figma meal-card (vertical): no overlay by default, 25% multiply on hover. */
 .tile::after {

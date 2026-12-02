@@ -16,13 +16,15 @@ interface TabsProps<T extends string> {
   items: TabItem<T>[];
   value: T;
   onChange: (id: T) => void;
+  /** Figma size: sm (phone) or lg (web Meal Ideas: Label/Xlg/Regular | Uppercase, 20px icons, 6px gap). */
+  size?: 'sm' | 'lg';
   className?: string;
 }
 
 /** Design-system tabs (Figma: Components → Navigation → tabs, size=sm). */
-export function Tabs<T extends string>({ type, items, value, onChange, className }: TabsProps<T>) {
+export function Tabs<T extends string>({ type, items, value, onChange, size = 'sm', className }: TabsProps<T>) {
   return (
-    <div className={[styles.tabs, styles[type], className].filter(Boolean).join(' ')} role="tablist">
+    <div className={[styles.tabs, styles[type], size === 'lg' && styles.lg, className].filter(Boolean).join(' ')} role="tablist">
       {items.map((it) => (
         <button
           key={it.id}

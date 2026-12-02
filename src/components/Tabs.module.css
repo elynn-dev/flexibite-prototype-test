@@ -91,3 +91,10 @@
   border-radius: 50%;
   background: var(--red-200);
 }
+
+/* meal-idea--nav, size=lg: Label/Xlg/Regular | Uppercase, 20px icon 6px from the label */
+.meal-idea-nav.lg .tab {
+  gap: 6px;
+  font: 400 18px/24px var(--font-body);
+  letter-spacing: 0;
+}

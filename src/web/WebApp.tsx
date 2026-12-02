@@ -10,6 +10,7 @@ import { JoinPanel } from './panels/JoinPanel';
 import { RecipePanel } from './panels/RecipePanel';
 import { WebHome } from './WebHome';
 import { WebPantry } from './pantry/WebPantry';
+import { WebMealIdeas } from './ideas/WebMealIdeas';
 import type { WebPanel } from './panels';
 import styles from './WebApp.module.css';
 
@@ -54,12 +55,22 @@ export function WebApp() {
             if (t === 'home') dispatch({ type: 'goHome' });
           }}
           onMakePlan={openAgent}
-          onIdeas={() => hint('The web Meal ideas aren’t built yet')}
+          onIdeas={() => {
+            setPanel(null);
+            setTab('ideas');
+          }}
           onBasket={() => hint('The web grocery list isn’t built yet')}
         />
       )}
 
-      {tab === 'pantry' ? (
+      {tab === 'ideas' ? (
+        <WebMealIdeas
+          onClose={() => {
+            setTab('home');
+            setNavOpen(false);
+          }}
+        />
+      ) : tab === 'pantry' ? (
         <WebPantry onMenu={() => setNavOpen((o) => !o)} />
       ) : (
         <WebHome

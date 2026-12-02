@@ -1,0 +1,188 @@
+/* Figma card-detail panel on R1 · Meal Ideas: 40 / 36 / 40 / 74 padding, 48px gap, 1px line on the left */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  min-width: 0;
+  padding: 40px 36px 40px 74px;
+}
+
+.page > * {
+  flex-shrink: 0;
+  /* Figma fixes the header, tabs-search and content at 1200 wide */
+  max-width: 1200px;
+}
+
+/* Heading/H1 */
+.title {
+  margin: 0;
+  color: var(--text-heading);
+}
+
+.tabsSearch {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* tabs instance: 51px between hugging tabs */
+.tabs {
+  gap: 51px;
+}
+
+.searchTags {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* search-bar (text-input): 48px, 1px Border/default-secondary, 12px sides, placeholder Label/Lg/Medium Neutral/500 */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 11px 12px;
+  border: 1px solid var(--border-default-secondary);
+  background: var(--surface-default-secondary);
+}
+
+.search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 500 16px/21px var(--font-body);
+  letter-spacing: -0.16px;
+  color: var(--text-default-secondary);
+}
+
+.search input::placeholder {
+  color: var(--neutral-500);
+}
+
+.search:focus-within {
+  border-color: var(--border-default);
+}
+
+/* tags: chip lg 16px apart, clipped to the column */
+.tags {
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.tag {
+  flex: none;
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 33px;
+  background: none;
+  cursor: pointer;
+}
+
+.tag:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 7.44px;
+}
+
+/* sub-title: Label/Md/Regular, #84655C */
+.subtitle {
+  margin: 0;
+  font: 400 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+  color: #84655c;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* video-container: meal-card (vertical, resized to 220 × 291), metadata 14.77px below */
+.video {
+  display: flex;
+  flex-direction: column;
+  gap: 14.765px;
+  width: 220px;
+}
+
+.videoTile {
+  width: 220px;
+  height: 290.968px;
+}
+
+.videoInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 18.457px;
+}
+
+/* Label/Xlg/Medium, text/default-secondary */
+.videoTitle {
+  flex: 1;
+  font: 500 18px/24px var(--font-body);
+  letter-spacing: -0.18px;
+  color: var(--text-default-secondary);
+}
+
+/* Label/Md/Regular, Neutral/500 */
+.views {
+  font: 400 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+  color: var(--neutral-500);
+}
+
+/* meal-card-container: square lg, metadata 15.04px below */
+.square {
+  display: flex;
+  flex-direction: column;
+  gap: 15.045px;
+  width: 180px;
+}
+
+.squareMeta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.squareInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Label/Xlg/Medium, black */
+.squareName {
+  font: 500 18px/24px var(--font-body);
+  letter-spacing: -0.18px;
+  color: var(--text-action);
+}
+
+/* Label/Md/Regular, Info/200 */
+.squareTags {
+  font: 400 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+  color: var(--text-information);
+}
