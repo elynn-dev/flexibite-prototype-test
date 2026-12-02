@@ -31,10 +31,11 @@ const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken
 }));
 
 /**
- * Figma "create a plan-1 / -2 / -3" (661 wide): the picked days, a recipe search, then the chosen
- * recipe with Done. Days are added or removed by clicking them on the calendar.
+ * Figma "create a plan-1 / -2" (440 wide): the picked days and a recipe search; the chosen recipe opens in
+ * the card-detail panel layout with Done. The calendar button puts the calendar in edit mode beside the
+ * panel (like L1 · Home(edit)-3), where days are added or removed by clicking them.
  */
-export function CreatePlanPanel({ onClose }: { onClose: () => void }) {
+export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose: () => void; calendarEdit: boolean; onCalendar: () => void }) {
   const { draft, servings: saved } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [query, setQuery] = useState('');
@@ -67,7 +68,9 @@ export function CreatePlanPanel({ onClose }: { onClose: () => void }) {
       key={c.name}
       label={c.name}
       image={c.image}
-      link={{ label: 'Add to plan', onClick: c.recipeId ? () => choose(c.recipeId!) : hint(`${c.name} isn't in the recipes yet`) }}
+      // Only Avocado Toast can be planned for now; the others show state=disabled.
+      disabled={c.recipeId !== 'avocado-toast'}
+      link={{ label: 'Add to plan', onClick: () => c.recipeId === 'avocado-toast' && choose(c.recipeId) }}
     />
   );
 
@@ -80,7 +83,13 @@ export function CreatePlanPanel({ onClose }: { onClose: () => void }) {
 
   const chips = (
     <div className={styles.selectedDates}>
-      <Button variant="default" className={styles.dateButton} aria-label="Pick days" onClick={hint('Click days on the calendar to add or remove them')}>
+      <Button
+        variant="default"
+        className={styles.dateButton}
+        aria-label={calendarEdit ? 'Done picking days' : 'Pick days on the calendar'}
+        aria-pressed={calendarEdit}
+        onClick={onCalendar}
+      >
         <Icon name="calendar" size={20} />
       </Button>
       <div className={`${styles.chips} hide-scrollbar`}>
@@ -103,11 +112,9 @@ export function CreatePlanPanel({ onClose }: { onClose: () => void }) {
   return (
     <SidePanel
       label="Create a plan"
-      width={661}
-      padLeft={40}
-      padRight={40}
-      footerLeft={0}
-      footerPadding="24px 40px 32px"
+      // Search steps: Figma create a plan-1/-2 (440, 40px sides). Recipe step: the card-detail panel.
+      padLeft={recipe ? 44 : 40}
+      padRight={recipe ? 48 : 40}
       footer={
         recipe && (
           <Button variant="default" size="lg" disabled={draft.dates.length === 0} onClick={done}>
@@ -127,12 +134,12 @@ export function CreatePlanPanel({ onClose }: { onClose: () => void }) {
         <div className={styles.detail}>
           {chips}
           <RecipeBody
-            size="lg"
             perRow={4}
+            stockOrientation="vertical"
             recipe={recipe}
             titleAction={
-              <Link variant="outline-all" size="md" aria-label="Choose another recipe" onClick={() => dispatch({ type: 'updateDraft', draft: { recipeId: null } })}>
-                <Icon name="search" size={20} />
+              <Link variant="outline-all" aria-label="Choose another recipe" onClick={() => dispatch({ type: 'updateDraft', draft: { recipeId: null } })}>
+                <Icon name="search" size={16} />
               </Link>
             }
             servings={servings}

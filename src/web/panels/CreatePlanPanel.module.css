@@ -10,13 +10,12 @@
   --dropdown-max-height: 389px;
 }
 
-/* Figma card-detail (step 3): 52px between the chips, the recipe header and the sections. */
+/* Recipe step in the card-detail panel layout (as L2 · Home(open recipe)): 48px between blocks. */
 .detail {
   --recipe-photo-height: 246px;
-  --space-page: 40px;
   display: flex;
   flex-direction: column;
-  gap: 52px;
+  gap: 48px;
   padding-bottom: 24px;
 }
 

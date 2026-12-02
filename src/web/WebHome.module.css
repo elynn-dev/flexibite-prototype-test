@@ -7,3 +7,8 @@
   min-width: 0;
   padding: 40px;
 }
+
+/* Create a plan in calendar edit mode: the 440 panel sits beside the page instead of over it */
+.pushed {
+  padding-right: calc(440px + 40px);
+}

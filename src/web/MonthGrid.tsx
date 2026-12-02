@@ -18,12 +18,12 @@ interface MonthGridProps {
   onAdd?: (day: DayKey) => void;
   /** edit = calendar picking for the agent / a plan: dashed date boxes, meals as shapes only (card-cell state=no label). */
   mode?: 'view' | 'edit';
-  /** The day the agent picked (dates mode=edit state=action). */
-  picked?: DayKey | null;
+  /** Days picked for the agent or the plan (dates mode=edit state=action). */
+  picked?: DayKey[];
 }
 
 /** Figma web "month": month-day heading, calendar icon, weekday letters and the 5-week grid. */
-export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd, mode = 'view', picked = null }: MonthGridProps) {
+export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd, mode = 'view', picked = [] }: MonthGridProps) {
   const edit = mode === 'edit';
   const { plans } = usePlanner();
   // When a day gets too narrow for the 140px card-cell (plus the day's 10px sides), meals show as
@@ -69,7 +69,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                     today={day === TODAY}
                     selected={selectedDays.includes(day)}
                     mode={mode}
-                    picked={day === picked}
+                    picked={edit && picked.includes(day)}
                     disabled={outside}
                     aria-label={`${longLabel(day)}, ${meals.length} planned`}
                     onClick={() => onOpenDay(day)}

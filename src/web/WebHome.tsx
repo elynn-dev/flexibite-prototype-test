@@ -20,10 +20,12 @@ interface WebHomeProps {
   onPanel: (panel: WebPanel) => void;
   onMenu: () => void;
   agent: AgentCalendar | null;
+  /** Create a plan's calendar button: the calendar is in edit mode, pushed aside by the 440 panel. */
+  planEdit?: boolean;
 }
 
 /** Figma "L1 · Home": header and the month calendar. */
-export function WebHome({ panel, onPanel, onMenu, agent }: WebHomeProps) {
+export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false }: WebHomeProps) {
   const { draft } = usePlanner();
   const dispatch = usePlannerDispatch();
   const planning = panel?.kind === 'plan';
@@ -41,13 +43,13 @@ export function WebHome({ panel, onPanel, onMenu, agent }: WebHomeProps) {
   };
 
   return (
-    <main className={styles.main}>
+    <main className={`${styles.main} ${planning && planEdit ? styles.pushed : ''}`}>
       <WebHeader onMenu={onMenu} onJoinIn={() => onPanel(panel?.kind === 'join' ? null : { kind: 'join' })} />
       <MonthGrid
         selectedDays={planning ? draft.dates : panel?.kind === 'day' ? [panel.day] : []}
         openMeal={panel?.kind === 'recipe' ? { day: panel.day, recipeId: panel.recipeId } : null}
-        mode={agent?.edit ? 'edit' : 'view'}
-        picked={agent?.picked ?? null}
+        mode={agent?.edit || (planning && planEdit) ? 'edit' : 'view'}
+        picked={agent?.picked ? [agent.picked] : planning ? draft.dates : []}
         onOpenDay={(day) => {
           if (agent) {
             if (agent.picking) agent.onPick(day);

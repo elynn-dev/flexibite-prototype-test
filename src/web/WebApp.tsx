@@ -23,7 +23,12 @@ export function WebApp() {
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<WebTab>('home');
   const [navOpen, setNavOpen] = useState(false);
-  const [panel, setPanel] = useState<WebPanel>(null);
+  const [panel, setPanelOnly] = useState<WebPanel>(null);
+  const [planEdit, setPlanEdit] = useState(false);
+  const setPanel = useCallback((p: WebPanel) => {
+    setPanelOnly(p);
+    setPlanEdit(false);
+  }, []);
   const [agentOpen, setAgentOpen] = useState(false);
   const [agentCalendar, setAgentCalendar] = useState({ picking: false, edit: false });
   const [agentPick, setAgentPick] = useState<{ day: DayKey; meal: MealTime } | null>(null);
@@ -80,6 +85,7 @@ export function WebApp() {
             setPanel(p);
           }}
           onMenu={() => setNavOpen((o) => !o)}
+          planEdit={planEdit}
           agent={agentOpen ? { ...agentCalendar, picked: agentPick?.day ?? null, onPick: (day) => setAgentPick({ day, meal: 'lunch' }) } : null}
         />
       )}
@@ -97,7 +103,7 @@ export function WebApp() {
           onOpenRecipe={(recipeId) => setPanel({ kind: 'recipe', recipeId, day: panel.day })}
         />
       )}
-      {panel?.kind === 'plan' && <CreatePlanPanel onClose={close} />}
+      {panel?.kind === 'plan' && <CreatePlanPanel onClose={close} calendarEdit={planEdit} onCalendar={() => setPlanEdit((e) => !e)} />}
       {panel?.kind === 'join' && <JoinPanel onClose={close} />}
 
       {toast && (
