@@ -54,58 +54,52 @@
   font: 400 14px/18px var(--font-display);
   letter-spacing: 0.28px;
   white-space: nowrap;
-  color: var(--surface-action);
+  color: var(--text-default-secondary);
 }
 
-/* quantity-container: 4.622px under the name, 13.867px bottom padding, 18px row */
+/* quantity-container: 6px under the name, 12px bottom padding, 16px row;
+   Label/Md/Medium number + Label/Xs/Regular unit in Neutral/600, 4px apart */
 .stockQty {
   display: flex;
   align-items: center;
-  gap: 4.622px;
-  min-height: 18px;
-  margin-top: 4.622px;
-  margin-bottom: 13.867px;
-  font: 400 11.556px/15.022px var(--font-body);
-  color: var(--neutral-500);
+  gap: 4px;
+  min-height: 16px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  font: 400 10px/13px var(--font-body);
+  color: var(--neutral-600);
   white-space: nowrap;
 }
 
 .stockQty b {
-  font: 500 13.867px/17.333px var(--font-body);
+  font: 500 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
   color: var(--text-action);
 }
 
-/* "Plenty": Label/Xs/Regular, black. The row is as tall as the 15px delete icon. */
+/* "Plenty": Label/Xs/Regular, black. */
 .stockQty .plenty {
   font: 400 10px/13px var(--font-body);
   color: var(--text-action);
-}
-
-.stock:has(.plenty) .stockQty {
-  min-height: 15.095px;
 }
 
 .stockQty .highlight {
   color: var(--red-200);
 }
 
-/* delete: 15.095px icon at the right of the quantity row (8px card padding) */
+/* delete: 16px icon at the right of the quantity row (8px card padding, 12px from the bottom) */
 .stockDelete {
   position: absolute;
   right: 8px;
-  bottom: 13.867px;
+  bottom: 12px;
   display: grid;
   place-items: center;
-  width: 15.095px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
-}
-
-.stock:has(.plenty) .stockDelete {
-  height: 15.095px;
 }
 
 .stockDelete:hover {

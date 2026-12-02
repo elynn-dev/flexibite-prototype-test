@@ -19,7 +19,8 @@ import styles from './WebPantry.module.css';
 
 /**
  * Figma "L3 · Pantry-storage / -fridge (no panel)" and "L3 · Pantry(panel)": the pantry page,
- * stock cards (size=lg) on their shelves; a card opens the ingredient in a 440px side panel.
+ * stock cards on their shelves (size=lg; size=sm while the ingredient panel is open, as in Figma
+ * L3 · Pantry(panel)); a card opens the ingredient in a 440px side panel.
  */
 export function WebPantry({ onMenu }: { onMenu: () => void }) {
   const { pantry, usedIngredients } = usePlanner();
@@ -110,7 +111,7 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
             return (
               <div key={shelf} className={styles.row} role="group" aria-label={`${shelf} shelf`}>
                 {row.map((it) => (
-                  <StockCard key={it.name} item={it} size="lg" onOpen={() => {
+                  <StockCard key={it.name} item={it} size={openItem ? 'sm' : 'lg'} onOpen={() => {
                     setRecipesOpen(false);
                     setOpen(it.name);
                   }} onDelete={() => removeItem(it.name)} />
