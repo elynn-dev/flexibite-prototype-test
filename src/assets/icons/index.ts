@@ -8,6 +8,8 @@ import doubleChevronRight from './double-chevron-right.svg';
 import share from './share.svg';
 import deleteIcon from './delete.svg';
 import expand from './expand.svg';
+import magicCreate from './magic-create.svg';
+import recipe from './recipe.svg';
 import arrowCircle from './arrow-circle.svg';
 import arrowIndicator from './arrow-indicator.svg';
 import arrowLeft from './arrow-left.svg';
@@ -99,6 +101,8 @@ import viewToggleWeekly from './view-toggle-weekly.svg';
 import viewToggle from './view-toggle.svg';
 
 export const icons = {
+  magicCreate,
+  recipe,
   expand,
   delete: deleteIcon,
   doubleChevronRight,

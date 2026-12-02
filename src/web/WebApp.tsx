@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
 import { ToastMessage } from '../components/ToastMessage';
+import type { DayKey, MealTime } from '../data/types';
+import { AssistantSheet } from '../overlays/assistant/AssistantSheet';
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
+import { NavFab, type WebTab } from './NavFab';
 import { CreatePlanPanel } from './panels/CreatePlanPanel';
 import { DayPanel } from './panels/DayPanel';
 import { RecipePanel } from './panels/RecipePanel';
@@ -8,17 +11,64 @@ import { WebHome } from './WebHome';
 import type { WebPanel } from './panels';
 import styles from './WebApp.module.css';
 
-/** Desktop layout from the Figma "Web" page: main area + an optional side panel on the right. */
+/**
+ * Desktop layout from the Figma "Web" page: the nav-fab rail (hidden on Home until the menu button
+ * opens it), the main area, the AI-agent column beside it, and side panels over the right edge.
+ */
 export function WebApp() {
   const { toast } = usePlanner();
   const dispatch = usePlannerDispatch();
+  const [tab, setTab] = useState<WebTab>('home');
+  const [navOpen, setNavOpen] = useState(false);
   const [panel, setPanel] = useState<WebPanel>(null);
+  const [agentOpen, setAgentOpen] = useState(false);
+  const [agentPicking, setAgentPicking] = useState(false);
+  const [agentPick, setAgentPick] = useState<{ day: DayKey; meal: MealTime } | null>(null);
   const close = () => setPanel(null);
   const dismissToast = useCallback(() => dispatch({ type: 'clearToast' }), [dispatch]);
+  const closeAgent = useCallback(() => {
+    setAgentOpen(false);
+    setAgentPicking(false);
+  }, []);
+
+  const hint = (text: string) => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
+
+  const openAgent = () => {
+    setPanel(null);
+    setAgentPick(null);
+    setAgentOpen(true);
+  };
 
   return (
     <div className={styles.app}>
-      <WebHome panel={panel} onPanel={setPanel} />
+      {!agentOpen && (navOpen || tab !== 'home') && (
+        <NavFab
+          active={tab}
+          onTab={(t) => {
+            if (t === 'home') {
+              setTab('home');
+              dispatch({ type: 'goHome' });
+            } else hint('The web Pantry isn’t built yet');
+          }}
+          onMakePlan={openAgent}
+          onIdeas={() => hint('The web Meal ideas aren’t built yet')}
+          onBasket={() => hint('The web grocery list isn’t built yet')}
+        />
+      )}
+
+      <WebHome
+        panel={panel}
+        onPanel={(p) => {
+          if (agentOpen) closeAgent();
+          setPanel(p);
+        }}
+        onMenu={() => setNavOpen((o) => !o)}
+        agent={agentOpen ? { picking: agentPicking, picked: agentPick?.day ?? null, onPick: (day) => setAgentPick({ day, meal: 'lunch' }) } : null}
+      />
+
+      {agentOpen && (
+        <AssistantSheet layout="panel" onClose={closeAgent} onPickingChange={setAgentPicking} calendarPick={agentPick} />
+      )}
 
       {panel?.kind === 'recipe' && <RecipePanel key={panel.recipeId} recipeId={panel.recipeId} onClose={close} />}
       {panel?.kind === 'day' && (
@@ -29,7 +79,6 @@ export function WebApp() {
           onOpenRecipe={(recipeId) => setPanel({ kind: 'recipe', recipeId, day: panel.day })}
         />
       )}
-
       {panel?.kind === 'plan' && <CreatePlanPanel onClose={close} />}
 
       {toast && (

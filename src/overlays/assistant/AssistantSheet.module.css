@@ -436,3 +436,44 @@
 .input:hover input {
   border-color: var(--border-default);
 }
+
+/* ---- layout=panel: the web AI-agent column (Figma AI-agent-1…5) ----
+   497 wide, 1px Neutral/500 line on the left, padding 40 / 48 / 145 / 44, 36px under the header.
+   The conversation sits at the bottom of the column and scrolls when it is taller. */
+.panel {
+  --space-page: 44px;
+  flex: none;
+  width: 497px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  outline: 0;
+  border-left: 1px solid var(--neutral-500);
+  background: var(--surface-page);
+}
+
+.panelHeader {
+  position: absolute;
+  top: 40px;
+  left: 44px;
+  right: 48px;
+}
+
+.panel .feed {
+  top: 103px;
+  bottom: 145px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel .body {
+  margin: auto 48px 0 44px;
+  padding-bottom: 0;
+}
+
+/* Figma message-container: 43px from the bottom, 44 / 48 at the sides */
+.panel .message {
+  left: 44px;
+  right: 48px;
+}

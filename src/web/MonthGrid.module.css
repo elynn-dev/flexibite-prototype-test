@@ -61,3 +61,8 @@
 .add:focus-within {
   opacity: 1;
 }
+
+/* mode=edit: the 24px shapes sit 6px in under the 36px date box */
+.dots {
+  padding: 0 6px;
+}

@@ -5,13 +5,23 @@ import { WebHeader } from './WebHeader';
 import type { WebPanel } from './panels';
 import styles from './WebHome.module.css';
 
+/** The AI agent is open: the calendar switches to mode=edit and can hand it a day. */
+export interface AgentCalendar {
+  /** The agent is waiting for a day (its calendar step). */
+  picking: boolean;
+  picked: DayKey | null;
+  onPick: (day: DayKey) => void;
+}
+
 interface WebHomeProps {
   panel: WebPanel;
   onPanel: (panel: WebPanel) => void;
+  onMenu: () => void;
+  agent: AgentCalendar | null;
 }
 
 /** Figma "L1 · Home": header and the month calendar. */
-export function WebHome({ panel, onPanel }: WebHomeProps) {
+export function WebHome({ panel, onPanel, onMenu, agent }: WebHomeProps) {
   const { draft } = usePlanner();
   const dispatch = usePlannerDispatch();
   const planning = panel?.kind === 'plan';
@@ -30,11 +40,19 @@ export function WebHome({ panel, onPanel }: WebHomeProps) {
 
   return (
     <main className={styles.main}>
-      <WebHeader />
+      <WebHeader onMenu={onMenu} />
       <MonthGrid
         selectedDays={planning ? draft.dates : panel?.kind === 'day' ? [panel.day] : []}
         openMeal={panel?.kind === 'recipe' ? { day: panel.day, recipeId: panel.recipeId } : null}
-        onOpenDay={(day) => (planning ? toggleDraftDay(day) : onPanel({ kind: 'day', day }))}
+        mode={agent ? 'edit' : 'view'}
+        picked={agent?.picked ?? null}
+        onOpenDay={(day) => {
+          if (agent) {
+            if (agent.picking) agent.onPick(day);
+            else dispatch({ type: 'showToast', toast: { kind: 'hint', text: 'Pick a meal first, then choose its day', durationMs: 2200 } });
+          } else if (planning) toggleDraftDay(day);
+          else onPanel({ kind: 'day', day });
+        }}
         onOpenMeal={(day, recipeId) => onPanel({ kind: 'recipe', day, recipeId })}
         onAdd={(day) => (planning ? toggleDraftDay(day) : startPlan(day))}
       />

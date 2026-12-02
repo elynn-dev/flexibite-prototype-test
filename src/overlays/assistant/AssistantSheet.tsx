@@ -5,6 +5,7 @@ import { DataDisplay } from '../../components/DataDisplay';
 import { ListItem } from '../../components/ListItem';
 import { Icon, type IconName } from '../../components/Icon';
 import { MealMarker } from '../../components/MealTime';
+import { PanelHeader } from '../../components/PanelHeader';
 import type { DayKey, MealTime } from '../../data/types';
 import { TODAY, addDays, chipLabel, fromKey, toKey } from '../../lib/dates';
 import { usePlannerDispatch } from '../../state/PlannerContext';
@@ -73,7 +74,22 @@ const PREP_STEPS: [string, string][] = [
   ['Freeze for later use', prep3],
 ];
 
-export function AssistantSheet() {
+interface AssistantSheetProps {
+  /**
+   * sheet = the phone bottom sheet. panel = the web AI-agent column (Figma "AI-agent-1…5", 497 wide):
+   * overlay header on top, no scrim, and days are picked on the web month calendar instead of the DatePicker.
+   */
+  layout?: 'sheet' | 'panel';
+  /** panel: closes the column (Escape, Finish planning). */
+  onClose?: () => void;
+  /** panel: tells the page when the conversation is waiting for a day from the calendar. */
+  onPickingChange?: (picking: boolean) => void;
+  /** panel: a day picked on the web calendar; a new object each time. */
+  calendarPick?: { day: DayKey; meal: MealTime } | null;
+}
+
+export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, calendarPick }: AssistantSheetProps = {}) {
+  const panel = layout === 'panel';
   const dispatch = usePlannerDispatch();
   const [step, setStep] = useState<Step>('start');
   const [history, setHistory] = useState<Step[]>([]);
@@ -83,9 +99,24 @@ export function AssistantSheet() {
   const sheetRef = useRef<HTMLElement>(null);
 
   const close = useCallback(() => {
+    if (panel) {
+      onClose?.();
+      return;
+    }
     setClosing(true);
     setTimeout(() => dispatch({ type: 'setOverlay', overlay: null }), 300);
-  }, [dispatch]);
+  }, [dispatch, panel, onClose]);
+
+  // Web: the day question (and calendar step) take a day picked on the page's month calendar.
+  useEffect(() => {
+    onPickingChange?.(panel && (step === 'pickDay' || step === 'calendar'));
+  }, [panel, step, onPickingChange]);
+
+  useEffect(() => {
+    if (!calendarPick) return;
+    setDate(calendarPick);
+    setStep('dayPicked');
+  }, [calendarPick]);
 
   // Loading steps move on by themselves.
   useEffect(() => {
@@ -377,21 +408,35 @@ export function AssistantSheet() {
       break;
   }
 
+  const hint = (text: string) => () => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
+
   return (
     <>
-      <div className={`${styles.scrim} ${closing ? styles.fadeOut : ''}`} onClick={close} />
+      {!panel && <div className={`${styles.scrim} ${closing ? styles.fadeOut : ''}`} onClick={close} />}
       <section
         ref={sheetRef}
-        className={`${styles.sheet} ${closing ? styles.out : ''}`}
-        role="dialog"
-        aria-modal="true"
+        className={`${panel ? styles.panel : styles.sheet} ${closing ? styles.out : ''}`}
+        role={panel ? 'complementary' : 'dialog'}
+        aria-modal={panel ? undefined : true}
         aria-label="Plan a meal"
         tabIndex={-1}
       >
-        <div className={styles.handle}>
-          <i />
-        </div>
-        <div className={`${styles.feed} hide-scrollbar`} style={{ bottom: inputLabel ? 112 : 128 }}>
+        {panel ? (
+          <div className={styles.panelHeader}>
+            <PanelHeader
+              onExpand={hint('A full-screen assistant isn’t built yet')}
+              actions={[
+                { icon: 'share', label: 'Share', onClick: hint('Sharing isn’t built yet') },
+                { icon: 'bookmark', label: 'Bookmark', onClick: hint('Bookmarks aren’t built yet') },
+              ]}
+            />
+          </div>
+        ) : (
+          <div className={styles.handle}>
+            <i />
+          </div>
+        )}
+        <div className={`${styles.feed} hide-scrollbar`} style={panel ? undefined : { bottom: inputLabel ? 112 : 128 }}>
           {/* A new key per message replays the "message arrives" animation. A loading step and the
               reply after it share a key, so the reply just appears under the choice that stays put. */}
           <div className={styles.body} key={MESSAGE[step]}>
@@ -408,7 +453,7 @@ export function AssistantSheet() {
           </label>
         </div>
       </section>
-      {step === 'calendar' && (
+      {step === 'calendar' && !panel && (
         <DatePicker
           onPick={(day, meal) => pickDate(day, meal)}
           onClose={() => setStep(history[history.length - 1] ?? 'pickDay')}

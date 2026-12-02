@@ -1,0 +1,36 @@
+/* Figma nav-fab: 84 wide, 38px top / bottom padding, 1px Neutral/500 line on the right. */
+.rail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  width: 84px;
+  height: 100vh;
+  padding: 38px 0;
+  border-right: 1px solid var(--neutral-500);
+  background: var(--surface-page);
+}
+
+/* main-tap icons, 44px apart */
+.nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+}
+
+/* fab: 18px apart */
+.fab {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* link- medium, icon only: 42 × 42 */
+.square {
+  width: 42px;
+  padding: 0;
+}
