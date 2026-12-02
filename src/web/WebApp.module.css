@@ -12,3 +12,25 @@
   z-index: 20;
   transform: translateX(-50%);
 }
+
+/* Under the page, as on the phone prototype: a short how-to and Reset */
+.help {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 84px 24px;
+  font-size: 12px;
+  color: var(--text-default-secondary);
+  background: var(--surface-page);
+}
+
+.help button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--text-default-secondary);
+  text-decoration: underline;
+  cursor: pointer;
+}

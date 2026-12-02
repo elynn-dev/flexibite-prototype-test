@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { DateCell } from '../components/DateCell';
 import { MealCell, MealCellAdd, MealCellDot } from '../components/MealCell';
 import { MonthDay } from '../components/MonthDay';
@@ -41,6 +41,10 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
     return () => ro.disconnect();
   }, []);
   const noLabel = edit || narrow;
+  // Day: 6px top, 36px date, the meals (28px cards or 24px shapes, 4px apart), 8px bottom, 1px line.
+  const weeks = calendarWeeks();
+  const most = Math.max(0, ...weeks.flat().map((d) => mealsOn(plans, toKey(d)).length));
+  const dayHeight = Math.max(110, 6 + 36 + (most ? most * (noLabel ? 24 : 28) + (most - 1) * 4 : 0) + 8 + 1);
 
   return (
     <section className={styles.month}>
@@ -51,7 +55,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
         </button>
       </div>
 
-      <div className={styles.grid} ref={gridRef}>
+      <div className={styles.grid} ref={gridRef} style={{ '--day-height': `${dayHeight}px` } as CSSProperties}>
         <div className={styles.weekdays} aria-hidden="true">
           {WEEKDAY_LETTERS.map((l, i) => (
             <span key={i} className="label-sm-medium">
@@ -59,7 +63,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
             </span>
           ))}
         </div>
-        {calendarWeeks().map((week) => (
+        {weeks.map((week) => (
           <div className={styles.week} key={toKey(week[0])}>
             {week.map((d) => {
               const day = toKey(d);
