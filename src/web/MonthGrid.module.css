@@ -38,9 +38,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  /* Every week is as tall as the busiest one (at least Figma's 110px); a meal's hover photo overlaps
-     the week below instead of stretching its row. */
-  height: var(--day-height, 110px);
+  /* Every week is at least as tall as the busiest one (and Figma's 110px); a meal's hover photo makes
+     its week grow, as in Figma L2 · Home(open recipe). */
+  min-height: var(--day-height, 110px);
   padding: 6px 10px 8px;
   border-top: 1px solid var(--border-disabled);
 }
