@@ -30,6 +30,9 @@ interface ListItemProps {
   disabled?: boolean;
   /** Instance override: no #F4F4F4 fill (rows sitting on a grey box). */
   noFill?: boolean;
+  /** Instance overrides on the web pantry recipes: 8px above and below the row, page fill, and the
+   *  line under the whole row instead of under the label container. */
+  rowLine?: boolean;
   /** Instance overrides on the AI agent's picked item at the top: #EEE fill, no line, 6px after the
    *  picture, label container hugging with 6px right padding and its empty 77px link-button-container. */
   picked?: boolean;
@@ -57,6 +60,7 @@ export function ListItem({
   noLine,
   disabled,
   noFill,
+  rowLine,
   picked,
   labelColor,
   onClick,
@@ -65,6 +69,7 @@ export function ListItem({
   const cls = [
     styles.item,
     noFill && styles.noFill,
+    rowLine && styles.rowLine,
     noLine && styles.noLine,
     picked && styles.picked,
     onClick && styles.clickable,

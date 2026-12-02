@@ -31,3 +31,15 @@
   letter-spacing: 0.28px;
   text-transform: capitalize;
 }
+
+/* titleStyle overrides */
+.h5 .label {
+  font: 400 28px/32px var(--font-display);
+  letter-spacing: 0.28px;
+  text-transform: capitalize;
+}
+
+.label-md-medium .label {
+  font: 500 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+}

@@ -14,6 +14,7 @@ import { PANTRY_TABS, SHELVES, USED_IMAGE } from '../../screens/pantry/pantryDat
 import { usePantryEdits } from '../../screens/pantry/usePantryEdits';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { SidePanel, SidePanelFooter } from '../panels/SidePanel';
+import { PantryRecipesPanel } from './PantryRecipesPanel';
 import styles from './WebPantry.module.css';
 
 /**
@@ -25,6 +26,7 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<PantryLocation>('storage');
   const [open, setOpen] = useState<string | null>(null);
+  const [recipesOpen, setRecipesOpen] = useState(false);
   const { snack, undo, removeItem, applyUsed, saveItem } = usePantryEdits();
   const items = pantry.filter((p) => p.location === tab);
   const openItem = open ? pantry.find((p) => p.name === open) : undefined;
@@ -37,7 +39,7 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
   };
 
   return (
-    <main className={`${styles.main} ${openItem ? styles.withPanel : ''}`}>
+    <main className={`${styles.main} ${openItem || recipesOpen ? styles.withPanel : ''}`}>
       <header className={styles.header}>
         <Button variant="outline" noStroke aria-label="Menu" onClick={onMenu}>
           <Icon name="list" size={20} />
@@ -73,7 +75,14 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
             value={tab}
             onChange={setTab}
           />
-          <Button variant="outline" onClick={notBuilt('Pantry recipes')}>
+          <Button
+            variant="outline"
+            aria-expanded={recipesOpen}
+            onClick={() => {
+              setOpen(null);
+              setRecipesOpen((v) => !v);
+            }}
+          >
             <Icon name="recipe" size={20} />
             Recipes
             <Count value={3} />
@@ -101,7 +110,10 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
             return (
               <div key={shelf} className={styles.row} role="group" aria-label={`${shelf} shelf`}>
                 {row.map((it) => (
-                  <StockCard key={it.name} item={it} size="lg" onOpen={() => setOpen(it.name)} onDelete={() => removeItem(it.name)} />
+                  <StockCard key={it.name} item={it} size="lg" onOpen={() => {
+                    setRecipesOpen(false);
+                    setOpen(it.name);
+                  }} onDelete={() => removeItem(it.name)} />
                 ))}
               </div>
             );
@@ -131,6 +143,8 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
           />
         </SidePanel>
       )}
+
+      {recipesOpen && <PantryRecipesPanel onClose={() => setRecipesOpen(false)} notBuilt={notBuilt} />}
 
       {snack && (
         <div className={styles.snack}>

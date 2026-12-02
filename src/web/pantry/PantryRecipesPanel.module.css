@@ -1,0 +1,87 @@
+/* Figma content-container: 61px under the header, title / filters / recipes 24px apart */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 61px;
+}
+
+.title {
+  color: var(--text-default-secondary);
+}
+
+/* filters: chip sm 13.333px apart, clipped */
+.filters {
+  display: flex;
+  gap: 13.333px;
+  overflow: hidden;
+}
+
+.filter {
+  flex: none;
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 33px;
+  background: none;
+  cursor: pointer;
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* recipes: 24px top, 36px apart */
+.recipes {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-top: 24px;
+}
+
+/* recipe-1: 24px under; recipe-2/3: 24px above and under; the last has a 1px Border/disabled line */
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 0;
+}
+
+.recipe:first-child {
+  padding-top: 0;
+}
+
+.recipe:last-child {
+  border-bottom: 1px solid var(--border-disabled);
+}
+
+/* checklists: 12px in, groups 16px apart */
+.checklists {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 12px;
+}
+
+/* header to items: 12px (recipe 2's "You need": 16px) */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.groupWide {
+  gap: 16px;
+}
+
+.items {
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* quantity fills override: Red/200 */
+.quantity {
+  color: var(--red-200);
+}

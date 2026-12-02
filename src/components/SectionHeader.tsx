@@ -11,13 +11,16 @@ interface SectionHeaderProps {
   trailing?: ReactNode;
   /** Heading level for screen readers; looks the same. */
   as?: 'h1' | 'h2' | 'h3';
+  /** Instance text-style override on section-header-sm: H5 (web pantry recipes title) or Label/Md/Medium
+   *  ("You have" / "You need"). */
+  titleStyle?: 'h5' | 'label-md-medium';
   className?: string;
 }
 
 /** Design-system section header (Figma: Components → Headers → header, type=section-header-sm / -lg). */
-export function SectionHeader({ size = 'sm', icon, title, trailing, as: Tag = 'h2', className }: SectionHeaderProps) {
+export function SectionHeader({ size = 'sm', icon, title, trailing, as: Tag = 'h2', titleStyle, className }: SectionHeaderProps) {
   return (
-    <div className={[styles.header, styles[size], className].filter(Boolean).join(' ')}>
+    <div className={[styles.header, styles[size], titleStyle && styles[titleStyle], className].filter(Boolean).join(' ')}>
       <Tag className={styles.label}>
         {icon}
         {title}

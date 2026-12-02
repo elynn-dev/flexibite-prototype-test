@@ -32,6 +32,9 @@ interface DataDisplayProps {
   /** Instance overrides on the AI agent's selected-date-1 (edit): #EEE fill, no line, title centred in
    *  Label/Md/Regular, picture on white. */
   picked?: boolean;
+  /** Instance overrides on the web pantry recipes' checklist items (transparent): 32px pill, 12px sides,
+   *  1px Border/default-secondary line all round, 4px gap. */
+  pill?: boolean;
   className?: string;
 }
 
@@ -55,9 +58,10 @@ export function DataDisplay({
   onClick,
   pressed,
   picked,
+  pill,
   className,
 }: DataDisplayProps) {
-  const cls = [styles.display, styles[type], disabled ? styles.disabled : '', onClick ? styles.clickable : '', picked ? styles.picked : '', className]
+  const cls = [styles.display, styles[type], disabled ? styles.disabled : '', onClick ? styles.clickable : '', picked ? styles.picked : '', pill ? styles.pill : '', className]
     .filter(Boolean)
     .join(' ');
 

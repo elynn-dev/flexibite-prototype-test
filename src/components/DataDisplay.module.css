@@ -282,3 +282,12 @@
 .edit.picked .label {
   font-weight: 400;
 }
+
+/* pill (instance overrides on transparent): 32px, 8 / 12 padding, 4px gap, 1px line all round, 30px radius */
+.transparent.pill {
+  gap: 4px;
+  height: 32px;
+  padding: 7px 11px;
+  border: 1px solid var(--border-default-secondary);
+  border-radius: 30px;
+}
