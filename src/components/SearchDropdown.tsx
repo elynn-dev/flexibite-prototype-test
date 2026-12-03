@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon } from './Icon';
+import { TextInput } from './TextInput';
 import styles from './SearchDropdown.module.css';
 
 export interface DropdownSection {
@@ -36,21 +36,17 @@ export function SearchDropdown({ value, onChange, placeholder, ariaLabel, sectio
 
   return (
     <div ref={ref} className={className}>
-      <label className={styles.search}>
-        <Icon name="search" size={20} />
-        <input
-          type="text"
-          placeholder={placeholder}
-          aria-label={ariaLabel}
-          value={value}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          onChange={(e) => {
-            onChange(e.target.value);
-            setOpen(true);
-          }}
-        />
-      </label>
+      <TextInput
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        value={value}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setOpen(true);
+        }}
+      />
       {open && visible.length > 0 && (
         <div className={styles.dropdown}>
           {visible.map((s) => (

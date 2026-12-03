@@ -8,7 +8,6 @@ import yearlyCalendar from './yearly-calendar.svg';
 import doubleChevronRight from './double-chevron-right.svg';
 import share from './share.svg';
 import deleteIcon from './delete.svg';
-import expand from './expand.svg';
 import magicCreate from './magic-create.svg';
 import recipe from './recipe.svg';
 import arrowCircle from './arrow-circle.svg';
@@ -81,6 +80,7 @@ import repeat from './repeat.svg';
 import reset from './reset.svg';
 import scrollBar from './scroll-bar.svg';
 import search from './search.svg';
+import searchBar from './search-bar.svg';
 import sort from './sort.svg';
 import sparkleAgent from './sparkle-agent.svg';
 import sparkle from './sparkle.svg';
@@ -106,7 +106,6 @@ import viewToggle from './view-toggle.svg';
 export const icons = {
   magicCreate,
   recipe,
-  expand,
   delete: deleteIcon,
   doubleChevronRight,
   share,
@@ -186,6 +185,7 @@ export const icons = {
   reset,
   scrollBar,
   search,
+  searchBar,
   sort,
   sparkleAgent,
   sparkle,

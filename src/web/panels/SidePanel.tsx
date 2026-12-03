@@ -15,6 +15,8 @@ interface SidePanelProps {
   /** Figma button-container padding. */
   footerPadding?: string;
   label: string;
+  /** Clicking outside the panel closes it. */
+  onClose: () => void;
   children: ReactNode;
   /** Figma "button-container" pinned to the bottom. */
   footer?: ReactNode;
@@ -30,6 +32,7 @@ export function SidePanel({
   footerLeft = 3,
   footerPadding = '24px 24px 32px',
   label,
+  onClose,
   children,
   footer,
 }: SidePanelProps) {
@@ -43,7 +46,7 @@ export function SidePanel({
     '--footer-padding': footerPadding,
   } as CSSProperties;
   return (
-    <PushPanel id={`side-${width}`} width={width}>
+    <PushPanel id={`side-${width}`} width={width} onClose={onClose}>
       <aside className={styles.panel} style={style} aria-label={label}>
         {children}
         {footer && <div className={styles.footer}>{footer}</div>}

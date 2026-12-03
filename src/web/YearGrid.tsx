@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
+import { ButtonIcon } from '../components/ButtonIcon';
 import { DateCell } from '../components/DateCell';
 import { MealCellYearly } from '../components/MealCell';
 import { MonthDay } from '../components/MonthDay';
-import { icons } from '../assets/icons';
 import { RECIPES } from '../data/recipes';
 import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, addDays, longLabel, toKey } from '../lib/dates';
 import { usePlanner } from '../state/PlannerContext';
@@ -50,9 +50,7 @@ export function YearGrid({ onOpenMonth, onMonthly }: YearGridProps) {
     <>
       <div className={styles.year}>
         <MonthDay month={String(YEAR)} heading="h1" />
-        <button type="button" className={styles.calendarIcon} aria-label="Yearly calendar, back to the month" onClick={onMonthly}>
-          <img src={icons.yearlyCalendar} width={48} height={48} alt="" />
-        </button>
+        <ButtonIcon icon="yearlyCalendar" aria-label="Yearly calendar, back to the month" onClick={onMonthly} />
       </div>
 
       <div className={`${styles.months} hide-scrollbar`} ref={monthsRef}>

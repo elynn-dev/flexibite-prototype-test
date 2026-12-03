@@ -33,6 +33,7 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
 
   return (
     <SidePanel
+      onClose={onClose}
       label="Planned meals"
       gap={24}
       footer={
@@ -51,7 +52,7 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
               variant="outline"
               aria-label="Delete the plans on this day"
               disabled={meals.length === 0}
-              onClick={() => meals.forEach((m) => dispatch({ type: 'removePlan', day, meal: m.meal }))}
+              onClick={() => dispatch({ type: 'clearDay', day })}
             >
               <Icon name="delete" size={20} />
             </Button>

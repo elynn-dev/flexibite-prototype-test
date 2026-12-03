@@ -94,7 +94,7 @@ function Checklist({ icon, title, items, wide }: { icon: 'pantry' | 'basketCart'
 export function PantryRecipesPanel({ onClose, notBuilt }: { onClose: () => void; notBuilt: (what: string) => () => void }) {
   const [filter, setFilter] = useState(FILTERS[0]);
   return (
-    <SidePanel label="Recipes from your staples" gap={0}>
+    <SidePanel onClose={onClose} label="Recipes from your staples" gap={0}>
       <PanelHeader
         onCollapse={onClose}
         actions={[

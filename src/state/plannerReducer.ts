@@ -71,6 +71,8 @@ export interface PlannerState {
   basketBump: number;
   toast: Toast | null;
   lastDeleted: { day: DayKey; meal: PlannedMeal } | null;
+  /** The latest change to the plans, for the web snack bar; `before` is what Undo brings back. */
+  planChange: { text: string; before: Pick<PlannerState, 'plans' | 'servings' | 'cart'> } | null;
   draft: PlanDraft;
   pantry: PantryItem[];
   usedIngredients: UsedIngredient[];
@@ -106,6 +108,7 @@ export const initialState: PlannerState = {
   basketBump: 0,
   toast: null,
   lastDeleted: null,
+  planChange: null,
   draft: EMPTY_DRAFT,
   pantry: INITIAL_PANTRY,
   usedIngredients: INITIAL_USED,
@@ -125,6 +128,8 @@ export type PlannerAction =
   // Plans
   | { type: 'addPlans'; entries: PlanEntry[] }
   | { type: 'removePlan'; day: DayKey; meal: MealTime }
+  | { type: 'clearDay'; day: DayKey }
+  | { type: 'undoPlanChange' }
   /** Remove with a "Plan deleted" toast that can be undone. */
   | { type: 'deletePlan'; day: DayKey; meal: MealTime }
   | { type: 'undoDelete' }
@@ -211,7 +216,19 @@ function addToCartAvocados(cart: CartItem[], amount: number) {
   return cart.map((c) => (c.name === 'Avocado' ? { ...c, quantity: Math.max(0, c.quantity + amount) } : c));
 }
 
+/** The planner's reducer. It also notes every change to the plans in planChange. */
 export function plannerReducer(state: PlannerState, action: PlannerAction): PlannerState {
+  const next = reduce(state, action);
+  if (action.type === 'reset' || action.type === 'undoPlanChange') return next;
+  if (next.plans === state.plans && next.servings === state.servings) return next;
+  const count = (s: PlannerState) => Object.values(s.plans).flat().length;
+  const diff = count(next) - count(state);
+  const text = diff > 0 ? 'Plan added' : diff < 0 ? 'Plan deleted' : 'Plan changed';
+  const { plans, servings, cart } = state;
+  return { ...next, planChange: { text, before: { plans, servings, cart } } };
+}
+
+function reduce(state: PlannerState, action: PlannerAction): PlannerState {
   switch (action.type) {
     // A toast belongs to the screen that showed it, so moving on drops it.
     case 'navigate':
@@ -244,6 +261,12 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
 
     case 'removePlan':
       return { ...state, plans: withoutMeal(state.plans, action.day, (p) => p.meal !== action.meal) };
+
+    case 'clearDay':
+      return { ...state, plans: withoutMeal(state.plans, action.day, () => false) };
+
+    case 'undoPlanChange':
+      return state.planChange ? { ...state, ...state.planChange.before, planChange: null, toast: null, lastDeleted: null } : state;
 
     case 'deletePlan': {
       const removed = (state.plans[action.day] ?? []).find((p) => p.meal === action.meal);
@@ -354,7 +377,7 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
       return { ...state, toast: action.toast };
 
     case 'clearToast':
-      return { ...state, toast: null, lastDeleted: null };
+      return { ...state, toast: null, lastDeleted: null, planChange: null };
 
     case 'reset':
       return initialState;

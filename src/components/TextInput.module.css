@@ -1,0 +1,45 @@
+/* text-input: 48px, 1px Border/default-secondary, 12px sides, 20px icon 6px before the text */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 11px;
+  border: 1px solid var(--border-default-secondary);
+  background: var(--surface-default-secondary);
+  cursor: text;
+}
+
+/* Label/Md/Regular */
+.bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 400 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+  color: var(--icon-action);
+}
+
+.bar input::placeholder {
+  color: var(--neutral-500);
+  opacity: 1;
+}
+
+/* state=hover */
+.bar:hover:not(:focus-within) {
+  background: var(--surface-action-hover-light);
+}
+
+/* state=active */
+.bar input:focus::placeholder {
+  color: transparent;
+}
+
+/* state=disabled */
+.bar:has(input:disabled) {
+  border-color: var(--border-disabled);
+  background: var(--surface-disabled);
+}

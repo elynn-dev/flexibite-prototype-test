@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { MealTime } from '../data/types';
+import type { ImageCrop, MealTime } from '../data/types';
+import { CroppedImage } from './CroppedImage';
 import { Icon } from './Icon';
 import { Link } from './Link';
 import { MealMarker } from './MealTime';
@@ -11,6 +12,8 @@ interface ListItemProps {
   /** Figma "image": the 48px picture (left out = image off). A string is a photo; a node is a swapped-in
    *  image component such as the pantry / recipe / spatula icons. */
   image?: string | ReactNode;
+  /** How Figma crops the photo (percent of the 48px square). */
+  imageCrop?: ImageCrop;
   /** Colour behind the picture (Figma image styles put ingredient photos on #D1C0BB). */
   imageBackground?: string;
   /** Figma "icon": the meal-time shape before the label. */
@@ -50,6 +53,7 @@ interface ListItemProps {
 export function ListItem({
   label,
   image,
+  imageCrop,
   imageBackground,
   mealTime,
   icon,
@@ -83,7 +87,7 @@ export function ListItem({
     <>
       {image && (
         <span className={`${styles.image} ${typeof image === 'string' ? '' : styles.imageIcon}`} style={{ background: imageBackground }}>
-          {typeof image === 'string' ? <img src={image} alt="" /> : image}
+          {typeof image !== 'string' ? image : imageCrop ? <CroppedImage src={image} crop={imageCrop} /> : <img src={image} alt="" />}
         </span>
       )}
       <span className={styles.labelContainer}>

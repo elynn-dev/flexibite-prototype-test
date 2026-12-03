@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import styles from './PushPanel.module.css';
 
 // Widths the user dragged to, per panel kind, so the next panel of that kind opens at the same width.
@@ -16,6 +16,8 @@ interface PushPanelProps {
   width: number;
   /** Narrowest the panel can be dragged to. */
   minWidth?: number;
+  /** Clicking outside the panel closes it, except on anything inside [data-keep-panel]. */
+  onClose: () => void;
   children: ReactNode;
 }
 
@@ -23,7 +25,7 @@ interface PushPanelProps {
  * Web side column: fixed on the right, slides in, pushes the page aside (the page's right padding follows
  * the --panel-push variable) and can be resized by dragging its left edge.
  */
-export function PushPanel({ id, width, minWidth = Math.min(width, 400), children }: PushPanelProps) {
+export function PushPanel({ id, width, minWidth = Math.min(width, 400), onClose, children }: PushPanelProps) {
   const [wanted, setWanted] = useState(() => savedWidths.get(id) ?? width);
   const [slide] = useState(() => mounted === 0);
   const [viewport, setViewport] = useState(() => window.innerWidth);
@@ -54,6 +56,32 @@ export function PushPanel({ id, width, minWidth = Math.min(width, 400), children
     return () => document.documentElement.classList.remove('panel-dragging');
   }, [dragging]);
 
+  const frameRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    // Only a press that began outside while this panel was open counts (not the click that opened it).
+    let pressedOutside = false;
+    const inside = (e: Event) => e.composedPath().includes(frame);
+    const onDown = (e: Event) => {
+      pressedOutside = !inside(e);
+    };
+    const onClick = (e: Event) => {
+      const outside = pressedOutside && !inside(e);
+      pressedOutside = false;
+      const keep = e.composedPath().some((el) => el instanceof HTMLElement && el.dataset.keepPanel !== undefined);
+      if (!outside || keep) return;
+      // Let the clicked control act first: if it replaced this panel, there is nothing left to close.
+      setTimeout(() => frame.isConnected && onClose());
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('click', onClick);
+    };
+  }, [onClose]);
+
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -71,7 +99,7 @@ export function PushPanel({ id, width, minWidth = Math.min(width, 400), children
   };
 
   return (
-    <div className={`${styles.frame} ${slide ? styles.slide : ''}`} style={{ width: shown }}>
+    <div ref={frameRef} className={`${styles.frame} ${slide ? styles.slide : ''}`} style={{ width: shown }}>
       {children}
       <div
         className={`${styles.handle} ${dragging ? styles.active : ''}`}

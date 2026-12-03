@@ -43,6 +43,8 @@ export interface Recipe {
   cardCrop?: ImageCrop;
   /** How Figma crops the photo inside the tall 124 × 164 cards. None = the photo just fills the card. */
   tallCrop?: ImageCrop;
+  /** Figma "recipe 4:3" image style: the photo in calendar cells (percent of the box; no crop = centred). */
+  wide: { image: string; crop?: ImageCrop };
   /** Small square photo used in lists (meal ideas, plan builder, edit cards). */
   thumb: string;
   steps: RecipeStep[];

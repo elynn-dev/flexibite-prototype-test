@@ -60,7 +60,7 @@ export function JoinPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <SidePanel label="Join in" width={583} gap={0}>
+    <SidePanel onClose={onClose} label="Join in" width={583} gap={0}>
       <PanelHeader
         onCollapse={onClose}
         actions={[

@@ -1,11 +1,13 @@
 .cell {
   display: block;
-  width: 140px;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
   text-align: left;
   cursor: pointer;
+  /* size changes (window or panel) follow the side panel's slide */
+  transition: width var(--panel-duration) var(--panel-ease);
 }
 
 /* card-container: 6px padding, 6px gap, Figma "Button" shadow.
@@ -13,7 +15,6 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   padding: 6px;
   background: var(--surface-default-secondary);
   box-shadow: var(--shadow-button-large-no-spread);
@@ -23,6 +24,7 @@
   display: flex;
   align-items: center;
   height: 16px;
+  transition: height var(--panel-duration) var(--panel-ease);
 }
 
 .label {
@@ -32,12 +34,26 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--text-default-secondary);
+  transition: opacity var(--panel-duration) var(--panel-ease);
+}
+
+/* The photo opens from 0 to its full height, 6px under the label */
+.imageSlot {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--panel-duration) var(--panel-ease);
+}
+
+.imageClip {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .image {
   position: relative;
-  display: none;
-  height: 78px;
+  display: block;
+  margin-top: 6px;
+  aspect-ratio: 128 / 78;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -55,11 +71,11 @@
   color: var(--text-action-hover);
 }
 
-.cell:hover:not(:disabled) .image,
-.cell:focus-visible .image,
-.cell:active:not(:disabled) .image,
-.open .image {
-  display: block;
+.cell:hover:not(:disabled) .imageSlot,
+.cell:focus-visible .imageSlot,
+.cell:active:not(:disabled) .imageSlot,
+.open .imageSlot {
+  grid-template-rows: 1fr;
 }
 
 /* state=action */
@@ -92,7 +108,25 @@
   color: var(--text-disabled);
 }
 
-/* state=no label / add: 24 × 24 */
+/* state=no label: 24 × 24 */
+.noLabel {
+  width: 24px;
+}
+
+.noLabel .labelRow {
+  height: 12px;
+}
+
+.noLabel .label {
+  opacity: 0;
+}
+
+.cell.noLabel .imageSlot,
+.cell.noLabel:not(:disabled) .imageSlot {
+  grid-template-rows: 0fr;
+}
+
+/* state=add: 24 × 24 */
 .square {
   width: 24px;
 }

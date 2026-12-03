@@ -11,7 +11,9 @@
 
 /* Image/meal-card/image: 48px picture on white (a swapped icon image sits centred in it) */
 .image {
+  position: relative;
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
   flex: none;
   width: 48px;

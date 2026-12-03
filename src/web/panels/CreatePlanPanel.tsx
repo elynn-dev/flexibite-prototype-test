@@ -8,22 +8,25 @@ import { MealMarker } from '../../components/MealTime';
 import { PanelHeader } from '../../components/PanelHeader';
 import { SearchDropdown } from '../../components/SearchDropdown';
 import { RECIPES } from '../../data/recipes';
-import type { DayKey, MealTime, RecipeId } from '../../data/types';
+import type { DayKey, ImageCrop, MealTime, RecipeId } from '../../data/types';
 import { chipLabel } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { draftTypes } from '../../state/plannerReducer';
 import { RecipeBody } from '../../screens/recipe/RecipeBody';
-import tomatoSoup from '../../assets/images/tomato-soup.jpg';
+import grilledSkewers from '../../assets/images/grilled-skewers.jpg';
 import { SidePanel } from './SidePanel';
 import styles from './CreatePlanPanel.module.css';
 
 interface Choice {
   name: string;
   image: string;
+  crop?: ImageCrop;
   recipeId: RecipeId | null;
 }
 
-const RECENT: Choice[] = [{ name: 'Tomato soup', image: tomatoSoup, recipeId: null }];
+const RECENT: Choice[] = [
+  { name: 'Grilled Skewers', image: grilledSkewers, crop: { width: 132.08, height: 198.11, left: -10.22, top: -82.26 }, recipeId: null },
+];
 const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken-salad'] as RecipeId[]).map((id) => ({
   name: RECIPES[id].name,
   image: RECIPES[id].thumb,
@@ -68,6 +71,7 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
       key={c.name}
       label={c.name}
       image={c.image}
+      imageCrop={c.crop}
       link={{ label: 'Add to plan', onClick: c.recipeId ? () => choose(c.recipeId!) : hint(`${c.name} isn't in the recipes yet`) }}
     />
   );
@@ -109,6 +113,7 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
 
   return (
     <SidePanel
+      onClose={onClose}
       label="Create a plan"
       // Search steps: Figma create a plan-1/-2 (440, 40px sides). Recipe step: the card-detail panel.
       padLeft={recipe ? 44 : 40}
@@ -122,7 +127,7 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
       }
     >
       <PanelHeader
-        onExpand={hint('A full-screen plan view isn’t built yet')}
+        onCollapse={onClose}
         actions={[
           { icon: 'share', label: 'Share', onClick: hint('Sharing isn’t built yet') },
           { icon: 'bookmark', label: 'Bookmark', onClick: hint('Bookmarks aren’t built yet') },

@@ -24,6 +24,7 @@ export function RecipePanel({ recipeId, onClose }: { recipeId: RecipeId; onClose
 
   return (
     <SidePanel
+      onClose={onClose}
       label="Recipe"
       footer={
         <Button

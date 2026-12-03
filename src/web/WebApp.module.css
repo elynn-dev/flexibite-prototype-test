@@ -5,6 +5,15 @@
   background: var(--surface-page);
 }
 
+/* snack-bar: full width at the bottom of the window */
+.snack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+}
+
 .toast {
   position: fixed;
   left: 50%;

@@ -486,7 +486,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
         {panel ? (
           <div className={styles.panelHeader}>
             <PanelHeader
-              onExpand={hint('A full-screen assistant isn’t built yet')}
+              onCollapse={close}
               actions={[
                 { icon: 'share', label: 'Share', onClick: hint('Sharing isn’t built yet') },
                 { icon: 'bookmark', label: 'Bookmark', onClick: hint('Bookmarks aren’t built yet') },

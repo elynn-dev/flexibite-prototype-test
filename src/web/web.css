@@ -17,5 +17,8 @@ html.panel-dragging,
 html.panel-dragging * {
   cursor: col-resize !important;
   user-select: none;
-  transition: none !important;
+}
+
+html.panel-dragging main {
+  transition: none;
 }

@@ -134,7 +134,7 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
       </div>
 
       {openItem && (
-        <SidePanel label={openItem.name} gap={0} footerLeft={0} footerPadding="32px 44px">
+        <SidePanel key={openItem.name} onClose={() => setOpen(null)} label={openItem.name} gap={0} footerLeft={0} footerPadding="32px 44px">
           <PanelHeader
             onCollapse={() => setOpen(null)}
             actions={[
@@ -159,8 +159,8 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
       {recipesOpen && <PantryRecipesPanel onClose={() => setRecipesOpen(false)} notBuilt={notBuilt} />}
 
       {snack && (
-        <div className={styles.snack}>
-          <SnackBar text={snack.text} onUndo={undo} />
+        <div className={styles.snack} data-keep-panel>
+          <SnackBar sidePadding={44} text={snack.text} onUndo={undo} />
         </div>
       )}
     </main>

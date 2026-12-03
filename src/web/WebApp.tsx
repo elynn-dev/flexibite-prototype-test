@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { SnackBar } from "../components/Controls";
 import { ToastMessage } from "../components/ToastMessage";
 import type { DayKey, MealTime } from "../data/types";
 import { AssistantSheet } from "../overlays/assistant/AssistantSheet";
@@ -15,12 +16,31 @@ import { WebMealIdeas } from "./ideas/WebMealIdeas";
 import type { WebPanel } from "./panels";
 import styles from "./WebApp.module.css";
 
+/** The snack bar for 5 seconds; each new change starts the time again. */
+function TimedSnackBar({
+  text,
+  onUndo,
+  change,
+  onDone,
+}: {
+  text: string;
+  onUndo?: () => void;
+  change: unknown;
+  onDone: () => void;
+}) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 5000);
+    return () => clearTimeout(t);
+  }, [change, text, onDone]);
+  return <SnackBar sidePadding={60} text={text} onUndo={onUndo} />;
+}
+
 /**
  * Desktop layout from the Figma "Web" page: the nav-fab rail (hidden on Home until the menu button
  * opens it), the main area, and the AI-agent column or a side panel that pushes it aside on the right.
  */
 export function WebApp() {
-  const { toast } = usePlanner();
+  const { toast, planChange } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<WebTab>("home");
   const [navOpen, setNavOpen] = useState(false);
@@ -129,7 +149,7 @@ export function WebApp() {
         )}
 
         {agentOpen && (
-          <PushPanel id="agent" width={497}>
+          <PushPanel id="agent" width={497} onClose={closeAgent}>
             <AssistantSheet
               layout="panel"
               onClose={closeAgent}
@@ -165,8 +185,23 @@ export function WebApp() {
         )}
         {panel?.kind === "join" && <JoinPanel onClose={close} />}
 
-        {toast && (
-          <div className={styles.toast}>
+        {/* Plans added or changed: the snack bar (Figma 16431:37368). Hints stay toasts. */}
+        {(planChange || toast?.kind === "ok") && (
+          <div className={styles.snack} data-keep-panel>
+            <TimedSnackBar
+              text={planChange?.text ?? toast!.text}
+              onUndo={
+                planChange
+                  ? () => dispatch({ type: "undoPlanChange" })
+                  : undefined
+              }
+              change={planChange}
+              onDone={dismissToast}
+            />
+          </div>
+        )}
+        {toast && toast.kind !== "ok" && (
+          <div className={styles.toast} data-keep-panel>
             <ToastMessage toast={toast} onDismiss={dismissToast} />
           </div>
         )}

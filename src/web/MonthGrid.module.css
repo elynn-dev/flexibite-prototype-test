@@ -12,15 +12,6 @@
   justify-content: space-between;
 }
 
-.calendarIcon {
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
 .weekdays,
 .week {
   display: grid;
@@ -43,14 +34,17 @@
   min-height: var(--day-height, 110px);
   padding: 6px 10px 8px;
   border-top: 1px solid var(--border-disabled);
+  transition: min-height var(--panel-duration) var(--panel-ease);
 }
 
 .meals {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: 4px;
   position: relative;
   z-index: 1;
+  transition: padding var(--panel-duration) var(--panel-ease);
 }
 
 /* The add square shows when the pointer is over an empty day (Figma day-7). */
@@ -60,7 +54,7 @@
 }
 
 .day:hover .add,
-.add:focus-within {
+.add:has(:focus-visible) {
   opacity: 1;
 }
 

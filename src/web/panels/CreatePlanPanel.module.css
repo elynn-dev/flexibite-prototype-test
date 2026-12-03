@@ -5,9 +5,9 @@
   gap: 24px;
 }
 
-/* Figma list-scroll container: 389px tall when open. */
+/* Figma dropdown instance: 536 tall, 59 of it above the list-scroll container. */
 .dropdown {
-  --dropdown-max-height: 389px;
+  --dropdown-max-height: 477px;
 }
 
 /* Recipe step in the card-detail panel layout (as L2 · Home(open recipe)): 48px between blocks. */

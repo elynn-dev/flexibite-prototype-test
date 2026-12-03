@@ -78,14 +78,17 @@ export function SnackBar({
   onUndo,
   state = 'success',
   description,
+  sidePadding,
 }: {
   text: string;
   onUndo?: () => void;
   state?: 'success' | 'error' | 'info';
   description?: string;
+  /** Instance override: left and right padding (44 or 60 on the web pages). */
+  sidePadding?: number;
 }) {
   return (
-    <div className={`${styles.snack} ${styles[state]}`} role="status">
+    <div className={`${styles.snack} ${styles[state]}`} style={{ paddingInline: sidePadding }} role="status">
       <span className={styles.snackMessage}>{text}</span>
       {onUndo && (
         <Link variant="outline-all" className={styles.snackLink} onClick={onUndo}>

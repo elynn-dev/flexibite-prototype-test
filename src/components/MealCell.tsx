@@ -13,18 +13,21 @@ interface MealCellProps {
   /** Keep the photo open (the meal whose recipe panel is open). */
   open?: boolean;
   disabled?: boolean;
+  /** Figma state=no label: the card shrinks to a 24px square with just the meal-time shape. */
+  noLabel?: boolean;
   onClick?: () => void;
 }
 
 /**
  * Figma "meal-card" type=card-cell (layout=horizontal, size=lg): a meal in a web calendar day.
- * 140 × 28 with the meal-time shape and name; on hover it grows to show the photo (128 × 78).
+ * 28px tall with the meal-time shape and name, as wide as its day; on hover it grows to show the photo
+ * (128 × 78 in Figma, same proportions here).
  */
-export function MealCell({ meal, label, image, crop, open, disabled, onClick }: MealCellProps) {
+export function MealCell({ meal, label, image, crop, open, disabled, noLabel, onClick }: MealCellProps) {
   return (
     <button
       type="button"
-      className={`${styles.cell} ${open ? styles.open : ''}`}
+      className={`${styles.cell} ${open ? styles.open : ''} ${noLabel ? styles.noLabel : ''}`}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
@@ -35,21 +38,14 @@ export function MealCell({ meal, label, image, crop, open, disabled, onClick }: 
           <span className={`${styles.label} body-sm-regular`}>{label}</span>
         </span>
         {image && !disabled && (
-          <span className={styles.image}>
-            <CroppedImage src={image} crop={crop} />
+          <span className={styles.imageSlot}>
+            <span className={styles.imageClip}>
+              <span className={styles.image}>
+                <CroppedImage src={image} crop={crop} />
+              </span>
+            </span>
           </span>
         )}
-      </span>
-    </button>
-  );
-}
-
-/** Figma "meal-card" type=card-cell, state=no label: just the 12px meal-time shape. */
-export function MealCellDot({ meal, onClick, label }: { meal: MealTime; label: string; onClick?: () => void }) {
-  return (
-    <button type="button" className={`${styles.cell} ${styles.square}`} onClick={onClick} aria-label={label}>
-      <span className={styles.container}>
-        <MealMarker meal={meal} size="xs" />
       </span>
     </button>
   );

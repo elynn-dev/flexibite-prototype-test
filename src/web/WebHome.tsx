@@ -69,14 +69,16 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, view 
           mode={agent?.edit || (planning && planEdit) ? 'edit' : 'view'}
           picked={agent?.picked ? [agent.picked] : planning ? draft.dates : []}
           onOpenDay={(day) => {
-            if (agent) {
+            if (agent && (agent.picking || agent.edit)) {
               if (agent.picking) agent.onPick(day);
               else dispatch({ type: 'showToast', toast: { kind: 'hint', text: 'Pick a meal first, then choose its day', durationMs: 2200 } });
             } else if (planning) toggleDraftDay(day);
             else onPanel({ kind: 'day', day });
           }}
           onOpenMeal={(day, recipeId) => onPanel({ kind: 'recipe', day, recipeId })}
-          onAdd={(day) => (planning ? toggleDraftDay(day) : startPlan(day))}
+          onAdd={planning ? undefined : startPlan}
+          pickDays={planning}
+          keepPanel={agent ? agent.picking || agent.edit : planning && planEdit}
         />
       )}
     </main>
