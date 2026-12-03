@@ -23,10 +23,6 @@
   cursor: pointer;
 }
 
-.stockOpen:hover {
-  background: var(--surface-action-hover-light);
-}
-
 .stockOpen:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 4px;
@@ -53,7 +49,8 @@
   margin-top: 8px;
   font: 400 14px/18px var(--font-display);
   letter-spacing: 0.28px;
-  white-space: nowrap;
+  /* room for a name on two lines */
+  min-height: 36px;
   color: var(--text-default-secondary);
 }
 
@@ -102,8 +99,11 @@
   cursor: pointer;
 }
 
-.stockDelete:hover {
-  background: rgba(0, 0, 0, 0.08);
+.deleteIcon {
+  width: 100%;
+  height: 100%;
+  background: var(--icon-action);
+  mask: url('../assets/icons/delete-card.svg') center / 100% 100% no-repeat;
 }
 
 /* The card being moved stays in its row as a faded spot */
@@ -128,6 +128,7 @@
 /* Heading/H6, text/default-secondary, 12px under the image */
 .lg .stockName {
   margin-top: 12px;
+  min-height: 50px;
   font: 400 21px/25px var(--font-display);
   letter-spacing: 0.42px;
   color: var(--text-default-secondary);
@@ -170,7 +171,57 @@
   transition-property: width, height, min-height, padding, margin, right, bottom, font-size, line-height;
 }
 
-.stockDelete img {
-  width: 100%;
-  height: 100%;
+/* state=hover: #EEE card, photo at 67%, name, number and delete in the action-hover colour */
+@media (hover: hover) {
+  .stock:hover .stockOpen {
+    background: var(--surface-action-hover-light);
+  }
+
+  .stock:hover .stockImage {
+    opacity: 0.67;
+  }
+
+  .stock:hover .stockName,
+  .stock:hover .stockQty b:not(.highlight) {
+    color: var(--text-action-hover);
+  }
+
+  .stock:hover .stockQty {
+    color: var(--neutral-500);
+  }
+
+  .stock:hover .deleteIcon {
+    background: var(--icon-action-hover);
+  }
+
+  .lg:hover {
+    filter: drop-shadow(0 24.615px 20.923px rgba(0, 0, 0, 0.1));
+  }
+}
+
+/* state=action: #EEE card, full photo (multiplied on the small card), black name and number, small shadow */
+.stock:has(.stockOpen:active) {
+  filter: drop-shadow(0 4px 12.1px rgba(0, 0, 0, 0.02));
+}
+
+.stock .stockOpen:active {
+  background: var(--surface-action-secondary);
+}
+
+.stock .stockOpen:active .stockImage {
+  opacity: 1;
+  mix-blend-mode: multiply;
+}
+
+.lg .stockOpen:active .stockImage {
+  mix-blend-mode: normal;
+}
+
+.stock .stockOpen:active .stockName,
+.stock .stockOpen:active .stockQty b:not(.highlight) {
+  color: var(--text-action);
+}
+
+.lg:has(.stockOpen:active) .deleteIcon {
+  background: var(--icon-action);
 }

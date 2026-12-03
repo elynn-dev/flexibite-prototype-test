@@ -1,6 +1,5 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { PantryItem } from '../data/types';
-import { Icon } from './Icon';
 import styles from './StockCard.module.css';
 
 interface StockCardProps {
@@ -15,7 +14,7 @@ interface StockCardProps {
   className?: string;
 }
 
-/** Figma Components → Card → stock (state=default, orientation=vertical, location=in-pantry). */
+/** Figma Components → Card → stock (orientation=vertical, location=in-pantry; state = default, hover, action, focus). */
 export function StockCard({ item, size = 'sm', lifted, onPress, onOpen, onDelete, className }: StockCardProps) {
   const amount = item.quantity < 0 ? 'plenty' : `${item.quantity} ${item.unit}`;
   return (
@@ -43,7 +42,7 @@ export function StockCard({ item, size = 'sm', lifted, onPress, onOpen, onDelete
         </span>
       </button>
       <button type="button" className={styles.stockDelete} aria-label={`Delete ${item.name}`} onClick={onDelete}>
-        <Icon name="deleteCard" size={size === 'lg' ? 24 : 16} />
+        <i className={styles.deleteIcon} aria-hidden="true" />
       </button>
     </div>
   );

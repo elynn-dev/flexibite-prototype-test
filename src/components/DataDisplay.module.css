@@ -17,12 +17,12 @@
   background: var(--surface-default-secondary);
 }
 
-/* type=transparent: 40px row with a line under it */
+/* type=transparent: 40px row with a line under it, no fill */
 .transparent {
   height: 40px;
   padding: 8px 0 7.3px;
   border-bottom: 0.7px solid var(--border-default-secondary);
-  background: var(--surface-default-secondary);
+  background: none;
 }
 
 .container {

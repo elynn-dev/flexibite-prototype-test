@@ -30,10 +30,14 @@
   width: 102px;
 }
 
-/* 5px under the name, with the 1px line inside it as in Figma */
+/* label-container: Body/Regular 14 with room for two lines, then 5px with the 1px
+   Border/default-secondary line inside it */
 .name {
+  box-sizing: border-box;
+  min-height: 41px;
   padding-bottom: 4px;
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default-secondary);
+  font: 400 14px/18px var(--font-body);
   color: var(--text-action);
 }
 
@@ -83,7 +87,7 @@
 }
 
 /* orientation=vertical (web recipe panel): 104 wide, the 66px-tall photo fills the width, text under it;
-   name in Body/Regular 14 over its line, "Need" 6px from its number */
+   "Need" 6px from its number */
 .vertical {
   flex-direction: column;
   align-items: flex-start;
@@ -97,11 +101,6 @@
 
 .vertical .content {
   width: 100%;
-}
-
-.vertical .name {
-  font: 400 14px/18px var(--font-body);
-  letter-spacing: 0;
 }
 
 .vertical .need {

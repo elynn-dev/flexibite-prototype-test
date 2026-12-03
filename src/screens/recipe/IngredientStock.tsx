@@ -27,10 +27,10 @@ export function IngredientStock({ ingredient, servings, inPantry = 0, orientatio
     <div className={`${styles.stock} ${orientation === 'vertical' ? styles.vertical : ''}`}>
       {/* image-container: 66px photo on the ingredient colour style */}
       <span className={styles.picture}>
-        <img src={INGREDIENT_IMAGE[ingredient.id]} alt="" />
+        {ingredient.id in INGREDIENT_IMAGE && <img src={INGREDIENT_IMAGE[ingredient.id as IngredientId]} alt="" />}
       </span>
       <div className={styles.content}>
-        <div className={`${styles.name} label-md-regular`}>{ingredient.name}</div>
+        <div className={styles.name}>{ingredient.name}</div>
         <div className={styles.amounts}>
           <div className={styles.need}>
             <span className="label-xs-regular">Need</span>
