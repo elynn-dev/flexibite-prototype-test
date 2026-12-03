@@ -26,6 +26,7 @@
 
 /* A day: 1px Border/disabled line on top, min 110px tall. */
 .day {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -35,6 +36,20 @@
   padding: 6px 10px 8px;
   border-top: 1px solid var(--border-disabled);
   transition: min-height var(--panel-duration) var(--panel-ease);
+}
+
+/* The meal select: level with the date, 7px to its right (10 + 36 + 7) */
+.select {
+  position: absolute;
+  top: 6px;
+  left: 53px;
+  z-index: 5;
+}
+
+/* Last week: it opens upwards (ending level with the date), clear of the snack bar */
+.up {
+  top: auto;
+  bottom: calc(100% - 42px);
 }
 
 .meals {

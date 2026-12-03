@@ -61,16 +61,23 @@
 }
 
 .list {
+  min-width: 90px;
+  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
+}
+
+/* Options share their lines */
+.list .option + .option,
+.dropped .option {
+  border-top: 0;
+}
+
+/* Under the closed option of a Select */
+.dropped {
   position: absolute;
   top: 32px;
   left: 0;
   z-index: 5;
   width: 100%;
-  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
-}
-
-.list .option {
-  border-top: 0;
 }
 
 /* SelectButton on its own sizes to its label */

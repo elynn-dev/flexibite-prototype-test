@@ -137,8 +137,8 @@ export type PlannerAction =
   // Recipe
   | { type: 'openRecipe'; recipeId: RecipeId; returnTo: Screen; mode?: 'view' | 'plan' }
   | { type: 'closeRecipe' }
-  /** move: also move the meal to another day (web). */
-  | { type: 'saveRecipe'; recipeId: RecipeId; servings: number; move?: { from: DayKey; to: DayKey } }
+  /** move: also move the meal to another day or meal time (web). */
+  | { type: 'saveRecipe'; recipeId: RecipeId; servings: number; move?: { from: DayKey; to: { day: DayKey; meal: MealTime } } }
   // Create-a-plan draft
   | { type: 'startDraft'; day?: DayKey }
   | { type: 'updateDraft'; draft: Partial<PlanDraft> }
@@ -337,7 +337,7 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return {
         ...state,
         plans: meal
-          ? withEntries(withoutMeal(state.plans, move.from, (p) => p !== meal), [{ ...meal, day: move.to }])
+          ? withEntries(withoutMeal(state.plans, move.from, (p) => p !== meal), [{ ...meal, ...move.to }])
           : state.plans,
         servings,
         // Changing servings changes how many avocados go on the grocery list.

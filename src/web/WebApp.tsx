@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { SnackBar } from "../components/Controls";
 import { ToastMessage } from "../components/ToastMessage";
-import type { DayKey, MealTime } from "../data/types";
 import { AssistantSheet } from "../overlays/assistant/AssistantSheet";
 import { usePlanner, usePlannerDispatch } from "../state/PlannerContext";
 import { NavFab, type WebTab } from "./NavFab";
@@ -10,11 +9,19 @@ import { DayPanel } from "./panels/DayPanel";
 import { JoinPanel } from "./panels/JoinPanel";
 import { PushPanel } from "./panels/PushPanel";
 import { RecipePanel } from "./panels/RecipePanel";
+import type { DayMeal } from "./MonthGrid";
 import { WebHome } from "./WebHome";
 import { WebPantry } from "./pantry/WebPantry";
 import { WebMealIdeas } from "./ideas/WebMealIdeas";
 import type { WebPanel } from "./panels";
 import styles from "./WebApp.module.css";
+
+/** The calendar while the AI agent isn't using it. */
+const AGENT_IDLE: {
+  picking: boolean;
+  edit: boolean;
+  picked: DayMeal | null;
+} = { picking: false, edit: false, picked: null };
 
 /** The snack bar for 5 seconds; each new change starts the time again. */
 function TimedSnackBar({
@@ -52,14 +59,8 @@ export function WebApp() {
     setPlanEdit(false);
   }, []);
   const [agentOpen, setAgentOpen] = useState(false);
-  const [agentCalendar, setAgentCalendar] = useState({
-    picking: false,
-    edit: false,
-  });
-  const [agentPick, setAgentPick] = useState<{
-    day: DayKey;
-    meal: MealTime;
-  } | null>(null);
+  const [agentCalendar, setAgentCalendar] = useState(AGENT_IDLE);
+  const [agentPick, setAgentPick] = useState<DayMeal | null>(null);
   const close = () => setPanel(null);
   // Days are picked on the month calendar, so a plan started in the pantry moves to Home for it.
   const toggleEdit = () => {
@@ -72,7 +73,7 @@ export function WebApp() {
   );
   const closeAgent = useCallback(() => {
     setAgentOpen(false);
-    setAgentCalendar({ picking: false, edit: false });
+    setAgentCalendar(AGENT_IDLE);
   }, []);
 
   const hint = (text: string) =>
@@ -146,8 +147,8 @@ export function WebApp() {
             }}
             onMenu={() => setNavOpen((o) => !o)}
             planEdit={planEdit}
-            onMoveMeal={(newDay) =>
-              setPanelOnly((p) => (p?.kind === "recipe" ? { ...p, newDay } : p))
+            onMoveMeal={(move) =>
+              setPanelOnly((p) => (p?.kind === "recipe" ? { ...p, move } : p))
             }
             view={calendarView}
             onView={setCalendarView}
@@ -155,8 +156,7 @@ export function WebApp() {
               agentOpen
                 ? {
                     ...agentCalendar,
-                    picked: agentPick?.day ?? null,
-                    onPick: (day) => setAgentPick({ day, meal: "lunch" }),
+                    onPick: setAgentPick,
                   }
                 : null
             }
@@ -179,7 +179,7 @@ export function WebApp() {
             key={panel.recipeId}
             recipeId={panel.recipeId}
             day={panel.day}
-            newDay={panel.newDay}
+            move={panel.move}
             calendarEdit={planEdit}
             onCalendar={toggleEdit}
             onClose={close}

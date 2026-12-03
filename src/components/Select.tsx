@@ -58,27 +58,49 @@ export function Select<T>({ value, placeholder, options, onChange, ariaLabel, cl
         <Icon name={open ? 'chevronUp' : 'chevronDown'} size={16} />
       </button>
       {open && (
-        <div className={styles.list} role="listbox" aria-label={ariaLabel}>
-          {options.map((o, i) => (
-            <button
-              key={i}
-              type="button"
-              role="option"
-              aria-selected={o.value === value}
-              disabled={o.disabled}
-              className={styles.option}
-              onClick={() => {
-                onChange(o.value);
-                setOpen(false);
-                triggerRef.current?.focus();
-              }}
-            >
-              {o.quantity != null && <span className={styles.quantity}>{o.quantity}</span>}
-              <span className={styles.label}>{o.label}</span>
-            </button>
-          ))}
-        </div>
+        <SelectOptions
+          className={styles.dropped}
+          value={value}
+          options={options}
+          ariaLabel={ariaLabel}
+          onChange={(v) => {
+            onChange(v);
+            setOpen(false);
+            triggerRef.current?.focus();
+          }}
+        />
       )}
+    </div>
+  );
+}
+
+/**
+ * The options of an open select. On its own it is Figma's select (open) with the closed option hidden,
+ * as beside the picked date on L1 · Home(edit)-2.
+ */
+export function SelectOptions<T>({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  className,
+}: Pick<SelectProps<T>, 'value' | 'options' | 'onChange' | 'ariaLabel' | 'className'>) {
+  return (
+    <div className={`${styles.list} ${className ?? ''}`} role="listbox" aria-label={ariaLabel}>
+      {options.map((o, i) => (
+        <button
+          key={i}
+          type="button"
+          role="option"
+          aria-selected={o.value === value}
+          disabled={o.disabled}
+          className={styles.option}
+          onClick={() => onChange(o.value)}
+        >
+          {o.quantity != null && <span className={styles.quantity}>{o.quantity}</span>}
+          <span className={styles.label}>{o.label}</span>
+        </button>
+      ))}
     </div>
   );
 }

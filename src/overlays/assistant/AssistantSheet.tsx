@@ -68,6 +68,10 @@ const MESSAGE: Record<Step, string> = {
 /** Web: the day question, the calendar and the picked day stay one message. */
 const WEB_MESSAGE: Record<Step, string> = { ...MESSAGE, calendar: 'meal', dayPicked: 'meal' };
 
+/** The web conversation with a step added: a step of the same message replaces the one before it. */
+const withStep = (log: Step[], to: Step) =>
+  log.length && WEB_MESSAGE[log[log.length - 1]] === WEB_MESSAGE[to] ? [...log.slice(0, -1), to] : [...log, to];
+
 const LOREM = 'loram sumloram sumloram sumloram sumloram sum';
 
 const QUICK_DAYS: [string, DayKey][] = [
@@ -92,8 +96,9 @@ interface AssistantSheetProps {
   onClose?: () => void;
   /** panel: tells the page when the conversation is waiting for a day from the calendar (picking), and when
    *  the calendar button has put the calendar in edit mode beside the column (edit, Figma L1 · Home(edit)-2/3).
+   *  picked: the day and meal being planned, for the calendar to show.
    *  The column always sits beside the calendar (it pushes the page aside). */
-  onPickingChange?: (state: { picking: boolean; edit: boolean }) => void;
+  onPickingChange?: (state: { picking: boolean; edit: boolean; picked: { day: DayKey; meal: MealTime } | null }) => void;
   /** panel: a day picked on the web calendar; a new object each time. */
   calendarPick?: { day: DayKey; meal: MealTime } | null;
 }
@@ -107,7 +112,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
   const feedRef = useRef<HTMLDivElement>(null);
   const setStep = useCallback((to: Step) => {
     setStepOnly(to);
-    setLog((l) => (l.length && WEB_MESSAGE[l[l.length - 1]] === WEB_MESSAGE[to] ? [...l.slice(0, -1), to] : [...l, to]));
+    setLog((l) => withStep(l, to));
   }, []);
   const [history, setHistory] = useState<Step[]>([]);
   const [pantryTab, setPantryTab] = useState<'storage' | 'fridge' | 'freezer'>('storage');
@@ -128,15 +133,20 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
   useEffect(() => {
     onPickingChange?.({
       picking: panel && (step === 'pickDay' || step === 'calendar'),
-      edit: panel && (step === 'calendar' || step === 'dayPicked'),
+      // Figma keeps the calendar in edit mode with the picked meal while the agent answers.
+      edit: panel && ['calendar', 'dayPicked', 'prepLoading', 'prep'].includes(step),
+      picked: date,
     });
-  }, [panel, step, onPickingChange]);
+  }, [panel, step, date, onPickingChange]);
 
   useEffect(() => {
     if (!calendarPick) return;
     setDate(calendarPick);
-    setStep('dayPicked');
-  }, [calendarPick, setStep]);
+    // Once the agent has answered, another pick only changes the date.
+    const next = (s: Step): Step => (MESSAGE[s] === 'prep' ? s : 'dayPicked');
+    setStepOnly(next);
+    setLog((l) => withStep(l, next(l[l.length - 1])));
+  }, [calendarPick]);
 
   // Web: keep the newest message in view.
   useEffect(() => {
