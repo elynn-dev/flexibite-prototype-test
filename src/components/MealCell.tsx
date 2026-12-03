@@ -1,5 +1,4 @@
 import type { ImageCrop, MealTime } from '../data/types';
-import { icons } from '../assets/icons';
 import { CroppedImage } from './CroppedImage';
 import { MealMarker } from './MealTime';
 import styles from './MealCell.module.css';
@@ -13,21 +12,21 @@ interface MealCellProps {
   /** Keep the photo open (the meal whose recipe panel is open). */
   open?: boolean;
   disabled?: boolean;
-  /** Figma state=no label: the card shrinks to a 24px square with just the meal-time shape. */
-  noLabel?: boolean;
+  /** Figma "layout": horizontal = shape, name and hover photo; icon = a 24px square with just the shape. */
+  layout?: 'horizontal' | 'icon';
   onClick?: () => void;
 }
 
 /**
- * Figma "meal-card" type=card-cell (layout=horizontal, size=lg): a meal in a web calendar day.
+ * Figma "meal-card" type=card-cell, size=lg: a meal in a web calendar day.
  * 28px tall with the meal-time shape and name, as wide as its day; on hover it grows to show the photo
  * (128 × 78 in Figma, same proportions here).
  */
-export function MealCell({ meal, label, image, crop, open, disabled, noLabel, onClick }: MealCellProps) {
+export function MealCell({ meal, label, image, crop, open, disabled, layout = 'horizontal', onClick }: MealCellProps) {
   return (
     <button
       type="button"
-      className={`${styles.cell} ${open ? styles.open : ''} ${noLabel ? styles.noLabel : ''}`}
+      className={`${styles.cell} ${open ? styles.open : ''} ${layout === 'icon' ? styles.icon : ''}`}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
@@ -51,18 +50,7 @@ export function MealCell({ meal, label, image, crop, open, disabled, noLabel, on
   );
 }
 
-/** Figma "meal-card" type=card-cell, state=add: 24px Neutral/600 square with a white plus. */
-export function MealCellAdd({ onClick, label = 'Add a meal' }: { onClick?: () => void; label?: string }) {
-  return (
-    <button type="button" className={`${styles.cell} ${styles.square} ${styles.add}`} onClick={onClick} aria-label={label}>
-      <span className={styles.container}>
-        <img src={icons.addWhite} width={12} height={12} alt="" />
-      </span>
-    </button>
-  );
-}
-
-/** Figma "meal-card" type=card-yearly, state=no label: the 12px meal-time shape on a 12px square (no shadow). */
+/** Figma "meal-card" type=card-cell, layout=icon, size=sm (yearly calendar): the 12px meal-time shape on a 12px square (no shadow). */
 export function MealCellYearly({ meal, label }: { meal: MealTime; label: string }) {
   return (
     <span className={styles.yearly} role="img" aria-label={label}>

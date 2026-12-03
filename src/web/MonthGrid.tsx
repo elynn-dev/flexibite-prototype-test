@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ButtonIcon } from '../components/ButtonIcon';
 import { DateCell } from '../components/DateCell';
-import { MealCell, MealCellAdd } from '../components/MealCell';
+import { ButtonSmallIcon } from '../components/ButtonSmallIcon';
+import { MealCell } from '../components/MealCell';
 import { MonthDay } from '../components/MonthDay';
 import { SelectOptions } from '../components/Select';
 import { OPENABLE, RECIPES } from '../data/recipes';
@@ -23,15 +24,15 @@ interface MonthGridProps {
   openMeal: { day: DayKey; recipeId: RecipeId } | null;
   onOpenDay: (day: DayKey) => void;
   onOpenMeal: (day: DayKey, recipeId: RecipeId) => void;
-  /** The + on empty days. Left out = no +. */
-  onAdd?: (day: DayKey) => void;
+  /** The + on empty days: it starts a plan and opens the meal select on that day. Left out = no +. */
+  onAdd?: () => void;
   /** Days are being picked for the open panel: clicking a date opens the meal select beside it. */
   onPickMeal?: (day: DayKey, meal: MealTime) => void;
-  /** Meals picked so far, shown as card-cell state=no label on their (picked) day. */
+  /** Meals picked so far, shown as card-cell layout=icon on their (picked) day. */
   picks?: DayMeal[];
   /** The whole calendar belongs to the open panel: clicking it doesn't close the panel. */
   keepPanel?: boolean;
-  /** edit = calendar picking for the agent / a plan: dashed date boxes, meals as shapes only (card-cell state=no label). */
+  /** edit = calendar picking for the agent / a plan: dashed date boxes, meals as shapes only (card-cell layout=icon). */
   mode?: 'view' | 'edit';
   /** The monthly-calendar icon: switch to the yearly calendar. */
   onYearly?: () => void;
@@ -42,7 +43,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
   const edit = mode === 'edit';
   const { plans } = usePlanner();
   // When a day gets too narrow for the 140px card-cell (plus the day's 10px sides), meals show as
-  // card-cell state=no label, as in edit mode.
+  // card-cell layout=icon, as in edit mode.
   const gridRef = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -52,7 +53,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
     ro.observe(grid);
     return () => ro.disconnect();
   }, []);
-  const noLabel = edit || narrow;
+  const iconOnly = edit || narrow;
 
   // The date whose meal is being chosen (Figma L1 · Home(edit)-2).
   const [choosing, setChoosing] = useState<DayKey | null>(null);
@@ -80,7 +81,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
   // Day: 6px top, 36px date, the meals (28px cards or 24px shapes, 4px apart), 8px bottom, 1px line.
   const weeks = calendarWeeks();
   const most = Math.max(0, ...weeks.flat().map((d) => cellsOn(toKey(d)).length));
-  const dayHeight = Math.max(110, 6 + 36 + (most ? most * (noLabel ? 24 : 28) + (most - 1) * 4 : 0) + 8 + 1);
+  const dayHeight = Math.max(110, 6 + 36 + (most ? most * (iconOnly ? 24 : 28) + (most - 1) * 4 : 0) + 8 + 1);
 
   return (
     <section className={styles.month} data-keep-panel={keepPanel || undefined}>
@@ -133,9 +134,9 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                     </div>
                   )}
                   {meals.length > 0 ? (
-                    <div className={`${styles.meals} ${noLabel ? styles.dots : ''}`}>
+                    <div className={`${styles.meals} ${iconOnly ? styles.dots : ''}`}>
                       {meals.map((m) => {
-                        if (!m.recipeId) return <MealCell key={m.meal} meal={m.meal} label={`${MEAL_LABEL[m.meal]}, picked`} noLabel />;
+                        if (!m.recipeId) return <MealCell key={m.meal} meal={m.meal} label={`${MEAL_LABEL[m.meal]}, picked`} layout="icon" />;
                         const { recipeId } = m;
                         const recipe = RECIPES[recipeId];
                         return (
@@ -145,7 +146,7 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                             label={recipe.name}
                             image={recipe.wide.image}
                             crop={recipe.wide.crop}
-                            noLabel={noLabel}
+                            layout={iconOnly ? 'icon' : 'horizontal'}
                             open={openMeal?.day === day && openMeal.recipeId === recipeId}
                             onClick={OPENABLE.includes(recipeId) ? () => onOpenMeal(day, recipeId) : undefined}
                           />
@@ -157,7 +158,13 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                     !edit &&
                     onAdd && (
                       <div className={styles.add}>
-                        <MealCellAdd label={`Plan a meal on ${longLabel(day)}`} onClick={() => onAdd(day)} />
+                        <ButtonSmallIcon
+                          aria-label={`Plan a meal on ${longLabel(day)}`}
+                          onClick={() => {
+                            onAdd();
+                            setChoosing(day);
+                          }}
+                        />
                       </div>
                     )
                   )}

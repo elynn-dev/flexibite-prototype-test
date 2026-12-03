@@ -1,5 +1,4 @@
 // Every icon in one place. To add one, drop the .svg in this folder and add an import + entry here.
-import addWhite from './add-white.svg';
 import bellOutline from './bell-outline.svg';
 import joinIn from './join-in.svg';
 import list from './list.svg';
@@ -109,7 +108,6 @@ export const icons = {
   delete: deleteIcon,
   doubleChevronRight,
   share,
-  addWhite,
   bellOutline,
   joinIn,
   list,

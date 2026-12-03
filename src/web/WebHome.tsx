@@ -75,8 +75,8 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
           ? (day: DayKey, meal: MealTime) => onMoveMeal({ day, meal })
           : undefined;
 
-  const startPlan = (day: DayKey) => {
-    dispatch({ type: 'startDraft', day });
+  const startPlan = () => {
+    dispatch({ type: 'startDraft' });
     onPanel({ kind: 'plan' });
   };
 

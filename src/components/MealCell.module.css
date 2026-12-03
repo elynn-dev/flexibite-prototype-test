@@ -108,48 +108,32 @@
   color: var(--text-disabled);
 }
 
-/* state=no label: 24 × 24 */
-.noLabel {
+/* layout=icon: 24 × 24 */
+.icon {
   width: 24px;
 }
 
-.noLabel .labelRow {
+.icon .labelRow {
   height: 12px;
 }
 
-.noLabel .label {
+.icon .label {
   opacity: 0;
 }
 
-.cell.noLabel .imageSlot,
-.cell.noLabel:not(:disabled) .imageSlot {
+.cell.icon .imageSlot,
+.cell.icon:not(:disabled) .imageSlot {
   grid-template-rows: 0fr;
 }
 
-/* state=add: 24 × 24 */
-.square {
-  width: 24px;
+/* layout=icon keeps the default shadow in every state; its focus ring sits 3px outside */
+.cell.icon:active:not(:disabled) .container,
+.cell.icon:disabled .container {
+  box-shadow: var(--shadow-button-large-no-spread);
 }
 
-.square .container {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-}
-
-.add .container,
-.add:hover:not(:disabled) .container,
-.add:focus-visible .container,
-.add:active:not(:disabled) .container {
-  background: var(--surface-action-hover);
-}
-
-/* state=add has no drop shadow */
-.add .container,
-.add:active:not(:disabled) .container {
-  box-shadow: none;
+.cell.icon:focus-visible {
+  outline-offset: 3px;
 }
 
 /* Figma disabled: the meal-time shape turns Neutral/500. */
@@ -157,7 +141,7 @@
   background: var(--neutral-500);
 }
 
-/* type=card-yearly, state=no label: 12 × 12, Surface/default-secondary, no effects */
+/* layout=icon, size=sm: 12 × 12, Surface/default-secondary, no effects */
 .yearly {
   display: block;
   width: 12px;
