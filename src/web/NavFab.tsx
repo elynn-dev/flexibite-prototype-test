@@ -32,14 +32,15 @@ export function NavFab({ active, onTab, onMakePlan, onIdeas, onBasket }: NavFabP
     <nav className={styles.rail} aria-label="Main">
       <div className={styles.nav}>
         {TABS.map((t) => {
-          const on = t.id === active;
+          // Figma keeps Home marked while Meal Ideas is open.
+          const on = t.id === active || (t.id === 'home' && active === 'ideas');
           return (
             <button
               key={t.id}
               type="button"
               className={tabStyles.tab}
               aria-label={t.label}
-              aria-current={on ? 'page' : undefined}
+              aria-current={t.id === active ? 'page' : undefined}
               onClick={() => onTab(t.id)}
             >
               <img src={on ? t.active : t.normal} alt="" className={tabStyles.normal} />
@@ -52,8 +53,8 @@ export function NavFab({ active, onTab, onMakePlan, onIdeas, onBasket }: NavFabP
         <Link variant="default" size="md" className={styles.square} aria-label="Create a plan" onClick={onMakePlan}>
           <Icon name="magicCreate" size={20} />
         </Link>
-        <Button variant="outline" aria-label="Meal ideas" aria-pressed={active === 'ideas'} onClick={onIdeas}>
-          <Icon name="recipe" size={20} />
+        <Button variant="outline" square aria-label="Meal ideas" aria-pressed={active === 'ideas'} onClick={onIdeas}>
+          <Icon name="recipe" size={32.5} />
         </Button>
         <GroceryBasket count={cart.length} bump={basketBump} onOpen={onBasket} />
       </div>

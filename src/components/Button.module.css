@@ -173,3 +173,13 @@
 .outline.lg.hug {
   padding: 6.8px;
 }
+
+/* Option: fixed 42 × 42; a bigger icon keeps its size. */
+.md.square:has(> img:only-child) {
+  width: 42px;
+  padding: 0;
+}
+
+.md.square > img {
+  flex: none;
+}

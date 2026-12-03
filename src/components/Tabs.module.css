@@ -98,3 +98,7 @@
   font: 400 18px/24px var(--font-body);
   letter-spacing: 0;
 }
+
+.meal-idea-nav.lg .tab[aria-selected='true'] {
+  color: var(--text-action);
+}

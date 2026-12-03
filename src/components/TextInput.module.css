@@ -23,6 +23,12 @@
   color: var(--icon-action);
 }
 
+/* Option: Label/Lg/Regular */
+.lg input {
+  font: 400 16px/21px var(--font-body);
+  letter-spacing: -0.16px;
+}
+
 .bar input::placeholder {
   color: var(--neutral-500);
   opacity: 1;

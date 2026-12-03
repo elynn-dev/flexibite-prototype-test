@@ -4,6 +4,7 @@ import { ToastMessage } from "../components/ToastMessage";
 import { AssistantSheet } from "../overlays/assistant/AssistantSheet";
 import { usePlanner, usePlannerDispatch } from "../state/PlannerContext";
 import { NavFab, type WebTab } from "./NavFab";
+import { CartPanel } from "./panels/CartPanel";
 import { CreatePlanPanel } from "./panels/CreatePlanPanel";
 import { DayPanel } from "./panels/DayPanel";
 import { JoinPanel } from "./panels/JoinPanel";
@@ -50,6 +51,8 @@ export function WebApp() {
   const { toast, planChange } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<WebTab>("home");
+  // The page Meal Ideas slides over, kept until it is in place.
+  const [ideasOver, setIdeasOver] = useState<"home" | "pantry" | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [panel, setPanelOnly] = useState<WebPanel>(null);
   const [planEdit, setPlanEdit] = useState(false);
@@ -76,12 +79,6 @@ export function WebApp() {
     setAgentCalendar(AGENT_IDLE);
   }, []);
 
-  const hint = (text: string) =>
-    dispatch({
-      type: "showToast",
-      toast: { kind: "hint", text, durationMs: 2200 },
-    });
-
   const openAgent = () => {
     setPanel(null);
     setAgentPick(null);
@@ -100,6 +97,8 @@ export function WebApp() {
     window.scrollTo({ top: 0 });
   };
 
+  const page = tab === "ideas" ? ideasOver : tab;
+
   return (
     <>
       <div className={styles.app}>
@@ -116,20 +115,26 @@ export function WebApp() {
             onMakePlan={openAgent}
             onIdeas={() => {
               setPanel(null);
+              if (tab === "ideas") return;
+              window.scrollTo({ top: 0 });
+              setIdeasOver(tab);
               setTab("ideas");
             }}
-            onBasket={() => hint("The web grocery list isn’t built yet")}
+            onBasket={() => setPanel({ kind: "cart" })}
           />
         )}
 
-        {tab === "ideas" ? (
+        {tab === "ideas" && (
           <WebMealIdeas
+            entering={ideasOver !== null}
+            onEntered={() => setIdeasOver(null)}
             onClose={() => {
               setTab("home");
               setNavOpen(false);
             }}
           />
-        ) : tab === "pantry" ? (
+        )}
+        {page === "pantry" && (
           <WebPantry
             onMenu={() => setNavOpen((o) => !o)}
             onAddToPlan={(recipeId) => {
@@ -138,7 +143,8 @@ export function WebApp() {
               setPanel({ kind: "plan" });
             }}
           />
-        ) : (
+        )}
+        {page === "home" && (
           <WebHome
             panel={panel}
             onPanel={(p) => {
@@ -200,6 +206,16 @@ export function WebApp() {
             onClose={close}
             calendarEdit={planEdit}
             onCalendar={toggleEdit}
+          />
+        )}
+        {panel?.kind === "cart" && (
+          <CartPanel
+            onClose={close}
+            onPantry={() => {
+              setPanel(null);
+              setNavOpen(false);
+              setTab("pantry");
+            }}
           />
         )}
         {panel?.kind === "join" && <JoinPanel onClose={close} />}

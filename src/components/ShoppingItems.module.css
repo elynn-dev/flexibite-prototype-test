@@ -1,0 +1,113 @@
+.section h2 {
+  margin: 0;
+  padding-bottom: 23px;
+  border-bottom: 1px solid var(--text-action);
+  color: var(--text-default-secondary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* items container: 12px between items, 16px above the add button */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* item: checkbox (34px down) + shopping cart-item */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.check {
+  margin-top: 34px;
+}
+
+/* shopping cart-item: 12px padding, label row over the counter */
+.item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border-tab-bar);
+}
+
+.name {
+  color: var(--text-action);
+}
+
+/* Figma Dropdown → select, closed .option */
+.unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-default-secondary);
+  color: var(--border-default);
+}
+
+/* counter: − 1 + on the right, 12px apart, Label/Lg/Regular */
+.quantity {
+  display: flex;
+  height: 24px;
+  align-items: center;
+}
+
+.quantity > div {
+  gap: 12px;
+  font: 400 16px/21px var(--font-body);
+}
+
+.off .name,
+.off .quantity span {
+  color: var(--neutral-500);
+}
+
+.add {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 23px;
+  border-top: 1px solid var(--text-action);
+}
+
+/* Figma add-button: 38 × 38 */
+.add .square {
+  width: 38px;
+  height: 38px;
+  min-width: 0;
+  padding: 0;
+}
+
+/* layout=panel (web Shopping-cart): the line and counter reach the panel's edge, add-button is 39.8 wide */
+.wide .item {
+  padding-right: 0;
+}
+
+.wide .add .square {
+  width: 39.8px;
+}

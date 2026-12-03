@@ -14,6 +14,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   noStroke?: boolean;
   /** Hug the content instead of the fixed size (web Join-in: a large button at 8px padding, 41px tall). */
   hug?: boolean;
+  /** Figma instance fixed to 42 × 42, with the icon at its own size (the recipe button on the web rail). */
+  square?: boolean;
 }
 
 /**
@@ -21,8 +23,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * The Figma "state" property maps to CSS: default, :hover, :active (action), :focus-visible, :disabled.
  * A button with only an icon inside becomes square.
  */
-export function Button({ variant, size = 'md', noStroke, hug, className, type = 'button', ...rest }: ButtonProps) {
-  const cls = [styles.button, styles[variant], styles[size], noStroke && styles.noStroke, hug && styles.hug, className]
+export function Button({ variant, size = 'md', noStroke, hug, square, className, type = 'button', ...rest }: ButtonProps) {
+  const cls = [styles.button, styles[variant], styles[size], noStroke && styles.noStroke, hug && styles.hug, square && styles.square, className]
     .filter(Boolean)
     .join(' ');
   return <button type={type} className={cls} {...rest} />;

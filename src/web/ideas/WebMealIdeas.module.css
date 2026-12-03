@@ -1,11 +1,37 @@
-/* Figma card-detail panel on R1 · Meal Ideas: 40 / 36 / 40 / 74 padding, 48px gap, 1px line on the left */
+/* Figma card-detail panel on R1 · Meal Ideas: 40 / 36 / 40 / 74 padding (after the 1px line), 48px gap */
 .page {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 48px;
   min-width: 0;
-  padding: 40px 36px 40px 74px;
+  padding: 40px 36px 40px 75px;
+  padding-right: calc(36px + var(--panel-push));
+  background: var(--surface-page);
+  transition: padding-right var(--panel-duration) var(--panel-ease);
+}
+
+/* Slides in from the right, over the page it replaces (that one stays until this is in place) */
+.entering {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 84px;
+  z-index: 5;
+  min-height: 100%;
+  animation: slideIn var(--panel-duration) var(--panel-ease) both;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entering {
+    animation-duration: 0.01s;
+  }
 }
 
 .page > * {
@@ -17,7 +43,7 @@
 /* Heading/H1 */
 .title {
   margin: 0;
-  color: var(--text-heading);
+  color: var(--text-action);
 }
 
 .tabsSearch {
@@ -29,41 +55,17 @@
 /* tabs instance: 51px between hugging tabs */
 .tabs {
   gap: 51px;
+  overflow-x: auto;
+}
+
+.tabs > button {
+  flex: none;
 }
 
 .searchTags {
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-/* search-bar (text-input): 48px, 1px Border/default-secondary, 12px sides, placeholder Label/Lg/Medium Neutral/500 */
-.search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 11px 12px;
-  border: 1px solid var(--border-default-secondary);
-  background: var(--surface-default-secondary);
-}
-
-.search input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: none;
-  font: 500 16px/21px var(--font-body);
-  letter-spacing: -0.16px;
-  color: var(--text-default-secondary);
-}
-
-.search input::placeholder {
-  color: var(--neutral-500);
-}
-
-.search:focus-within {
-  border-color: var(--border-default);
 }
 
 /* tags: chip lg 16px apart, clipped to the column */
@@ -114,10 +116,21 @@
   color: #84655c;
 }
 
+/* Cards share the row (220 / 180 wide at 1200); on a narrow page they stop at 140 and the row scrolls */
 .row {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
+  display: grid;
+  align-items: start;
+  overflow-x: auto;
+}
+
+.five {
+  grid-template-columns: repeat(5, minmax(140px, 1fr));
+  column-gap: 25px;
+}
+
+.six {
+  grid-template-columns: repeat(6, minmax(140px, 1fr));
+  column-gap: 24px;
 }
 
 /* video-container: meal-card (vertical, resized to 220 × 291), metadata 14.77px below */
@@ -125,23 +138,26 @@
   display: flex;
   flex-direction: column;
   gap: 14.765px;
-  width: 220px;
+  min-width: 0;
 }
 
-.videoTile {
-  width: 220px;
-  height: 290.968px;
+.row .videoTile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 220 / 290.968;
 }
 
 .videoInfo {
   display: flex;
   align-items: flex-start;
-  gap: 18.457px;
+  justify-content: space-between;
 }
 
 /* Label/Xlg/Medium, text/default-secondary */
 .videoTitle {
-  flex: 1;
+  /* 171 of the card's 220; Figma's text keeps its double space */
+  width: 77.7%;
+  white-space: pre-wrap;
   font: 500 18px/24px var(--font-body);
   letter-spacing: -0.18px;
   color: var(--text-default-secondary);
@@ -159,7 +175,18 @@
   display: flex;
   flex-direction: column;
   gap: 15.045px;
-  width: 180px;
+  min-width: 0;
+}
+
+/* Figma: 11.28px under the photo from the third card on */
+.tight {
+  gap: 11.284px;
+}
+
+.row .squareTile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .squareMeta {

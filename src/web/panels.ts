@@ -9,4 +9,6 @@ export type WebPanel =
   | { kind: 'plan' }
   /** Join in (join-in / joining tabs) from the header button. */
   | { kind: 'join' }
+  /** Shopping list, from the grocery basket. */
+  | { kind: 'cart' }
   | null;
