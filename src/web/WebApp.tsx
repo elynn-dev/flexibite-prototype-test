@@ -218,7 +218,20 @@ export function WebApp() {
               text={planChange?.text ?? toast!.text}
               onUndo={
                 planChange
-                  ? () => dispatch({ type: "undoPlanChange" })
+                  ? () => {
+                      dispatch({ type: "undoPlanChange" });
+                      // An open recipe goes back with its card.
+                      const { movedFrom, before } = planChange;
+                      setPanelOnly((p) =>
+                        movedFrom &&
+                        p?.kind === "recipe" &&
+                        !before.plans[p.day]?.some(
+                          (m) => m.recipeId === p.recipeId,
+                        )
+                          ? { ...p, day: movedFrom }
+                          : p,
+                      );
+                    }
                   : undefined
               }
               change={planChange}

@@ -12,7 +12,7 @@ import type {
   Toast,
   UsedIngredient,
 } from '../data/types';
-import { TODAY } from '../lib/dates';
+import { TODAY, shortLabel } from '../lib/dates';
 
 export type Screen =
   | 'home'
@@ -72,7 +72,7 @@ export interface PlannerState {
   toast: Toast | null;
   lastDeleted: { day: DayKey; meal: PlannedMeal } | null;
   /** The latest change to the plans, for the web snack bar; `before` is what Undo brings back. */
-  planChange: { text: string; before: Pick<PlannerState, 'plans' | 'servings' | 'cart'> } | null;
+  planChange: { text: string; movedFrom?: DayKey; before: Pick<PlannerState, 'plans' | 'servings' | 'cart'> } | null;
   draft: PlanDraft;
   pantry: PantryItem[];
   usedIngredients: UsedIngredient[];
@@ -129,6 +129,8 @@ export type PlannerAction =
   | { type: 'addPlans'; entries: PlanEntry[] }
   | { type: 'removePlan'; day: DayKey; meal: MealTime }
   | { type: 'clearDay'; day: DayKey }
+  /** Move a meal to another day (web: dragging its card). */
+  | { type: 'movePlan'; from: DayKey; to: DayKey; meal: MealTime }
   | { type: 'undoPlanChange' }
   /** Remove with a "Plan deleted" toast that can be undone. */
   | { type: 'deletePlan'; day: DayKey; meal: MealTime }
@@ -239,9 +241,11 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
   if (next.plans === state.plans && next.servings === state.servings) return next;
   const count = (s: PlannerState) => Object.values(s.plans).flat().length;
   const diff = count(next) - count(state);
-  const text = diff > 0 ? 'Plan added' : diff < 0 ? 'Plan deleted' : 'Plan changed';
+  const move =
+    action.type === 'movePlan' ? action : action.type === 'saveRecipe' && action.move ? { from: action.move.from, to: action.move.to.day } : null;
+  const text = move && move.from !== move.to ? `Plan moved from ${shortLabel(move.from)} to ${shortLabel(move.to)}` : diff > 0 ? 'Plan added' : diff < 0 ? 'Plan deleted' : 'Plan changed';
   const { plans, servings, cart } = state;
-  return { ...next, planChange: { text, before: { plans, servings, cart } } };
+  return { ...next, planChange: { text, movedFrom: move?.from, before: { plans, servings, cart } } };
 }
 
 function reduce(state: PlannerState, action: PlannerAction): PlannerState {
@@ -280,6 +284,15 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
 
     case 'clearDay':
       return { ...state, plans: withoutMeal(state.plans, action.day, () => false) };
+
+    case 'movePlan': {
+      const plan = state.plans[action.from]?.find((p) => p.meal === action.meal);
+      if (!plan) return state;
+      return {
+        ...state,
+        plans: withEntries(withoutMeal(state.plans, action.from, (p) => p !== plan), [{ ...plan, day: action.to }]),
+      };
+    }
 
     case 'undoPlanChange':
       return state.planChange ? { ...state, ...state.planChange.before, planChange: null, toast: null, lastDeleted: null } : state;
@@ -395,7 +408,8 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return { ...state, join: { ...state.join, ...action.join } };
 
     case 'showToast':
-      return { ...state, toast: action.toast };
+      // On the web a hint or error takes the plan snack bar's place.
+      return { ...state, toast: action.toast, planChange: action.toast.kind === 'ok' ? state.planChange : null };
 
     case 'clearToast':
       return { ...state, toast: null, lastDeleted: null, planChange: null };

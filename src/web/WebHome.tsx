@@ -102,6 +102,10 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
           onPickMeal={pickMeal}
           onOpenDay={(day) => onPanel({ kind: 'day', day })}
           onOpenMeal={(day, recipeId) => onPanel({ kind: 'recipe', day, recipeId })}
+          onMoved={(from, to, recipeId) => {
+            // The open recipe follows its card.
+            if (panel?.kind === 'recipe' && panel.day === from && panel.recipeId === recipeId) onPanel({ kind: 'recipe', recipeId, day: to });
+          }}
           onAdd={planning ? undefined : startPlan}
           keepPanel={agent ? agent.picking || agent.edit : planEdit}
         />

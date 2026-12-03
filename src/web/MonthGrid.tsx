@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { ButtonIcon } from '../components/ButtonIcon';
 import { DateCell } from '../components/DateCell';
 import { ButtonSmallIcon } from '../components/ButtonSmallIcon';
@@ -7,9 +8,10 @@ import { MonthDay } from '../components/MonthDay';
 import { SelectOptions } from '../components/Select';
 import { OPENABLE, RECIPES } from '../data/recipes';
 import { MEAL_LABEL, MEAL_TIMES, type DayKey, type MealTime, type RecipeId } from '../data/types';
-import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, calendarWeeks, longLabel, toKey } from '../lib/dates';
-import { usePlanner } from '../state/PlannerContext';
+import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, calendarWeeks, longLabel, shortLabel, toKey } from '../lib/dates';
+import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
+import { useMealDrag } from './useMealDrag';
 import styles from './MonthGrid.module.css';
 
 export interface DayMeal {
@@ -24,6 +26,8 @@ interface MonthGridProps {
   openMeal: { day: DayKey; recipeId: RecipeId } | null;
   onOpenDay: (day: DayKey) => void;
   onOpenMeal: (day: DayKey, recipeId: RecipeId) => void;
+  /** A card was dragged to another day. */
+  onMoved?: (from: DayKey, to: DayKey, recipeId: RecipeId) => void;
   /** The + on empty days: it starts a plan and opens the meal select on that day. Left out = no +. */
   onAdd?: () => void;
   /** Days are being picked for the open panel: clicking a date opens the meal select beside it. */
@@ -39,7 +43,7 @@ interface MonthGridProps {
 }
 
 /** Figma web "month": month-day heading, calendar icon, weekday letters and the 5-week grid. */
-export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd, mode = 'view', onPickMeal, picks = [], keepPanel, onYearly }: MonthGridProps) {
+export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onMoved, onAdd, mode = 'view', onPickMeal, picks = [], keepPanel, onYearly }: MonthGridProps) {
   const edit = mode === 'edit';
   const { plans } = usePlanner();
   // When a day gets too narrow for the 140px card-cell (plus the day's 10px sides), meals show as
@@ -70,6 +74,21 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
       document.removeEventListener('keydown', onKey);
     };
   }, [choosing]);
+
+  // Cards can be dragged to another day, as on the phone's Edit plans.
+  const dispatch = usePlannerDispatch();
+  const [landed, setLanded] = useState<DayKey | null>(null);
+  const { drag, startDrag } = useMealDrag((from, plan, to) => {
+    if (mealsOn(plans, to).some((p) => p.meal === plan.meal)) {
+      dispatch({ type: 'showToast', toast: { kind: 'fail', text: `${MEAL_LABEL[plan.meal]} is already on ${shortLabel(to)}`, durationMs: 2200 } });
+      return;
+    }
+    dispatch({ type: 'movePlan', from, to, meal: plan.meal });
+    onMoved?.(from, to, plan.recipeId);
+    setLanded(to);
+    setTimeout(() => setLanded(null), 500);
+  });
+  const layout = iconOnly ? 'icon' : 'horizontal';
 
   /** A day's planned meals, with the ones being picked in their place. */
   const cellsOn = (day: DayKey) => {
@@ -106,8 +125,9 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
               const choose = choosing === day && !!onPickMeal;
               const outside = d.getMonth() !== CALENDAR_MONTH;
               return (
-                <div className={styles.day} key={day} ref={choose ? choosingRef : undefined}>
+                <div className={styles.day} key={day} data-day={outside ? undefined : day} ref={choose ? choosingRef : undefined}>
                   <DateCell
+                    className={drag?.overDay === day ? styles.over : landed === day ? styles.landed : undefined}
                     date={d.getDate()}
                     today={day === TODAY}
                     selected={!edit && (selectedDays.includes(day) || choose)}
@@ -139,17 +159,24 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
                         if (!m.recipeId) return <MealCell key={m.meal} meal={m.meal} label={`${MEAL_LABEL[m.meal]}, picked`} layout="icon" />;
                         const { recipeId } = m;
                         const recipe = RECIPES[recipeId];
+                        const dragged = drag?.from === day && drag.plan.meal === m.meal;
                         return (
-                          <MealCell
+                          <div
                             key={m.meal}
-                            meal={m.meal}
-                            label={recipe.name}
-                            image={recipe.wide.image}
-                            crop={recipe.wide.crop}
-                            layout={iconOnly ? 'icon' : 'horizontal'}
-                            open={openMeal?.day === day && openMeal.recipeId === recipeId}
-                            onClick={OPENABLE.includes(recipeId) ? () => onOpenMeal(day, recipeId) : undefined}
-                          />
+                            className={`${styles.card} ${dragged ? styles.dragged : ''}`}
+                            onPointerDown={startDrag(day, { meal: m.meal, recipeId })}
+                            onDragStart={(e) => e.preventDefault()}
+                          >
+                            <MealCell
+                              meal={m.meal}
+                              label={recipe.name}
+                              image={recipe.wide.image}
+                              crop={recipe.wide.crop}
+                              layout={layout}
+                              open={dragged || (openMeal?.day === day && openMeal.recipeId === recipeId)}
+                              onClick={OPENABLE.includes(recipeId) ? () => onOpenMeal(day, recipeId) : undefined}
+                            />
+                          </div>
                         );
                       })}
                     </div>
@@ -174,6 +201,22 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onAdd
           </div>
         ))}
       </div>
+
+      {drag &&
+        createPortal(
+          <div className={styles.ghost} style={{ left: drag.x, top: drag.y, width: drag.width }}>
+            {drag.overDay && <span className={`${styles.tip} label-xs-regular-upper`}>{shortLabel(drag.overDay)}</span>}
+            <MealCell
+              meal={drag.plan.meal}
+              label={RECIPES[drag.plan.recipeId].name}
+              image={RECIPES[drag.plan.recipeId].wide.image}
+              crop={RECIPES[drag.plan.recipeId].wide.crop}
+              layout={layout}
+              open
+            />
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }
