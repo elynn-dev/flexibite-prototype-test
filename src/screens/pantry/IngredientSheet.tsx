@@ -11,8 +11,8 @@ import styles from './Pantry.module.css';
 /** Nutrition facts (only Onion has them in the design; the rest show the Figma Default values). */
 const NUTRITION: Record<string, [string, string][]> = {
   Onion: [
-    ['1 Whole', 'Medium'],
-    ['70Kcal', 'Total'],
+    ['1 whole', 'Medium'],
+    ['10 Kcal', 'Total'],
     ['0g', 'Carbs'],
     ['6 g', 'Protein'],
     ['5g', 'Fat'],

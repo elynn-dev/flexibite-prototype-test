@@ -230,16 +230,19 @@
   object-fit: cover;
 }
 
-/* Figma header: H3 name and the unit menu, 44px */
+/* Figma header-container: 88px, so the H3 name has room for two lines; the unit menu sits at the bottom right */
 .sheetHead {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 44px;
+  align-items: flex-end;
+  gap: 18px;
+  height: 88px;
 }
 
-/* Heading/H3 */
+/* title-container: Heading/H3 from the top */
 .sheetHead h2 {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
   margin: 0;
   font: 400 39px/44px var(--font-display);
   text-transform: capitalize;
