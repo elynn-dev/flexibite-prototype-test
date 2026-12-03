@@ -63,25 +63,3 @@
   gap: 16px;
   padding-left: 12px;
 }
-
-/* header to items: 12px (recipe 2's "You need": 16px) */
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.groupWide {
-  gap: 16px;
-}
-
-.items {
-  display: flex;
-  gap: 12px;
-  overflow: hidden;
-}
-
-/* quantity fills override: Red/200 */
-.quantity {
-  color: var(--red-200);
-}

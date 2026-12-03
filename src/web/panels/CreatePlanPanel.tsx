@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { Button } from '../../components/Button';
-import { DataDisplay } from '../../components/DataDisplay';
 import { Icon } from '../../components/Icon';
 import { Link } from '../../components/Link';
 import { ListItem } from '../../components/ListItem';
-import { MealMarker } from '../../components/MealTime';
 import { PanelHeader } from '../../components/PanelHeader';
 import { SearchDropdown } from '../../components/SearchDropdown';
 import { RECIPES } from '../../data/recipes';
 import type { DayKey, ImageCrop, MealTime, RecipeId } from '../../data/types';
-import { chipLabel } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { draftTypes } from '../../state/plannerReducer';
 import { RecipeBody } from '../../screens/recipe/RecipeBody';
 import grilledSkewers from '../../assets/images/grilled-skewers.jpg';
+import { SelectedDates } from './SelectedDates';
 import { SidePanel } from './SidePanel';
 import styles from './CreatePlanPanel.module.css';
 
@@ -36,7 +34,8 @@ const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken
 /**
  * Figma "create a plan-1 / -2" (440 wide): the picked days and a recipe search; the chosen recipe opens in
  * the card-detail panel layout with Done. The calendar button puts the calendar in edit mode beside the
- * panel (like L1 · Home(edit)-3), where days are added or removed by clicking them.
+ * panel (like L1 · Home(edit)-3), where days are added or removed by clicking them. Opened from the pantry's
+ * recipes it starts on the recipe, as "card-detail panel (no date yet)".
  */
 export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose: () => void; calendarEdit: boolean; onCalendar: () => void }) {
   const { draft, servings: saved } = usePlanner();
@@ -44,7 +43,7 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const recipe = draft.recipeId ? RECIPES[draft.recipeId] : null;
-  const [servings, setServings] = useState(1);
+  const [servings, setServings] = useState(recipe ? (saved[recipe.id] ?? 1) : 1);
 
   const hint = (text: string) => () => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
 
@@ -84,31 +83,13 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
   };
 
   const chips = (
-    <div className={styles.selectedDates}>
-      <Button
-        variant="default"
-        className={styles.dateButton}
-        aria-label={calendarEdit ? 'Done picking days' : 'Pick days on the calendar'}
-        aria-pressed={calendarEdit}
-        onClick={onCalendar}
-      >
-        <Icon name="calendar" size={20} />
-      </Button>
-      <div className={`${styles.chips} hide-scrollbar`}>
-        {[...draft.dates].sort().flatMap((day) =>
-          draftTypes(draft, day).map((meal) => (
-            <DataDisplay
-              key={`${day}|${meal}`}
-              type="transparent"
-              marker={<MealMarker meal={meal} size="md" />}
-              label={chipLabel(day)}
-              onRemove={() => removeChip(day, meal)}
-              removeLabel={`Remove ${chipLabel(day)} ${meal}`}
-            />
-          )),
-        )}
-      </div>
-    </div>
+    <SelectedDates
+      size={recipe ? 'md' : 'lg'}
+      dates={[...draft.dates].sort().flatMap((day) => draftTypes(draft, day).map((meal) => ({ day, meal })))}
+      editing={calendarEdit}
+      onCalendar={onCalendar}
+      onRemove={removeChip}
+    />
   );
 
   return (
@@ -119,8 +100,10 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
       padLeft={recipe ? 44 : 40}
       padRight={recipe ? 48 : 40}
       footer={
-        recipe && (
-          <Button variant="default" size="lg" disabled={draft.dates.length === 0} onClick={done}>
+        // Figma "card-detail panel (no date yet)" has no button until a day is picked.
+        recipe &&
+        draft.dates.length > 0 && (
+          <Button variant="default" size="lg" onClick={done}>
             Done
           </Button>
         )

@@ -137,7 +137,8 @@ export type PlannerAction =
   // Recipe
   | { type: 'openRecipe'; recipeId: RecipeId; returnTo: Screen; mode?: 'view' | 'plan' }
   | { type: 'closeRecipe' }
-  | { type: 'saveRecipe'; recipeId: RecipeId; servings: number }
+  /** move: also move the meal to another day (web). */
+  | { type: 'saveRecipe'; recipeId: RecipeId; servings: number; move?: { from: DayKey; to: DayKey } }
   // Create-a-plan draft
   | { type: 'startDraft'; day?: DayKey }
   | { type: 'updateDraft'; draft: Partial<PlanDraft> }
@@ -181,18 +182,33 @@ export function draftRows(draft: PlanDraft): { day: DayKey; meal: MealTime }[] {
     .filter((r) => !draft.removedRows.includes(`${r.day}|${r.meal}`));
 }
 
+interface Need {
+  name: string;
+  amount: number;
+  unit: string;
+}
+
 const NEED_UNITS: Record<string, string> = { Avocado: 'whole', Egg: 'whole', Bread: 'Slices' };
 
 /** "You may need" on the summary: ingredient totals for the planned rows. */
-export function draftNeeds(state: PlannerState): { name: string; amount: number; unit: string }[] {
+export function draftNeeds(state: PlannerState): Need[] {
   const { draft } = state;
-  const recipe = RECIPES[draft.recipeId ?? 'avocado-toast'];
-  const rows = draftRows(draft).length;
-  const servings = state.servings[recipe.id] ?? 1;
-  return recipe.ingredients
+  return recipeNeeds(state, draft.recipeId ?? 'avocado-toast', draftRows(draft).length).filter((n) => !draft.removedNeeds.includes(n.name));
+}
+
+/** Ingredient totals for a recipe planned a number of times. */
+function recipeNeeds(state: PlannerState, recipeId: RecipeId, times: number): Need[] {
+  const servings = state.servings[recipeId] ?? 1;
+  return RECIPES[recipeId].ingredients
     .filter((i) => NEED_UNITS[i.name])
-    .map((i) => ({ name: i.name, amount: Math.round(i.amount * servings * rows * 100) / 100, unit: NEED_UNITS[i.name] }))
-    .filter((n) => n.amount > 0 && !draft.removedNeeds.includes(n.name));
+    .map((i) => ({ name: i.name, amount: Math.round(i.amount * servings * times * 100) / 100, unit: NEED_UNITS[i.name] }))
+    .filter((n) => n.amount > 0);
+}
+
+/** "You need" on the web's planned meals panel: ingredient totals for a day's meals. */
+export function dayNeeds(state: PlannerState, day: DayKey): Need[] {
+  const meals = mealsOn(state.plans, day).map((m) => m.recipeId);
+  return [...new Set(meals)].flatMap((id) => recipeNeeds(state, id, meals.filter((m) => m === id).length));
 }
 
 function withoutMeal(plans: PlannerState['plans'], day: DayKey, keep: (p: PlannedMeal) => boolean) {
@@ -316,8 +332,13 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         return { ...state, servings, screen: 'summary', openRecipeId: null };
       }
       const delta = action.servings - before;
+      const { move } = action;
+      const meal = move && state.plans[move.from]?.find((p) => p.recipeId === action.recipeId);
       return {
         ...state,
+        plans: meal
+          ? withEntries(withoutMeal(state.plans, move.from, (p) => p !== meal), [{ ...meal, day: move.to }])
+          : state.plans,
         servings,
         // Changing servings changes how many avocados go on the grocery list.
         cart: delta ? addToCartAvocados(state.cart, delta) : state.cart,

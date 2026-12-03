@@ -70,6 +70,9 @@ export const RECIPES: Record<RecipeId, Recipe> = {
   },
 };
 
+/** Web: only Avocado Toast has its recipe filled in for now; other meals hover as usual but don't open the recipe page. */
+export const OPENABLE: RecipeId[] = ['avocado-toast'];
+
 /** The recipe a meal time gets when the user plans it without picking a recipe (assistant, edit). */
 export const DEFAULT_RECIPE: Record<MealTime, RecipeId> = {
   breakfast: 'granola-yogurt-bowl',

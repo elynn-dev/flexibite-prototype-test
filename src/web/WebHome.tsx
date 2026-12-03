@@ -22,18 +22,22 @@ interface WebHomeProps {
   onPanel: (panel: WebPanel) => void;
   onMenu: () => void;
   agent: AgentCalendar | null;
-  /** Create a plan's calendar button: the calendar is in edit mode. */
+  /** The panel's calendar button: the calendar is in edit mode. */
   planEdit?: boolean;
+  /** A day was picked for the open recipe. */
+  onMoveMeal: (day: DayKey) => void;
   /** month = L1 · Home, year = L1 · Home(yearly) (the calendar icon switches between them). */
   view?: 'month' | 'year';
   onView?: (view: 'month' | 'year') => void;
 }
 
 /** Figma "L1 · Home": header and the month calendar. */
-export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, view = 'month', onView }: WebHomeProps) {
+export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMoveMeal, view = 'month', onView }: WebHomeProps) {
   const { draft } = usePlanner();
   const dispatch = usePlannerDispatch();
   const planning = panel?.kind === 'plan';
+  // The day of the open panel stays selected, also when a meal is opened from it.
+  const openDays = planning ? draft.dates : panel?.kind === 'day' ? [panel.day] : panel?.kind === 'recipe' ? [panel.newDay ?? panel.day] : [];
   // Picking days for the agent or a plan happens on the month calendar.
   const yearly = view === 'year' && !agent && !planning;
 
@@ -64,21 +68,22 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, view 
       ) : (
         <MonthGrid
           onYearly={() => onView?.('year')}
-          selectedDays={planning ? draft.dates : panel?.kind === 'day' ? [panel.day] : []}
+          selectedDays={openDays}
           openMeal={panel?.kind === 'recipe' ? { day: panel.day, recipeId: panel.recipeId } : null}
-          mode={agent?.edit || (planning && planEdit) ? 'edit' : 'view'}
-          picked={agent?.picked ? [agent.picked] : planning ? draft.dates : []}
+          mode={agent?.edit || planEdit ? 'edit' : 'view'}
+          picked={agent?.picked ? [agent.picked] : openDays}
           onOpenDay={(day) => {
             if (agent && (agent.picking || agent.edit)) {
               if (agent.picking) agent.onPick(day);
               else dispatch({ type: 'showToast', toast: { kind: 'hint', text: 'Pick a meal first, then choose its day', durationMs: 2200 } });
             } else if (planning) toggleDraftDay(day);
+            else if (planEdit) onMoveMeal(day);
             else onPanel({ kind: 'day', day });
           }}
           onOpenMeal={(day, recipeId) => onPanel({ kind: 'recipe', day, recipeId })}
           onAdd={planning ? undefined : startPlan}
           pickDays={planning}
-          keepPanel={agent ? agent.picking || agent.edit : planning && planEdit}
+          keepPanel={agent ? agent.picking || agent.edit : planEdit}
         />
       )}
     </main>

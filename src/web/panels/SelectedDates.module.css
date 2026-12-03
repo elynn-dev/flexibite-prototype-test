@@ -1,0 +1,29 @@
+/* Figma selected-dates: date-button, chips 8px apart */
+.selectedDates {
+  display: flex;
+  gap: 8px;
+}
+
+.md {
+  align-items: flex-start;
+  height: 42px;
+}
+
+.lg {
+  align-items: flex-end;
+  height: 44px;
+}
+
+.dateButton {
+  flex: none;
+  width: 44px;
+  height: 100%;
+  padding: 0;
+  box-shadow: var(--shadow-button-large);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}

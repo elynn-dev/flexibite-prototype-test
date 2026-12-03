@@ -61,6 +61,11 @@ export function WebApp() {
     meal: MealTime;
   } | null>(null);
   const close = () => setPanel(null);
+  // Days are picked on the month calendar, so a plan started in the pantry moves to Home for it.
+  const toggleEdit = () => {
+    setTab("home");
+    setPlanEdit((e) => !e);
+  };
   const dismissToast = useCallback(
     () => dispatch({ type: "clearToast" }),
     [dispatch],
@@ -124,7 +129,14 @@ export function WebApp() {
             }}
           />
         ) : tab === "pantry" ? (
-          <WebPantry onMenu={() => setNavOpen((o) => !o)} />
+          <WebPantry
+            onMenu={() => setNavOpen((o) => !o)}
+            onAddToPlan={(recipeId) => {
+              dispatch({ type: "startDraft" });
+              dispatch({ type: "updateDraft", draft: { recipeId } });
+              setPanel({ kind: "plan" });
+            }}
+          />
         ) : (
           <WebHome
             panel={panel}
@@ -134,6 +146,9 @@ export function WebApp() {
             }}
             onMenu={() => setNavOpen((o) => !o)}
             planEdit={planEdit}
+            onMoveMeal={(newDay) =>
+              setPanelOnly((p) => (p?.kind === "recipe" ? { ...p, newDay } : p))
+            }
             view={calendarView}
             onView={setCalendarView}
             agent={
@@ -163,6 +178,10 @@ export function WebApp() {
           <RecipePanel
             key={panel.recipeId}
             recipeId={panel.recipeId}
+            day={panel.day}
+            newDay={panel.newDay}
+            calendarEdit={planEdit}
+            onCalendar={toggleEdit}
             onClose={close}
           />
         )}
@@ -180,10 +199,17 @@ export function WebApp() {
           <CreatePlanPanel
             onClose={close}
             calendarEdit={planEdit}
-            onCalendar={() => setPlanEdit((e) => !e)}
+            onCalendar={toggleEdit}
           />
         )}
         {panel?.kind === "join" && <JoinPanel onClose={close} />}
+
+        {/* Calendar in edit mode: Figma "Choose a date" (snack-bar state=info), beside the panel. */}
+        {(planEdit || (agentOpen && agentCalendar.edit)) && (
+          <div className={styles.editSnack} data-keep-panel>
+            <SnackBar sidePadding={60} state="info" text="Choose a date" />
+          </div>
+        )}
 
         {/* Plans added or changed: the snack bar (Figma 16431:37368). Hints stay toasts. */}
         {(planChange || toast?.kind === "ok") && (

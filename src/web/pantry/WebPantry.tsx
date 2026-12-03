@@ -7,7 +7,7 @@ import { Icon } from '../../components/Icon';
 import { PanelHeader } from '../../components/PanelHeader';
 import { StockCard } from '../../components/StockCard';
 import { Tabs } from '../../components/Tabs';
-import type { PantryItem, PantryLocation } from '../../data/types';
+import type { PantryItem, PantryLocation, RecipeId } from '../../data/types';
 import { IngredientForm } from '../../screens/pantry/IngredientSheet';
 import pantryStyles from '../../screens/pantry/Pantry.module.css';
 import { PANTRY_TABS, SHELVES, USED_IMAGE } from '../../screens/pantry/pantryData';
@@ -22,7 +22,7 @@ import styles from './WebPantry.module.css';
  * stock cards on their shelves (size=lg on the full page; size=sm when a panel pushes it or the window
  * is narrower, as in Figma L3 · Pantry(panel)); a card opens the ingredient in a 440px side panel.
  */
-export function WebPantry({ onMenu }: { onMenu: () => void }) {
+export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddToPlan: (recipeId: RecipeId) => void }) {
   const { pantry, usedIngredients } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<PantryLocation>('storage');
@@ -156,7 +156,16 @@ export function WebPantry({ onMenu }: { onMenu: () => void }) {
         </SidePanel>
       )}
 
-      {recipesOpen && <PantryRecipesPanel onClose={() => setRecipesOpen(false)} notBuilt={notBuilt} />}
+      {recipesOpen && (
+        <PantryRecipesPanel
+          onClose={() => setRecipesOpen(false)}
+          onAddToPlan={(id) => {
+            setRecipesOpen(false);
+            onAddToPlan(id);
+          }}
+          notBuilt={notBuilt}
+        />
+      )}
 
       {snack && (
         <div className={styles.snack} data-keep-panel>

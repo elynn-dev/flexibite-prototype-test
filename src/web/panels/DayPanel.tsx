@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { Switch } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
-import { ListItem } from '../../components/ListItem';
 import { MealCard } from '../../components/MealCard';
 import { MealTimeLabel } from '../../components/MealTime';
 import { PanelHeader } from '../../components/PanelHeader';
-import { RECIPES } from '../../data/recipes';
+import { OPENABLE, RECIPES } from '../../data/recipes';
 import type { DayKey, RecipeId } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
-import { mealsOn } from '../../state/plannerReducer';
+import { dayNeeds, mealsOn } from '../../state/plannerReducer';
+import { Checklist } from '../Checklist';
 import { SidePanel } from './SidePanel';
 import styles from './DayPanel.module.css';
 
@@ -19,14 +19,13 @@ interface DayPanelProps {
   onOpenRecipe: (recipeId: RecipeId) => void;
 }
 
-/** Figma "L3 · Home(open cell)": the meals planned on a day and what to prepare for them. */
+/** Figma "L3 · Home(open cell)": the meals planned on a day and, above the buttons, what they need. */
 export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
-  const { plans } = usePlanner();
+  const planner = usePlanner();
   const dispatch = usePlannerDispatch();
   const [keep, setKeep] = useState(true);
-  const meals = mealsOn(plans, day);
-  // Recipes with steps have something to prepare; the row names the first ingredient.
-  const prep = [...new Set(meals.map((m) => m.recipeId))].map((id) => RECIPES[id]).filter((r) => r.steps.length > 0);
+  const meals = mealsOn(planner.plans, day);
+  const needs = dayNeeds(planner, day);
 
   const notBuilt = (what: string) => () =>
     dispatch({ type: 'showToast', toast: { kind: 'hint', text: `${what} isn't built yet`, durationMs: 2200 } });
@@ -36,8 +35,19 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
       onClose={onClose}
       label="Planned meals"
       gap={24}
+      footerPadding={needs.length > 0 ? '0 24px 32px' : undefined}
       footer={
         <div className={styles.footer}>
+          {needs.length > 0 && (
+            <div className={styles.needs}>
+              <Checklist
+                wide
+                icon="basketCart"
+                title="You need"
+                items={needs.map((n) => [n.name, String(n.amount), n.unit[0].toUpperCase() + n.unit.slice(1)])}
+              />
+            </div>
+          )}
           <div className={styles.keep}>
             <div className={styles.keepText}>
               <div className="label-md-medium">Keep on current day</div>
@@ -79,25 +89,11 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
             return (
               <div className={styles.meal} key={m.meal}>
                 <MealTimeLabel meal={m.meal} size="sm" />
-                <MealCard type="card-panel" name={recipe.name} image={recipe.thumb} crop={recipe.cardCrop} onClick={() => onOpenRecipe(m.recipeId)} />
+                <MealCard type="card-panel" name={recipe.name} image={recipe.thumb} crop={recipe.cardCrop} onClick={OPENABLE.includes(m.recipeId) ? () => onOpenRecipe(m.recipeId) : undefined} />
               </div>
             );
           })}
         </div>
-        {prep.length > 0 && (
-          <div className={styles.prepare}>
-            <h2 className="heading-h6">Here’s what to prepare</h2>
-            {prep.map((r) => (
-              <ListItem
-                key={r.id}
-                label={r.ingredients[0]?.name ?? r.name}
-                image={r.image}
-                iconButton={<Icon name="chevronRight" size={24} />}
-                onClick={() => onOpenRecipe(r.id)}
-              />
-            ))}
-          </div>
-        )}
       </div>
     </SidePanel>
   );

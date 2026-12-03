@@ -1,8 +1,5 @@
-/* Figma planned-info: the planned list, then "Here's what to prepare" further down (119px gap). */
+/* Figma planned-info */
 .info {
-  display: flex;
-  flex-direction: column;
-  gap: 119px;
   padding-bottom: 24px;
 }
 
@@ -24,17 +21,17 @@
   gap: 16px;
 }
 
-.prepare {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-/* Figma button-container: keep row, then the bin and Done on the right (24px apart). */
+/* Figma button-container: "You need", the keep row, then the bin and Done on the right (36px apart). */
 .footer {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 36px;
+}
+
+/* checklist-item-container: 1px line on top, 24px above the title */
+.needs {
+  padding-top: 24px;
+  border-top: 1px solid var(--border-default-secondary);
 }
 
 .keep {

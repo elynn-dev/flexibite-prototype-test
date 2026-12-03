@@ -4,20 +4,34 @@ import { Icon } from '../../components/Icon';
 import { Link } from '../../components/Link';
 import { PanelHeader } from '../../components/PanelHeader';
 import { RECIPES } from '../../data/recipes';
-import type { RecipeId } from '../../data/types';
+import type { DayKey, RecipeId } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { RecipeBody } from '../../screens/recipe/RecipeBody';
+import { SelectedDates } from './SelectedDates';
 import { SidePanel } from './SidePanel';
 import styles from './RecipePanel.module.css';
 
+interface RecipePanelProps {
+  recipeId: RecipeId;
+  /** The day the meal is planned on. */
+  day: DayKey;
+  /** The day picked on the calendar to move it to. */
+  newDay?: DayKey;
+  calendarEdit: boolean;
+  onCalendar: () => void;
+  onClose: () => void;
+}
+
 /** Figma "L2 · Home(open recipe)": the recipe in the side panel. Save stays disabled until something changes. */
-export function RecipePanel({ recipeId, onClose }: { recipeId: RecipeId; onClose: () => void }) {
-  const { servings: saved } = usePlanner();
+export function RecipePanel({ recipeId, day, newDay, calendarEdit, onCalendar, onClose }: RecipePanelProps) {
+  const { plans, servings: saved } = usePlanner();
   const dispatch = usePlannerDispatch();
   const recipe = RECIPES[recipeId];
   const [servings, setServings] = useState(saved[recipeId] ?? 1);
   const [note, setNote] = useState('');
   const [dirty, setDirty] = useState(false);
+  const planned = plans[day]?.find((p) => p.recipeId === recipeId);
+  const moved = !!newDay && newDay !== day;
 
   const notBuilt = (what: string) => () =>
     dispatch({ type: 'showToast', toast: { kind: 'hint', text: `${what} isn't built yet`, durationMs: 2200 } });
@@ -30,9 +44,9 @@ export function RecipePanel({ recipeId, onClose }: { recipeId: RecipeId; onClose
         <Button
           variant="default"
           size="lg"
-          disabled={!dirty}
+          disabled={!dirty && !moved}
           onClick={() => {
-            dispatch({ type: 'saveRecipe', recipeId, servings });
+            dispatch({ type: 'saveRecipe', recipeId, servings, move: moved ? { from: day, to: newDay } : undefined });
             onClose();
           }}
         >
@@ -48,6 +62,11 @@ export function RecipePanel({ recipeId, onClose }: { recipeId: RecipeId; onClose
         ]}
       />
       <div className={styles.detail}>
+        <SelectedDates
+          dates={planned ? [{ day: newDay ?? day, meal: planned.meal }] : []}
+          editing={calendarEdit}
+          onCalendar={onCalendar}
+        />
         <RecipeBody
           recipe={recipe}
           perRow={4}

@@ -18,24 +18,3 @@
   gap: 48px;
   padding-bottom: 24px;
 }
-
-/* Figma selected-dates: 44px date-button, chips 8px apart */
-.selectedDates {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 44px;
-}
-
-.dateButton {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  box-shadow: var(--shadow-button-large);
-}
-
-.chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-}

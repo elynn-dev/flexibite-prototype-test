@@ -14,6 +14,15 @@
   z-index: 30;
 }
 
+/* "Choose a date" stays while the calendar is in edit mode, so it leaves the panel's buttons free */
+.editSnack {
+  position: fixed;
+  left: 0;
+  right: var(--panel-push, 0px);
+  bottom: 0;
+  z-index: 9;
+}
+
 .toast {
   position: fixed;
   left: 50%;

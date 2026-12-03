@@ -3,15 +3,12 @@ import { ButtonIcon } from '../components/ButtonIcon';
 import { DateCell } from '../components/DateCell';
 import { MealCell, MealCellAdd } from '../components/MealCell';
 import { MonthDay } from '../components/MonthDay';
-import { RECIPES } from '../data/recipes';
+import { OPENABLE, RECIPES } from '../data/recipes';
 import type { DayKey, RecipeId } from '../data/types';
 import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, calendarWeeks, longLabel, toKey } from '../lib/dates';
 import { usePlanner } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
 import styles from './MonthGrid.module.css';
-
-/** Only Avocado Toast has its recipe filled in for now; other meals hover as usual but don't open the recipe page. */
-const OPENABLE: RecipeId[] = ['avocado-toast'];
 
 interface MonthGridProps {
   selectedDays: DayKey[];
