@@ -2,26 +2,33 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import type { DayKey, PlannedMeal } from '../data/types';
 
 export interface MealDrag {
-  from: DayKey;
+  /** The card's day; null = a recommended recipe. */
+  from: DayKey | null;
   plan: PlannedMeal;
   /** Where the dragged card's top left corner is, and its width. */
   x: number;
   y: number;
   width: number;
   overDay: DayKey | null;
+  /** Over the delete-button that shows in the card's own day while it's dragged. */
+  overDelete: boolean;
 }
 
 /**
- * Dragging a calendar card onto another day, as on the phone's Edit plans: it starts after 6px, so a click
- * still opens the meal. Days are found by their data-day.
+ * Dragging a calendar card (or a recommended recipe) onto a day, as on the phone's Edit plans: it starts after 6px, so a click
+ * still opens the meal. Days are found by their data-day; a card let go on the delete-button
+ * (data-drop-delete) is deleted, as on the phone's bin.
  */
-export function useMealDrag(onDrop: (from: DayKey, plan: PlannedMeal, to: DayKey) => void) {
+export function useMealDrag(
+  onDrop: (from: DayKey | null, plan: PlannedMeal, to: DayKey) => void,
+  onDelete?: (from: DayKey, plan: PlannedMeal) => void,
+) {
   const [drag, setDrag] = useState<MealDrag | null>(null);
   const listeners = useRef<AbortController>(undefined);
   useEffect(() => () => listeners.current?.abort(), []);
 
-  const startDrag = (from: DayKey, plan: PlannedMeal) => (e: ReactPointerEvent<HTMLElement>) => {
-    const card = (e.target as Element).closest('button');
+  const startDrag = (from: DayKey | null, plan: PlannedMeal) => (e: ReactPointerEvent<HTMLElement>) => {
+    const card = (e.target as Element).closest('button') ?? e.currentTarget.querySelector('button');
     if (e.button !== 0 || !card) return;
     const { clientX: startX, clientY: startY, pointerId } = e;
     const box = card.getBoundingClientRect();
@@ -36,7 +43,9 @@ export function useMealDrag(onDrop: (from: DayKey, plan: PlannedMeal, to: DayKey
         // Keeps the cards it passes over from reacting to the pointer.
         card.setPointerCapture(pointerId);
       }
-      const day = document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>('[data-day]');
+      const under = document.elementFromPoint(m.clientX, m.clientY);
+      const overDelete = !!from && !!under?.closest('[data-drop-delete]');
+      const day = overDelete ? null : under?.closest<HTMLElement>('[data-day]');
       current = {
         from,
         plan,
@@ -44,6 +53,7 @@ export function useMealDrag(onDrop: (from: DayKey, plan: PlannedMeal, to: DayKey
         y: box.top + m.clientY - startY,
         width: box.width,
         overDay: day?.dataset.day ?? null,
+        overDelete,
       };
       setDrag(current);
     };
@@ -56,7 +66,9 @@ export function useMealDrag(onDrop: (from: DayKey, plan: PlannedMeal, to: DayKey
       const stop = (c: MouseEvent) => c.stopPropagation();
       window.addEventListener('click', stop, { capture: true });
       setTimeout(() => window.removeEventListener('click', stop, { capture: true }));
-      if (u.type === 'pointerup' && current.overDay && current.overDay !== from) onDrop(from, plan, current.overDay);
+      if (u.type !== 'pointerup') return;
+      if (current.overDelete && from) onDelete?.(from, plan);
+      else if (current.overDay && current.overDay !== from) onDrop(from, plan, current.overDay);
     };
     window.addEventListener('pointermove', onMove, { signal });
     window.addEventListener('pointerup', onEnd, { signal });

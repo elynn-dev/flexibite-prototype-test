@@ -5,6 +5,8 @@ import list from './list.svg';
 import monthlyCalendar from './monthly-calendar.svg';
 import yearlyCalendar from './yearly-calendar.svg';
 import doubleChevronRight from './double-chevron-right.svg';
+import doubleChevronLeft16 from './double-chevron-left-16.svg';
+import doubleChevronRight16 from './double-chevron-right-16.svg';
 import share from './share.svg';
 import deleteIcon from './delete.svg';
 import magicCreate from './magic-create.svg';
@@ -23,6 +25,9 @@ import calendar from './calendar.svg';
 import checkOrange from './check-orange.svg';
 import checkboxOff from './checkbox-off.svg';
 import checkboxOn from './checkbox-on.svg';
+import checkboxSmOn from './checkbox-sm-on.svg';
+import checkboxSmOff from './checkbox-sm-off.svg';
+import checkboxSmDisabled from './checkbox-sm-disabled.svg';
 import checkboxSquareOff from './checkbox-square-off.svg';
 import checkboxSquareOn from './checkbox-square-on.svg';
 import chevronDownDark from './chevron-down-dark.svg';
@@ -34,6 +39,7 @@ import chevronRight from './chevron-right.svg';
 import chevronUp from './chevron-up.svg';
 import closeAgent from './close-agent.svg';
 import closeBlack from './close-black.svg';
+import close16 from './close-16.svg';
 import closeSm from './close-sm.svg';
 import closeWhite from './close-white.svg';
 import closeXs from './close-xs.svg';
@@ -107,6 +113,8 @@ export const icons = {
   recipe,
   delete: deleteIcon,
   doubleChevronRight,
+  doubleChevronLeft16,
+  doubleChevronRight16,
   share,
   bellOutline,
   joinIn,
@@ -127,6 +135,9 @@ export const icons = {
   checkOrange,
   checkboxOff,
   checkboxOn,
+  checkboxSmOn,
+  checkboxSmOff,
+  checkboxSmDisabled,
   checkboxSquareOff,
   checkboxSquareOn,
   chevronDownDark,
@@ -138,6 +149,7 @@ export const icons = {
   chevronUp,
   closeAgent,
   closeBlack,
+  close16,
   closeSm,
   closeWhite,
   closeXs,

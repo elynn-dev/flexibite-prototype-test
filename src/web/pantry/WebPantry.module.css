@@ -18,31 +18,68 @@
   height: 42px;
 }
 
-.usage {
+/* Figma title-container: 24 above, 44 on each side; Heading/H1 in Text/default-secondary */
+.titleContainer {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-/* title-container: 24px top, 44px sides; Heading/H1 */
-.titleContainer {
   padding: 24px 44px 0;
 }
 
 .title {
   margin: 0;
   color: var(--text-default-secondary);
+  white-space: nowrap;
 }
 
-/* section-container: 44px sides, tabs / toolbar / stock 36px apart */
+.usage {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Figma header → usage-container: data-display type=transparent; the name in Label/Sm/Regular (12 / 15),
+   the amount used in Text/information */
+.usedLabel {
+  font: 400 12px/15px var(--font-body);
+  letter-spacing: 0;
+}
+
+.usedQty {
+  color: var(--text-information);
+}
+
+/* recipes-from-your-staples: 36px top, 43px sides; filters / recipes 24px apart */
+.recipes {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 36px 43px 0;
+}
+
+/* filters: chip lg, 13.33px apart */
+.filters {
+  display: flex;
+  gap: 13.333px;
+}
+
+.filter {
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 33px;
+  background: none;
+  cursor: pointer;
+}
+
+/* section-container: 24px top, 44px sides, tabs / toolbar / stock 36px apart */
 .section {
   display: flex;
   flex-direction: column;
   gap: 36px;
-  padding: 0 44px;
+  padding: 24px 44px 0;
 }
 
-/* tabs-container: tabs fill, the Recipes button 54px along */
+/* tabs-container: the tabs fill it */
 .tabsContainer {
   display: flex;
   align-items: center;

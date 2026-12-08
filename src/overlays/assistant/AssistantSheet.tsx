@@ -444,7 +444,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
               <h2 className={styles.heading}>Here&rsquo;s what to prepare<br />ahead of time</h2>
               <div className={styles.prepSteps}>
                 {PREP_STEPS.map(([text, img], i) => (
-                  <ListItem key={text} image={img} icon={<Count value={i + 1} />} label={text} />
+                  <ListItem key={text} image={img} icon={<Count value={i + 1} type="fill" />} label={text} />
                 ))}
               </div>
               <div className={styles.buttonRow}>

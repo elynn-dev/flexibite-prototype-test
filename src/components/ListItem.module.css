@@ -93,6 +93,16 @@
   cursor: pointer;
 }
 
+/* delete-button at 16px */
+.delete.smallDelete {
+  width: 16px;
+  height: 16px;
+}
+
+.upper {
+  text-transform: uppercase;
+}
+
 .delete:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 1px;

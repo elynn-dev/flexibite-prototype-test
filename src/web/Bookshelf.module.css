@@ -1,0 +1,100 @@
+/* Figma meal-card position=spine: a narrow strip, square corners, leaning a little.
+   position=front: the photo card, upright. A spine turns to face out like a book pulled from a shelf:
+   it widens, stands up, and the photo swings round from the side. */
+.book {
+  --turn: 0.35s cubic-bezier(0.3, 0.7, 0.4, 1);
+  position: relative;
+  flex: none;
+  width: var(--spine-w);
+  height: var(--book-h);
+  /* The room a leaning spine leans into (none once it faces out and stands up, as in Figma) */
+  margin-left: var(--room-l, var(--lean, 0px));
+  margin-right: var(--room-r, var(--lean, 0px));
+  perspective: 400px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transform: rotate(var(--tilt, 0deg));
+  /* While it turns, the photo stays inside the room the book has made so far, so it never covers the
+     next spine (or the one before); above and below are left open for the hover chip. */
+  clip-path: inset(-60px 0 -60px 0);
+  transition:
+    width var(--turn),
+    margin var(--turn),
+    transform var(--turn);
+}
+
+.book.front {
+  z-index: 1;
+  margin-left: var(--room-l, 0px);
+  margin-right: var(--room-r, 0px);
+  width: var(--front-w);
+  transform: none;
+}
+
+.spine {
+  position: absolute;
+  inset: 0;
+  /* Figma position=spine: the month at the top, date and meal time at the bottom, padding 2 / 4.
+     shelf-main-home: Ubuntu 6 / 10; shelf-pantry: Label/Xs/Regular (10 / 13). Text/body. */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  overflow: hidden;
+  font: 400 6px/10px var(--font-body);
+  color: var(--spine-text, var(--text-body));
+  white-space: nowrap;
+  background: var(--spine, var(--secondary-warm-light));
+  transition:
+    opacity var(--turn),
+    background-color 0.3s;
+}
+
+.spineLg {
+  font: 400 10px/13px var(--font-body);
+}
+
+.metaData {
+  display: flex;
+  flex-direction: column;
+}
+
+.front .spine {
+  opacity: 0;
+}
+
+/* The photo card stays hidden, turned edge-on away from you (its far edge going back into the shelf), behind the spine */
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotateY(80deg);
+  transform-origin: 0 50%;
+  transition:
+    opacity var(--turn),
+    transform var(--turn);
+}
+
+.front .card {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.dragged .card {
+  opacity: 0.35;
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .spine,
+  .card {
+    transition: none;
+  }
+}

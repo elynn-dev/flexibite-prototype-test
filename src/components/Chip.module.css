@@ -1,8 +1,10 @@
-/* Figma Components → input → chip (type default | outline | info, size sm | lg). */
+/* Figma Components → input → chip (type default | outline | info, size sm | lg).
+   --chip-px: one Figma pixel, for a scaled instance (meal-card's "Drag to add"). */
 .chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: calc(4 * var(--chip-px, 1px));
   flex: none;
   white-space: nowrap;
 }
@@ -13,9 +15,9 @@
 }
 
 .sm {
-  height: 24px;
-  padding: 0 12px;
-  border-radius: 22px;
+  height: calc(24 * var(--chip-px, 1px));
+  padding: 0 calc(12 * var(--chip-px, 1px));
+  border-radius: calc(22 * var(--chip-px, 1px));
 }
 
 .sm .text {
@@ -23,7 +25,7 @@
 }
 
 .sm .label {
-  font: 400 10px/14px var(--font-body);
+  font: 400 calc(10 * var(--chip-px, 1px)) / calc(14 * var(--chip-px, 1px)) var(--font-body);
   text-transform: uppercase;
 }
 
@@ -42,8 +44,9 @@
 }
 
 .lg .label {
-  font: 500 16px/21px var(--font-body);
-  letter-spacing: -0.16px;
+  /* Label/Md/Regular */
+  font: 400 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
 }
 
 .lg .quantity {
@@ -87,7 +90,7 @@
 
 /* Option upperLabel: Label/Lg/Regular | Uppercase (16/21, no tracking) */
 .lg.upperLabel .label {
-  font-weight: 400;
+  font: 400 16px/21px var(--font-body);
   letter-spacing: 0;
   text-transform: uppercase;
 }

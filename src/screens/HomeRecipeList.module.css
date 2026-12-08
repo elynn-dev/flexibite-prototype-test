@@ -1,0 +1,23 @@
+/* Figma recipe-list (mobile): 16 under the make-a-plan link, running off the right edge of the phone,
+   where it slides sideways (no scrollbar). A row that slides also cuts off whatever pokes out above or
+   below it, so it gets 8px of room there (taken back by the margins) for the leaning spines' corners. */
+.row {
+  position: relative;
+  margin: 8px calc(-1 * var(--space-page)) -8px 0;
+  padding: 8px var(--space-page) 8px 0;
+  overflow-x: auto;
+}
+
+/* recipe-list: the lists 2px apart */
+.recipes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+}
+
+/* Each list (and its nested container) is an auto layout row with its own Figma gap */
+.list {
+  display: flex;
+  align-items: center;
+}

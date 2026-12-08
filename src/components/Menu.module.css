@@ -40,3 +40,43 @@
   color: var(--text-disabled);
   cursor: default;
 }
+
+/* Web Home: 18px items, 4px apart; the chosen one has a 7px square (16px icon, 6px gap), the others are Neutral/500 */
+.plain {
+  gap: 4px;
+  padding: 0 3px 8px;
+}
+
+.plain .item {
+  gap: 0;
+  height: 18px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  background: none;
+  color: var(--neutral-500);
+  font: 400 14px/18px var(--font-display);
+  letter-spacing: 0.28px;
+}
+
+.plain .item::before {
+  content: '';
+  width: 7.2px;
+  height: 7.2px;
+  margin: 0 10.4px 0 4.4px;
+  background: var(--surface-default);
+}
+
+.plain .item:not([aria-checked='true'])::before {
+  width: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+.plain .item:hover:not(:disabled) {
+  background: none;
+  color: var(--neutral-500);
+}
+
+.plain .item.item[aria-checked='true']:not(:disabled) {
+  color: var(--text-action);
+}

@@ -11,7 +11,7 @@ export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel'
   const dispatch = usePlannerDispatch();
   return (
     <div className={`${styles.section} ${layout === 'panel' ? styles.wide : ''}`}>
-      <h2 className="heading-h6">Shopping list</h2>
+      <h2 className={layout === 'panel' ? 'heading-h5' : 'heading-h6'}>Shopping list</h2>
       <div className={styles.rows}>
         {cart.map((c, i) => (
           <div className={`${styles.row} ${c.checked ? '' : styles.off}`} key={c.name}>

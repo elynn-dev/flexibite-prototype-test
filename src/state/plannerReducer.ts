@@ -131,6 +131,8 @@ export type PlannerAction =
   | { type: 'clearDay'; day: DayKey }
   /** Move a meal to another day (web: dragging its card). */
   | { type: 'movePlan'; from: DayKey; to: DayKey; meal: MealTime }
+  /** Tick a planned meal off, or back on. */
+  | { type: 'toggleDone'; day: DayKey; meal: MealTime }
   | { type: 'undoPlanChange' }
   /** Remove with a "Plan deleted" toast that can be undone. */
   | { type: 'deletePlan'; day: DayKey; meal: MealTime }
@@ -155,7 +157,7 @@ export type PlannerAction =
   // Toast
   | { type: 'showToast'; toast: Toast }
   | { type: 'clearToast' }
-  | { type: 'reset' };
+  | { type: 'reset'; plans?: PlannerState['plans'] };
 
 /** Meals planned on a day, always in breakfast → lunch → dinner order. */
 export function mealsOn(plans: PlannerState['plans'], day: DayKey): PlannedMeal[] {
@@ -237,7 +239,7 @@ function addToCartAvocados(cart: CartItem[], amount: number) {
 /** The planner's reducer. It also notes every change to the plans in planChange. */
 export function plannerReducer(state: PlannerState, action: PlannerAction): PlannerState {
   const next = reduce(state, action);
-  if (action.type === 'reset' || action.type === 'undoPlanChange') return next;
+  if (action.type === 'reset' || action.type === 'undoPlanChange' || action.type === 'toggleDone') return next;
   if (next.plans === state.plans && next.servings === state.servings) return next;
   const count = (s: PlannerState) => Object.values(s.plans).flat().length;
   const diff = count(next) - count(state);
@@ -293,6 +295,12 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         plans: withEntries(withoutMeal(state.plans, action.from, (p) => p !== plan), [{ ...plan, day: action.to }]),
       };
     }
+
+    case 'toggleDone':
+      return {
+        ...state,
+        plans: { ...state.plans, [action.day]: (state.plans[action.day] ?? []).map((p) => (p.meal === action.meal ? { ...p, done: !p.done } : p)) },
+      };
 
     case 'undoPlanChange':
       return state.planChange ? { ...state, ...state.planChange.before, planChange: null, toast: null, lastDeleted: null } : state;
@@ -415,6 +423,6 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return { ...state, toast: null, lastDeleted: null, planChange: null };
 
     case 'reset':
-      return initialState;
+      return { ...initialState, plans: action.plans ?? initialState.plans };
   }
 }

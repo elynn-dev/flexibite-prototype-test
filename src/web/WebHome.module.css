@@ -1,8 +1,8 @@
-/* Figma "main": 40px padding, 48px between header and month. */
+/* Figma "main": 40px padding, 24px between the header, the month row and the grid. */
 .main {
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 24px;
   flex: 1;
   min-width: 0;
   padding: 40px;
@@ -13,6 +13,7 @@
 
 /* L1 · Home(yearly): the page fills the window and the months scroll inside it */
 .yearly {
+  gap: 48px;
   height: 100vh;
   padding-bottom: 0;
 }

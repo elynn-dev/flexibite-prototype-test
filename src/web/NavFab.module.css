@@ -34,3 +34,23 @@
   width: 42px;
   padding: 0;
 }
+
+/* Leaves with the Meal Ideas page */
+.leaving {
+  position: absolute;
+  left: 0;
+  z-index: 6;
+  animation: railOut var(--panel-duration) var(--panel-ease) both;
+}
+
+@keyframes railOut {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaving {
+    animation-duration: 0.01s;
+  }
+}

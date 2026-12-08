@@ -8,7 +8,7 @@ import { Tabs } from '../../components/Tabs';
 import { TextInput } from '../../components/TextInput';
 import { usePlannerDispatch } from '../../state/PlannerContext';
 import type { ReactNode } from 'react';
-import { FAVOURITES, FAVOURITE_TAGS, SIMILAR, TRENDING } from './ideasData';
+import { FAVOURITES, SIMILAR, TRENDING, type MealIdea } from './ideasData';
 import styles from './WebMealIdeas.module.css';
 
 const TAGS = ['ALL', 'Lunch meal idea', 'noodles', 'easy meal', 'Chicken curry', 'Mexican food', 'Snacks', 'Batch cooking', 'Cooking at home'];
@@ -17,19 +17,28 @@ interface WebMealIdeasProps {
   /** The page slides in over the one it replaces; onEntered is called when it is in place. */
   entering: boolean;
   onEntered: () => void;
+  /** The page slides out over the one that comes back (from where it was scrolled); onLeft is called when it is gone. */
+  leaving: { scroll: number; rail: boolean } | null;
+  onLeft: () => void;
   onClose: () => void;
 }
 
 /** Figma "R1 · Meal Ideas": the Explore tab as a page beside the nav-fab rail. */
-export function WebMealIdeas({ entering, onEntered, onClose }: WebMealIdeasProps) {
+export function WebMealIdeas({ entering, onEntered, leaving, onLeft, onClose }: WebMealIdeasProps) {
   const dispatch = usePlannerDispatch();
   const [tag, setTag] = useState(TAGS[0]);
   const hint = (text: string) => () => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
 
   return (
     <main
-      className={`${styles.page} ${entering ? styles.entering : ''}`}
-      onAnimationEnd={(e) => e.target === e.currentTarget && onEntered()}
+      className={`${styles.page} ${leaving ? styles.leaving : entering ? styles.entering : ''}`}
+      style={leaving ? { top: -leaving.scroll, left: leaving.rail ? 84 : 0 } : undefined}
+      inert={leaving !== null}
+      onAnimationEnd={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (leaving) onLeft();
+        else onEntered();
+      }}
     >
       <PanelHeader onCollapse={onClose} />
       <h1 className={`heading-h1 ${styles.title}`}>Meal Ideas</h1>
@@ -49,7 +58,7 @@ export function WebMealIdeas({ entering, onEntered, onClose }: WebMealIdeasProps
           onChange={(id) => id !== 'explore' && hint('Only Explore is built on the web')()}
         />
         <div className={styles.searchTags}>
-          <TextInput textSize="lg" placeholder="Find recipes" aria-label="Find recipes" />
+          <TextInput textSize="lg" placeholder="Find a recipe" aria-label="Find a recipe" />
           <div className={styles.tags} role="group" aria-label="Filter">
             {TAGS.map((t) => (
               <button key={t} type="button" className={styles.tag} aria-pressed={tag === t} onClick={() => setTag(t)}>
@@ -63,41 +72,49 @@ export function WebMealIdeas({ entering, onEntered, onClose }: WebMealIdeasProps
       <div className={styles.content}>
         <Section icon="trendingFlame" title="Trending" columns={5}>
           {TRENDING.map((v) => (
-            <div className={styles.video} key={v.title}>
+            <div className={styles.card} key={v.title}>
               <MealTile label={v.title} image={v.image} noCaption className={styles.videoTile} />
-              <div className={styles.videoMeta}>
-                <div className={styles.videoInfo}>
-                  <span className={styles.videoTitle}>{v.title}</span>
-                  <Icon name="moreMenu" size={24} />
-                </div>
-                <span className={styles.views}>{v.views}</span>
-              </div>
+              <Metadata label={v.title} detail={v.views} />
             </div>
           ))}
         </Section>
 
         <Section icon="heartHeader" title="More Ways to Enjoy Your Favorites" subtitle="Discover recipes using ingredients from your go-to meals" columns={6}>
-          {FAVOURITES.map((f, i) => (
-            <div className={`${styles.square} ${i > 1 ? styles.tight : ''}`} key={f.image}>
-              <MealTile label={f.label} image={f.image} layout="square" size="lg" noCaption className={styles.squareTile} />
-              <div className={styles.squareMeta}>
-                <div className={styles.squareInfo}>
-                  <span className={styles.squareName}>{f.name}</span>
-                  <span className={styles.squareTags}>{FAVOURITE_TAGS}</span>
-                </div>
-                <Icon name="moreMenu" size={26.328} />
-              </div>
-            </div>
+          {FAVOURITES.map((meal, i) => (
+            <MealIdeaCard key={meal.image} meal={meal} tight={i > 1} />
           ))}
         </Section>
 
         <Section icon="starOutlined" title="People with Similar Taste Also Like" subtitle="Meals chosen by people who enjoy the same dishes as you." columns={6}>
-          {SIMILAR.map((img, i) => (
-            <MealTile key={img} label={`Meal ${i + 1}`} image={img} layout="square" size="lg" noCaption className={styles.squareTile} />
+          {SIMILAR.map((meal) => (
+            <MealIdeaCard key={meal.image} meal={meal} />
           ))}
         </Section>
       </div>
     </main>
+  );
+}
+
+/** meal-card-container: square photo with its metadata. tight = the 11.28px gap some Figma cards have. */
+function MealIdeaCard({ meal, tight }: { meal: MealIdea; tight?: boolean }) {
+  return (
+    <div className={`${styles.card} ${tight ? styles.tight : ''}`}>
+      <MealTile label={meal.name.replace('\n', ' ')} image={meal.image} layout="square" size="lg" noCaption className={styles.squareTile} />
+      <Metadata label={meal.name} detail={meal.tags} hashtag />
+    </div>
+  );
+}
+
+/** metadata: label over views or hashtags, more-menu on the right. */
+function Metadata({ label, detail, hashtag }: { label: string; detail: string; hashtag?: boolean }) {
+  return (
+    <div className={styles.metadata}>
+      <div className={styles.info}>
+        <span className={styles.label}>{label}</span>
+        <span className={`${styles.detail} ${hashtag ? styles.hashtag : ''}`}>{detail}</span>
+      </div>
+      <Icon name="moreMenu" size={26.328} />
+    </div>
   );
 }
 

@@ -1,8 +1,9 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import avatar from '../../assets/images/posts/avatar-peachy.png';
 import homeCooking from '../../assets/images/group-home-cooking.jpg';
-import { Button } from '../../components/Button';
-import { SnackBar } from '../../components/Controls';
+import { CheckboxMark, SnackBar } from '../../components/Controls';
+import { DataDisplay, GoalDots } from '../../components/DataDisplay';
 import { Icon } from '../../components/Icon';
 import { PanelHeader } from '../../components/PanelHeader';
 import { CheckIn } from '../../screens/join/CheckIn';
@@ -20,11 +21,11 @@ import styles from './JoinPanel.module.css';
  * Figma "L1 · Home(open joinin)" and "(open joining)-1 / -3": the join-in / joining tabs in a 583px side panel.
  * The content is the phone Join in screens' shared pieces; check-in opens the same dialog.
  */
-export function JoinPanel({ onClose }: { onClose: () => void }) {
+export function JoinPanel({ checkIn = false, onClose }: { /** Opens the joining tab with its check-in. */ checkIn?: boolean; onClose: () => void }) {
   const { join } = usePlanner();
   const dispatch = usePlannerDispatch();
-  const [tab, setTab] = useState<'join' | 'group'>('join');
-  const [checkInOpen, setCheckInOpen] = useState(false);
+  const [tab, setTab] = useState<'join' | 'group'>(checkIn ? 'group' : 'join');
+  const [checkInOpen, setCheckInOpen] = useState(checkIn);
   const [checkedIn, setCheckedIn] = useState(join.done);
   const [snack, setSnack] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -104,18 +105,14 @@ export function JoinPanel({ onClose }: { onClose: () => void }) {
           </div>
           {/* button-container: 36px above; button- large instances (fixed 155 / hugging) */}
           <div className={styles.buttonContainer}>
-            {join.done ? (
-              <Button variant="outline" size="lg" className={styles.keep} onClick={() => setCheckInOpen(true)}>
-                <img className={styles.avatar} src={avatar} alt="" />
-                <span className={styles.upper}>Keep on track!</span>
-                <Icon name="checkboxSquareOn" size={24} />
-              </Button>
-            ) : (
-              <Button variant="default" size="lg" className={styles.days} onClick={() => setCheckInOpen(true)}>
-                <img className={styles.avatarSm} src={avatar} alt="" />
-                {days} of 3 days
-              </Button>
-            )}
+            {/* joinin-check-in: data-display outline lg, the avatar in its 24px round image container */}
+            <DataDisplay
+              size="lg"
+              marker={<img className={styles.avatar} src={avatar} alt="" />}
+              label={join.done ? 'Keep on track!' : `${days} of 3 days`}
+              trailing={join.done ? <CheckboxMark checked size={20} /> : <GoalDots done={days} />}
+              onClick={() => setCheckInOpen(true)}
+            />
           </div>
           <div className={styles.feed}>
             <GroupFeed />
@@ -123,11 +120,14 @@ export function JoinPanel({ onClose }: { onClose: () => void }) {
         </>
       )}
 
-      {snack && (
-        <div className={styles.snack}>
-          <SnackBar text="Your mission updated" onUndo={undo} />
-        </div>
-      )}
+      {/* The panel slides with a transform, so the bar goes to the page itself to span it (as on Home) */}
+      {snack &&
+        createPortal(
+          <div className={styles.snack}>
+            <SnackBar sidePadding={60} text="Your mission updated" onUndo={undo} />
+          </div>,
+          document.body,
+        )}
       {checkInOpen && (
         <div className={styles.dialog}>
           <CheckIn onDone={finishCheckIn} onClose={() => setCheckInOpen(false)} />

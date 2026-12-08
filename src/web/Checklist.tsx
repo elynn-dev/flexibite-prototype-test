@@ -31,10 +31,12 @@ interface ChecklistProps {
   items: Need[];
   /** 16px between the title and the items instead of 12. */
   wide?: boolean;
+  /** Quantities in Text/action instead of red (Figma meal-card type=pantry hover). */
+  plainQuantity?: boolean;
 }
 
 /** Figma "checklist-item-container": "You have" / "You need" with the ingredients as 32px pills. */
-export function Checklist({ icon, title, items, wide }: ChecklistProps) {
+export function Checklist({ icon, title, items, wide, plainQuantity }: ChecklistProps) {
   return (
     <div className={`${styles.group} ${wide ? styles.groupWide : ''}`}>
       <SectionHeader as="h3" titleStyle="label-md-medium" icon={<Icon name={icon} size={16} />} title={title} />
@@ -48,7 +50,7 @@ export function Checklist({ icon, title, items, wide }: ChecklistProps) {
             imageStyle={INGREDIENT[name].crop}
             label={name}
             quantity={quantity}
-            quantityClassName={styles.quantity}
+            quantityClassName={plainQuantity ? undefined : styles.quantity}
             unit={unit}
           />
         ))}

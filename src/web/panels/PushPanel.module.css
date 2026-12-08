@@ -18,6 +18,28 @@
   }
 }
 
+/* Slides out the way it came in, while the page takes its room back */
+.leaving {
+  z-index: 9;
+  pointer-events: none;
+  animation: slideOut var(--panel-duration) var(--panel-ease) both;
+}
+
+.leaving * {
+  animation-delay: 0s !important;
+  animation-duration: 0s !important;
+  transition: none !important;
+}
+
+@keyframes slideOut {
+  from {
+    transform: var(--from, none);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* Drag area over the panel's left line */
 .handle {
   position: absolute;
@@ -47,7 +69,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide {
+  .slide,
+  .leaving {
     animation-duration: 0.01s;
   }
 }

@@ -37,6 +37,7 @@ const PANTRY_RECIPES: PantryRecipe[] = [
     need: [['Carrot', '1/4', 'Whole'], ['Egg', '1', 'Whole'], ['Egg', '1', 'Whole']],
   },
   {
+    recipeId: 'baked-chicken-salad',
     name: RECIPES['baked-chicken-salad'].name,
     image: RECIPES['baked-chicken-salad'].thumb,
     imageBackground: '#cbc8c7',

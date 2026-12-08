@@ -1,4 +1,5 @@
 import type { ImageCrop, MealTime } from '../data/types';
+import { Checkbox } from './Controls';
 import { CroppedImage } from './CroppedImage';
 import { MealMarker } from './MealTime';
 import styles from './MealCell.module.css';
@@ -14,19 +15,23 @@ interface MealCellProps {
   disabled?: boolean;
   /** Figma "layout": horizontal = shape, name and hover photo; icon = a 24px square with just the shape. */
   layout?: 'horizontal' | 'icon';
+  /** Figma state=complete: a checkbox at the end, no shadow. */
+  done?: boolean;
+  onDone?: () => void;
   onClick?: () => void;
 }
 
 /**
  * Figma "meal-card" type=card-cell, size=lg: a meal in a web calendar day.
- * 28px tall with the meal-time shape and name, as wide as its day; on hover it grows to show the photo
- * (128 × 78 in Figma, same proportions here).
+ * 25px tall with the meal-time shape and name, as wide as its day; on hover the photo opens under it
+ * (168 × 108 in Figma, same proportions here).
  */
-export function MealCell({ meal, label, image, crop, open, disabled, layout = 'horizontal', onClick }: MealCellProps) {
-  return (
+export function MealCell({ meal, label, image, crop, open, disabled, layout = 'horizontal', done, onDone, onClick }: MealCellProps) {
+  const complete = !!onDone && layout === 'horizontal';
+  const cell = (
     <button
       type="button"
-      className={`${styles.cell} ${open ? styles.open : ''} ${layout === 'icon' ? styles.icon : ''}`}
+      className={`${styles.cell} ${open ? styles.open : ''} ${layout === 'icon' ? styles.icon : ''} ${complete ? styles.complete : ''}`}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
@@ -34,7 +39,7 @@ export function MealCell({ meal, label, image, crop, open, disabled, layout = 'h
       <span className={styles.container}>
         <span className={styles.labelRow}>
           <MealMarker meal={meal} size="xs" />
-          <span className={`${styles.label} body-sm-regular`}>{label}</span>
+          <span className={`${styles.label} label-xs-regular`}>{label}</span>
         </span>
         {image && !disabled && (
           <span className={styles.imageSlot}>
@@ -47,6 +52,16 @@ export function MealCell({ meal, label, image, crop, open, disabled, layout = 'h
         )}
       </span>
     </button>
+  );
+  if (!complete) return cell;
+  return (
+    <span className={styles.wrap}>
+      {cell}
+      {/* Pressing the checkbox doesn't start dragging the card */}
+      <span className={styles.check} onPointerDown={(e) => e.stopPropagation()}>
+        <Checkbox size={14.4} checked={!!done} label={`${label} eaten`} onChange={onDone} />
+      </span>
+    </span>
   );
 }
 

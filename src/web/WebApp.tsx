@@ -15,6 +15,7 @@ import { WebHome } from "./WebHome";
 import { WebPantry } from "./pantry/WebPantry";
 import { WebMealIdeas } from "./ideas/WebMealIdeas";
 import type { WebPanel } from "./panels";
+import { WEB_PLANS } from "./webRecipes";
 import styles from "./WebApp.module.css";
 
 /** The calendar while the AI agent isn't using it. */
@@ -53,6 +54,11 @@ export function WebApp() {
   const [tab, setTab] = useState<WebTab>("home");
   // The page Meal Ideas slides over, kept until it is in place.
   const [ideasOver, setIdeasOver] = useState<"home" | "pantry" | null>(null);
+  // Meal Ideas sliding out again: how far it was scrolled, and whether the rail was beside it.
+  const [ideasOut, setIdeasOut] = useState<{
+    scroll: number;
+    rail: boolean;
+  } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [panel, setPanelOnly] = useState<WebPanel>(null);
   const [planEdit, setPlanEdit] = useState(false);
@@ -85,13 +91,25 @@ export function WebApp() {
     setAgentOpen(true);
   };
 
+  /** Shows Home or Pantry; Meal Ideas slides out over it. */
+  const goTo = (t: "home" | "pantry") => {
+    if (tab === "ideas") {
+      setIdeasOut({ scroll: window.scrollY, rail: !agentOpen });
+      setIdeasOver(null);
+      window.scrollTo({ top: 0 });
+    }
+    setNavOpen(false);
+    setTab(t);
+  };
+
   // Same as the phone prototype: a Reset link under the page puts the demo back to its start.
   const reset = () => {
-    dispatch({ type: "reset" });
+    dispatch({ type: "reset", plans: WEB_PLANS });
     closeAgent();
     setAgentPick(null);
     setPanel(null);
     setNavOpen(false);
+    setIdeasOut(null);
     setTab("home");
     setCalendarView("month");
     window.scrollTo({ top: 0 });
@@ -102,14 +120,14 @@ export function WebApp() {
   return (
     <>
       <div className={styles.app}>
-        {!agentOpen && (navOpen || tab === "ideas") && (
+        {!agentOpen && (navOpen || tab === "ideas" || ideasOut?.rail) && (
           <NavFab
             active={tab}
+            leaving={!navOpen && tab !== "ideas"}
             onTab={(t) => {
               // Figma hides the rail on Home and Pantry once a page is picked.
               setPanel(null);
-              setNavOpen(false);
-              setTab(t);
+              goTo(t);
               if (t === "home") dispatch({ type: "goHome" });
             }}
             onMakePlan={openAgent}
@@ -117,6 +135,7 @@ export function WebApp() {
               setPanel(null);
               if (tab === "ideas") return;
               window.scrollTo({ top: 0 });
+              setIdeasOut(null);
               setIdeasOver(tab);
               setTab("ideas");
             }}
@@ -124,19 +143,19 @@ export function WebApp() {
           />
         )}
 
-        {tab === "ideas" && (
+        {(tab === "ideas" || ideasOut) && (
           <WebMealIdeas
             entering={ideasOver !== null}
             onEntered={() => setIdeasOver(null)}
-            onClose={() => {
-              setTab("home");
-              setNavOpen(false);
-            }}
+            leaving={ideasOut}
+            onLeft={() => setIdeasOut(null)}
+            onClose={() => goTo("home")}
           />
         )}
         {page === "pantry" && (
           <WebPantry
             onMenu={() => setNavOpen((o) => !o)}
+            panelOpen={!!panel || agentOpen}
             onAddToPlan={(recipeId) => {
               dispatch({ type: "startDraft" });
               dispatch({ type: "updateDraft", draft: { recipeId } });
@@ -213,12 +232,17 @@ export function WebApp() {
             onClose={close}
             onPantry={() => {
               setPanel(null);
-              setNavOpen(false);
-              setTab("pantry");
+              goTo("pantry");
             }}
           />
         )}
-        {panel?.kind === "join" && <JoinPanel onClose={close} />}
+        {panel?.kind === "join" && (
+          <JoinPanel
+            key={panel.checkIn ? "check-in" : "join"}
+            checkIn={panel.checkIn}
+            onClose={close}
+          />
+        )}
 
         {/* Calendar in edit mode: Figma "Choose a date" (snack-bar state=info), beside the panel. */}
         {(planEdit || (agentOpen && agentCalendar.edit)) && (
@@ -248,7 +272,9 @@ export function WebApp() {
                           : p,
                       );
                     }
-                  : undefined
+                  : toast?.undo
+                    ? () => dispatch({ type: "undoDelete" })
+                    : undefined
               }
               change={planChange}
               onDone={dismissToast}

@@ -4,9 +4,11 @@ import { Stepper } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
 import { ListItem } from '../../components/ListItem';
 import { Select } from '../../components/Select';
+import { TextInput } from '../../components/TextInput';
 import { INGREDIENT_CATALOG, type CatalogIngredient } from '../../data/ingredients';
 import type { PantryItem, PantryLocation, PantryShelf } from '../../data/types';
 import styles from './Pantry.module.css';
+import { pantryItemFor } from './pantryData';
 
 /** Nutrition facts (only Onion has them in the design; the rest show the Figma Default values). */
 const NUTRITION: Record<string, [string, string][]> = {
@@ -68,7 +70,7 @@ export function IngredientSheet({ item, location, pantry, onClose, onSave, onDel
   }, [onClose]);
 
   const pick = (c: CatalogIngredient) =>
-    setCurrent(pantry.find((p) => p.name === c.name || p.image === c.image) ?? { name: c.name, quantity: 0, unit: c.unit, image: c.image, location });
+    setCurrent(pantryItemFor(c, pantry, location));
 
   return (
     <div
@@ -188,8 +190,16 @@ export function IngredientForm({ item, onSave, onDelete, mainClassName = styles.
   );
 }
 
-/** Figma "Create an Ingredient-1/-2": empty photo area, then the ingredient search and its list. */
-function IngredientSearch({ onPick, onSave }: { onPick: (c: CatalogIngredient) => void; onSave: () => void }) {
+interface IngredientSearchProps {
+  onPick: (c: CatalogIngredient) => void;
+  onSave: () => void;
+  /** As on IngredientForm. */
+  mainClassName?: string;
+  footer?: (save: ReactNode) => ReactNode;
+}
+
+/** Figma "Create an Ingredient-1/-2" (web: "card-detail panel-1/-2"): empty photo area, then the ingredient search and its list. */
+export function IngredientSearch({ onPick, onSave, mainClassName = styles.sheetMain, footer }: IngredientSearchProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   // Hovering a row in the list shows its photo in the picture area.
@@ -208,25 +218,22 @@ function IngredientSearch({ onPick, onSave }: { onPick: (c: CatalogIngredient) =
 
   return (
     <>
-      <div className={styles.sheetMain}>
+      <div className={mainClassName}>
         <div className={styles.sheetInfo}>
           <div className={`${styles.sheetImage} ${styles.sheetImageEmpty}`}>{preview && <img src={preview} alt="" />}</div>
           <div className={styles.ingSearch} ref={searchRef}>
-            <label className={`${styles.ingSearchBar} ${open ? styles.ingSearchActive : ''}`}>
-              <Icon name="search" size={20} />
-              <input
-                type="text"
-                placeholder="Search ingredients"
-                aria-label="Search ingredients"
-                value={query}
-                onFocus={() => setOpen(true)}
-                onClick={() => setOpen(true)}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setOpen(true);
-                }}
-              />
-            </label>
+            <TextInput
+              className={open ? styles.ingSearchActive : ''}
+              placeholder="Search ingredients"
+              aria-label="Search ingredients"
+              value={query}
+              onFocus={() => setOpen(true)}
+              onClick={() => setOpen(true)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+              }}
+            />
             {open && (
               <div className={styles.ingList} onPointerLeave={() => setPreview(null)}>
                 <div className={styles.ingListItems}>
@@ -246,11 +253,11 @@ function IngredientSearch({ onPick, onSave }: { onPick: (c: CatalogIngredient) =
           </div>
         </div>
       </div>
-      <div className={styles.sheetFooter}>
+      {(footer ?? ((save) => <div className={styles.sheetFooter}>{save}</div>))(
         <Button variant="default" size="lg" onClick={onSave}>
           Save
-        </Button>
-      </div>
+        </Button>,
+      )}
     </>
   );
 }

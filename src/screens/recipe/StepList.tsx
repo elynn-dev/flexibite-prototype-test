@@ -22,7 +22,7 @@ export function StepList({ steps, size = 'sm' }: { steps: RecipeStep[]; size?: '
         {steps.map((s) => (
           <li className={styles.step} key={s.text}>
             <div className={styles.picture}>
-              <img src={s.image} alt="" />
+              {s.image && <img src={s.image} alt="" />}
             </div>
             <p>{s.text}</p>
           </li>

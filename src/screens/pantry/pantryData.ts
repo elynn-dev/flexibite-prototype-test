@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import avocadoNoBg from '../../assets/ingredients/no-bg/avocado.png';
 import eggNoBg from '../../assets/ingredients/no-bg/egg.png';
-import type { PantryLocation, PantryShelf } from '../../data/types';
+import type { CatalogIngredient } from '../../data/ingredients';
+import type { PantryItem, PantryLocation, PantryShelf } from '../../data/types';
 
 export const PANTRY_TABS: [PantryLocation, string][] = [
   ['storage', 'Storage'],
@@ -18,3 +19,7 @@ export const USED_IMAGE: Record<string, { src: string; crop: CSSProperties }> = 
   Eggs: { src: eggNoBg, crop: { left: '-18.88%', top: '-14.11%', width: '137.74%', height: '137.74%' } },
 };
 
+
+/** The picked ingredient's pantry item: the one already there, or a new one. */
+export const pantryItemFor = (c: CatalogIngredient, pantry: PantryItem[], location: PantryLocation): PantryItem =>
+  pantry.find((p) => p.name === c.name || p.image === c.image) ?? { name: c.name, quantity: 0, unit: c.unit, image: c.image, location };

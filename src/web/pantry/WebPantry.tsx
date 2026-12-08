@@ -1,33 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { SnackBar } from '../../components/Controls';
-import { Count } from '../../components/Count';
+import { Chip } from '../../components/Chip';
 import { DataDisplay } from '../../components/DataDisplay';
 import { Icon } from '../../components/Icon';
 import { PanelHeader } from '../../components/PanelHeader';
 import { StockCard } from '../../components/StockCard';
 import { Tabs } from '../../components/Tabs';
 import type { PantryItem, PantryLocation, RecipeId } from '../../data/types';
-import { IngredientForm } from '../../screens/pantry/IngredientSheet';
+import { IngredientForm, IngredientSearch } from '../../screens/pantry/IngredientSheet';
 import pantryStyles from '../../screens/pantry/Pantry.module.css';
-import { PANTRY_TABS, SHELVES, USED_IMAGE } from '../../screens/pantry/pantryData';
+import { PANTRY_TABS, SHELVES, USED_IMAGE, pantryItemFor } from '../../screens/pantry/pantryData';
 import { usePantryEdits } from '../../screens/pantry/usePantryEdits';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { SidePanel, SidePanelFooter } from '../panels/SidePanel';
-import { PantryRecipesPanel } from './PantryRecipesPanel';
+import { PantryRecipeShelf } from './PantryRecipeShelf';
 import styles from './WebPantry.module.css';
 
+const FILTERS = ['Best Match', 'Recently Cooked', 'Least Ingredients'];
+
 /**
- * Figma "L3 · Pantry-storage / -fridge (no panel)" and "L3 · Pantry(panel)": the pantry page,
+ * Figma "L3 · Pantry-storage / -fridge (no panel)" and "L3 · Pantry(panel)": the pantry page, recipes
+ * from your staples at the top (L3 · Pantry-storage(recipe-default / -hover / -action)), then
  * stock cards on their shelves (size=lg on the full page; size=sm when a panel pushes it or the window
  * is narrower, as in Figma L3 · Pantry(panel)); a card opens the ingredient in a 440px side panel.
  */
-export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddToPlan: (recipeId: RecipeId) => void }) {
+export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => void; onAddToPlan: (recipeId: RecipeId) => void; /** A side panel from the app (the opened recipe) is open. */ panelOpen: boolean }) {
   const { pantry, usedIngredients } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<PantryLocation>('storage');
   const [open, setOpen] = useState<string | null>(null);
-  const [recipesOpen, setRecipesOpen] = useState(false);
+  // Adding an ingredient: the search first, then the picked one's details.
+  const [adding, setAdding] = useState(false);
+  const [picked, setPicked] = useState<PantryItem | null>(null);
+  const [filter, setFilter] = useState(FILTERS[0]);
   // Figma: stock size=lg on the full page (shelves 1272 wide at 1440); size=sm once a panel pushes the
   // page (L3 · Pantry(panel)) or the window is narrower than that.
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -41,13 +47,18 @@ export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddTo
   }, []);
   const { snack, undo, removeItem, applyUsed, saveItem } = usePantryEdits();
   const items = pantry.filter((p) => p.location === tab);
-  const openItem = open ? pantry.find((p) => p.name === open) : undefined;
+  const openItem = adding ? picked : open ? pantry.find((p) => p.name === open) : undefined;
+  const closeItem = () => {
+    setOpen(null);
+    setAdding(false);
+    setPicked(null);
+  };
   const notBuilt = (what: string) => () =>
     dispatch({ type: 'showToast', toast: { kind: 'hint', text: `${what} isn't built yet`, durationMs: 2200 } });
 
   const save = (next: PantryItem) => {
-    if (saveItem(next) === 'added') setTab(next.location);
-    setOpen(null);
+    if (saveItem(next) === 'added' || adding) setTab(next.location);
+    closeItem();
   };
 
   return (
@@ -60,12 +71,13 @@ export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddTo
           {usedIngredients.map((u, i) => (
             <DataDisplay
               key={u.name}
-              className={pantryStyles.usedChip}
+              type="transparent"
+              labelClassName={styles.usedLabel}
               image={USED_IMAGE[u.name]?.src}
               imageStyle={USED_IMAGE[u.name]?.crop}
               label={u.name}
-              quantity={`${u.quantity} -`}
-              quantityClassName={pantryStyles.usedQty}
+              quantity={`-${u.quantity}`}
+              quantityClassName={styles.usedQty}
               unit="whole"
               onRemove={() => applyUsed(i)}
               removeLabel={`Apply ${u.name}`}
@@ -74,9 +86,28 @@ export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddTo
         </div>
       </header>
 
+      {/* Figma title-container */}
       <div className={styles.titleContainer}>
         <h1 className={`heading-h1 ${styles.title}`}>Pantry</h1>
       </div>
+
+      {/* recipes-from-your-staples: sort chips, then the recipes standing like books */}
+      <section className={styles.recipes} aria-label="Recipes from your staples">
+        <div className={styles.filters} role="group" aria-label="Sort recipes">
+          {FILTERS.map((f) => (
+            <button key={f} type="button" className={styles.filter} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              <Chip size="lg" type={filter === f ? 'default' : 'outline'} label={f} />
+            </button>
+          ))}
+        </div>
+        <PantryRecipeShelf
+          panelOpen={panelOpen || !!openItem || adding}
+          onOpen={(id) => {
+            closeItem();
+            onAddToPlan(id);
+          }}
+        />
+      </section>
 
       <div className={styles.section} ref={sectionRef}>
         <div className={styles.tabsContainer}>
@@ -87,22 +118,17 @@ export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddTo
             value={tab}
             onChange={setTab}
           />
-          <Button
-            variant="outline"
-            aria-expanded={recipesOpen}
-            onClick={() => {
-              setOpen(null);
-              setRecipesOpen((v) => !v);
-            }}
-          >
-            <Icon name="recipe" size={20} />
-            Recipes
-            <Count value={3} />
-          </Button>
         </div>
 
         <div className={styles.toolbar}>
-          <Button variant="default" aria-label="Add ingredient" onClick={notBuilt('Adding ingredients')}>
+          <Button
+            variant="default"
+            aria-label="Add ingredient"
+            onClick={() => {
+              closeItem();
+              setAdding(true);
+            }}
+          >
             <Icon name="plusWhiteThick" size={20} />
           </Button>
           <div className={styles.searchOrder}>
@@ -123,7 +149,7 @@ export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddTo
               <div key={shelf} className={styles.row} role="group" aria-label={`${shelf} shelf`}>
                 {row.map((it) => (
                   <StockCard key={it.name} item={it} size={narrow ? 'sm' : 'lg'} onOpen={() => {
-                    setRecipesOpen(false);
+                    closeItem();
                     setOpen(it.name);
                   }} onDelete={() => removeItem(it.name)} />
                 ))}
@@ -133,38 +159,36 @@ export function WebPantry({ onMenu, onAddToPlan }: { onMenu: () => void; onAddTo
         </div>
       </div>
 
-      {openItem && (
-        <SidePanel key={openItem.name} onClose={() => setOpen(null)} label={openItem.name} gap={0} footerLeft={0} footerPadding="32px 44px">
+      {(openItem || adding) && (
+        <SidePanel key={adding ? 'add' : openItem?.name} onClose={closeItem} label={openItem?.name ?? 'Add an ingredient'} gap={0} footerLeft={0} footerPadding="32px 44px">
           <PanelHeader
-            onCollapse={() => setOpen(null)}
+            onCollapse={closeItem}
             actions={[
               { icon: 'share', label: 'Share', onClick: notBuilt('Sharing') },
               { icon: 'bookmark', label: 'Bookmark', onClick: notBuilt('Bookmarks') },
             ]}
           />
-          <IngredientForm
-            key={openItem.name}
-            item={openItem}
-            mainClassName={pantryStyles.panelMain}
-            onSave={save}
-            onDelete={() => {
-              removeItem(openItem.name);
-              setOpen(null);
-            }}
-            footer={(button) => <SidePanelFooter>{button}</SidePanelFooter>}
-          />
+          {openItem ? (
+            <IngredientForm
+              key={openItem.name}
+              item={openItem}
+              mainClassName={pantryStyles.panelMain}
+              onSave={save}
+              onDelete={() => {
+                removeItem(openItem.name);
+                closeItem();
+              }}
+              footer={(button) => <SidePanelFooter>{button}</SidePanelFooter>}
+            />
+          ) : (
+            <IngredientSearch
+              mainClassName={pantryStyles.panelMain}
+              onPick={(c) => setPicked(pantryItemFor(c, pantry, tab))}
+              onSave={closeItem}
+              footer={(button) => <SidePanelFooter>{button}</SidePanelFooter>}
+            />
+          )}
         </SidePanel>
-      )}
-
-      {recipesOpen && (
-        <PantryRecipesPanel
-          onClose={() => setRecipesOpen(false)}
-          onAddToPlan={(id) => {
-            setRecipesOpen(false);
-            onAddToPlan(id);
-          }}
-          notBuilt={notBuilt}
-        />
       )}
 
       {snack && (

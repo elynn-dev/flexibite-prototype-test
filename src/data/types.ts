@@ -8,12 +8,15 @@ export const MEAL_LABEL: Record<MealTime, string> = {
   dinner: 'Dinner',
 };
 
-export type RecipeId = 'granola-yogurt-bowl' | 'avocado-toast' | 'pineapple-fried-rice' | 'baked-chicken-salad';
+export type RecipeId = 'granola-yogurt-bowl' | 'avocado-toast' | 'pineapple-fried-rice' | 'baked-chicken-salad' | 'french-toast'
+  | 'grilled-skewers' | 'roasted-veggi-salad' | 'pesto-pasta' | 'cucumber-sandwich'
+  | 'bibimbap' | 'butter-chicken-curry' | 'tomato-soup' | 'rainbow-salad' | 'shakshuka';
 
 export type IngredientId = 'avocado' | 'bread' | 'egg' | 'olive-oil' | 'salt';
 
 export interface RecipeIngredient {
-  id: IngredientId;
+  /** An IngredientId has its photo; any other id shows the plain ingredient colour. */
+  id: string;
   name: string;
   /** Amount needed for one serving. */
   amount: number;
@@ -22,7 +25,8 @@ export interface RecipeIngredient {
 
 export interface RecipeStep {
   text: string;
-  image: string;
+  /** Missing = the plain ingredient colour. */
+  image?: string;
 }
 
 export interface ImageCrop {
@@ -45,6 +49,8 @@ export interface Recipe {
   tallCrop?: ImageCrop;
   /** Figma "recipe 4:3" image style: the photo in calendar cells (percent of the box; no crop = centred). */
   wide: { image: string; crop?: ImageCrop };
+  /** The photo on the recipe page, when it isn't just `image` filling its box. */
+  photo?: { image: string; crop?: ImageCrop };
   /** Small square photo used in lists (meal ideas, plan builder, edit cards). */
   thumb: string;
   steps: RecipeStep[];
@@ -57,6 +63,8 @@ export type DayKey = string;
 export interface PlannedMeal {
   meal: MealTime;
   recipeId: RecipeId;
+  /** Ticked off on the web calendar (days that have passed). */
+  done?: boolean;
 }
 
 export interface PlanEntry extends PlannedMeal {

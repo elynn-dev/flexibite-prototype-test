@@ -64,11 +64,24 @@
   --accent-orange-200: #b74f30;
 
   /* Neutrals & accents */
+  --neutral-200: #eeeeee;
+  --neutral-300: #d6d6d6;
   --neutral-500: #93918b;
+  --neutral-warm-pale: #e8e5e4;
   --neutral-600: #6b635e;
   --secondary-warm-light: #d1c0bb;
   --red-200: #b5263f;
   --badge: #d6522a;
+
+  /* The recipe-list spines' colours (Figma, set on each spine; the pantry uses the same) */
+  --green-100: #cce4df;
+  --orange-150: #d6522a;
+  --orange-300: #532416;
+  --green-200: #007059;
+  --green-300: #002f26;
+  --blue-300: #22245a;
+  --error-100: #f6d5d9;
+  --text-body: #000000;
 
   /* Meal times */
   --meal-time-breakfast: #d6522a;
@@ -86,8 +99,10 @@
   /* Effects. --shadow-button-large is the Figma "Button" effect on large buttons. */
   --shadow-button: 0 16px 27.2px 5.5px rgba(0, 0, 0, 0.08);
   --shadow-button-large: 0 16px 27.2px 10px rgba(0, 0, 0, 0.1);
-  /* Same "Button" effect on a frame with Clip content off: Figma ignores the spread there. */
-  --shadow-button-large-no-spread: 0 16px 27.2px 0 rgba(0, 0, 0, 0.1);
+  /* The same effect as Figma draws it on meal cards: without the spread (Clip content is off), 24px blur measured. */
+  --shadow-meal-card: 0 16px 24px rgba(0, 0, 0, 0.1);
+  /* On the calendar's 24px shapes that blur nearly disappears, so it is tighter, as dark as on the cards. */
+  --shadow-meal-icon: 0 16px 16px rgba(0, 0, 0, 0.1);
   --shadow-button-dark: 0 16px 13.6px rgba(0, 0, 0, 0.1);
   --shadow-card: 0 16px 13.6px rgba(0, 0, 0, 0.1);
   --shadow-pressed: 0 4px 24.2px 5px rgba(0, 0, 0, 0.02);

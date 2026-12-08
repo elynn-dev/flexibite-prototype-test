@@ -9,6 +9,30 @@ let mounted = 0;
 /** Room the page keeps beside a panel while it is dragged wider. */
 const PAGE_MIN = 560;
 
+/** A still copy of a closing panel: React takes the real one away at once, the copy slides out. */
+function snapshot(frame: HTMLElement) {
+  const copy = frame.cloneNode(true) as HTMLElement;
+  const from = frame.querySelectorAll<HTMLElement>('*');
+  const to = copy.querySelectorAll<HTMLElement>('*');
+  const scrolled: [HTMLElement, number, number][] = [];
+  from.forEach((el, i) => {
+    if (el.scrollTop || el.scrollLeft) scrolled.push([to[i], el.scrollTop, el.scrollLeft]);
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+      (to[i] as HTMLInputElement).value = el.value;
+      to[i].removeAttribute('name');
+    }
+  });
+  copy.style.setProperty('--from', getComputedStyle(frame).transform);
+  copy.classList.remove(styles.slide);
+  copy.classList.add(styles.leaving);
+  copy.inert = true;
+  copy.addEventListener('animationend', (e) => e.target === copy && copy.remove());
+  return () => {
+    document.body.append(copy);
+    scrolled.forEach(([el, top, left]) => el.scrollTo({ top, left, behavior: 'instant' }));
+  };
+}
+
 interface PushPanelProps {
   /** Which kind of panel this is: a dragged width is remembered per id. */
   id: string;
@@ -39,11 +63,17 @@ export function PushPanel({ id, width, minWidth = Math.min(width, 400), onClose,
 
   const shown = Math.round(Math.min(Math.max(wanted, minWidth), Math.max(minWidth, viewport - PAGE_MIN)));
 
+  const frameRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
+    const frame = frameRef.current;
     mounted += 1;
     return () => {
       mounted -= 1;
-      if (mounted === 0) document.documentElement.style.setProperty('--panel-push', '0px');
+      if (mounted > 0) return;
+      document.documentElement.style.setProperty('--panel-push', '0px');
+      // Slides out, unless another panel takes its place in the same update.
+      const slideOut = frame && snapshot(frame);
+      queueMicrotask(() => mounted === 0 && slideOut?.());
     };
   }, []);
 
@@ -56,7 +86,6 @@ export function PushPanel({ id, width, minWidth = Math.min(width, 400), onClose,
     return () => document.documentElement.classList.remove('panel-dragging');
   }, [dragging]);
 
-  const frameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;

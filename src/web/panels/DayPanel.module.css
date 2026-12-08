@@ -11,14 +11,22 @@
 .planned {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
   padding-top: 16px;
 }
 
+/* Figma daily-column: the meals, 20px apart */
+.daily {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* meal-card-container: meal time, then the card, 8px apart */
 .meal {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 }
 
 /* Figma button-container: "You need", the keep row, then the bin and Done on the right (36px apart). */

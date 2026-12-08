@@ -5,7 +5,7 @@ import { Icon } from '../../components/Icon';
 import { MealCard } from '../../components/MealCard';
 import { MealTimeLabel } from '../../components/MealTime';
 import { PanelHeader } from '../../components/PanelHeader';
-import { OPENABLE, RECIPES } from '../../data/recipes';
+import { RECIPES } from '../../data/recipes';
 import type { DayKey, RecipeId } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { dayNeeds, mealsOn } from '../../state/plannerReducer';
@@ -84,15 +84,19 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
         <div className={styles.planned}>
           <h2 className="heading-h6">Planned meals</h2>
           {meals.length === 0 && <p className="label-sm-regular">Nothing planned on this day yet.</p>}
-          {meals.map((m) => {
-            const recipe = RECIPES[m.recipeId];
-            return (
-              <div className={styles.meal} key={m.meal}>
-                <MealTimeLabel meal={m.meal} size="sm" />
-                <MealCard type="card-panel" name={recipe.name} image={recipe.thumb} crop={recipe.cardCrop} onClick={OPENABLE.includes(m.recipeId) ? () => onOpenRecipe(m.recipeId) : undefined} />
-              </div>
-            );
-          })}
+          {meals.length > 0 && (
+            <div className={styles.daily}>
+              {meals.map((m) => {
+                const recipe = RECIPES[m.recipeId];
+                return (
+                  <div className={styles.meal} key={m.meal}>
+                    <MealTimeLabel meal={m.meal} size="sm" />
+                    <MealCard name={recipe.name} image={recipe.thumb} crop={recipe.cardCrop} onClick={() => onOpenRecipe(m.recipeId)} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </SidePanel>

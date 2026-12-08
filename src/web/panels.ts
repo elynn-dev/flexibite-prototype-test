@@ -8,7 +8,7 @@ export type WebPanel =
   /** Create a plan: the draft lives in the shared state (state.draft). */
   | { kind: 'plan' }
   /** Join in (join-in / joining tabs) from the header button. */
-  | { kind: 'join' }
+  | { kind: 'join'; /** Straight to the joined group's check-in. */ checkIn?: boolean }
   /** Shopping list, from the grocery basket. */
   | { kind: 'cart' }
   | null;

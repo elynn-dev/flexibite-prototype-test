@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
+import { CroppedImage } from '../../components/CroppedImage';
 import { Icon } from '../../components/Icon';
 import { SectionHeader } from '../../components/SectionHeader';
 import type { Recipe } from '../../data/types';
@@ -42,7 +43,7 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
         <div className={styles.titleBlock}>
           <div className={styles.title}>
             <h1 className={lg ? 'heading-h2' : 'heading-h4'}>{recipe.name}</h1>
-            {titleAction}
+            {titleAction && <span className={styles.titleAction}>{titleAction}</span>}
           </div>
           {/* Figma recipe-info: the first chip is outlined, the others have no border */}
           <div className={styles.info}>
@@ -52,11 +53,11 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
           </div>
         </div>
         <div className={styles.photo}>
-          <img src={recipe.image} alt={recipe.name} />
+          {recipe.photo ? <CroppedImage src={recipe.photo.image} crop={recipe.photo.crop} alt={recipe.name} /> : <img src={recipe.image} alt={recipe.name} />}
           {/* Uploading a photo isn't built yet: the button has no action */}
-          <button type="button" className={styles.upload} aria-label="Upload a photo">
+          <Button variant="outline" size="sm" className={styles.upload} aria-label="Upload a photo">
             <Icon name="plusUpload" size={lg ? 17.143 : 13.714} />
-          </button>
+          </Button>
         </div>
       </div>
 

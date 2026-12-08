@@ -15,8 +15,8 @@
   gap: 16px;
   height: 74px;
   background: var(--surface-default-secondary);
-  /* Figma "Button" effect as used on meal-card */
-  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
+  /* Figma "Button" effect as drawn (see tokens) */
+  box-shadow: var(--shadow-meal-card);
 }
 
 .photo {
@@ -50,7 +50,7 @@
 
 .card:active .inner {
   background: var(--surface-action-secondary);
-  filter: drop-shadow(0 4px 12.1px rgba(0, 0, 0, 0.02));
+  box-shadow: var(--shadow-pressed);
 }
 
 .card:active .name {
@@ -68,26 +68,15 @@
 
 .card:disabled .inner {
   background: var(--surface-disabled);
-  filter: none;
+  box-shadow: none;
+}
+
+.card:disabled .photo {
+  filter: grayscale(1);
 }
 
 .card:disabled .name {
   color: var(--text-disabled);
-}
-
-/* type=card-panel: Figma "Button" effect (0 16 27.2 10 @10%), pressed 0 4 24.2 5 @2% */
-.cardPanel .inner {
-  filter: none;
-  box-shadow: var(--shadow-button-large);
-}
-
-.cardPanel:active .inner {
-  filter: none;
-  box-shadow: var(--shadow-pressed);
-}
-
-.cardPanel:disabled .inner {
-  box-shadow: none;
 }
 
 /* Vertical tile */
@@ -115,7 +104,7 @@
 }
 
 
-/* Figma meal-card (vertical): no overlay by default, 25% multiply on hover. */
+/* Figma meal-card (vertical, square): no overlay by default, 25% multiply on hover, 10% on action. */
 .tile::after {
   content: '';
   position: absolute;
@@ -127,8 +116,13 @@
 }
 
 .tile:hover::after,
-.tile:active::after {
+.tile.hover::after {
   background: rgba(0, 0, 0, 0.25);
+}
+
+.tile:active::after,
+.tile.action::after {
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .tile:focus-visible {
@@ -153,7 +147,7 @@
   z-index: 1;
   padding: 0 8px;
   text-align: center;
-  font: 500 14px/16px var(--font-body);
+  font: 400 14px/16px var(--font-body);
   letter-spacing: -0.14px;
   color: var(--text-on-action-hover);
   opacity: 0;
@@ -161,6 +155,7 @@
 }
 
 .tile:hover .caption,
+.tile.hover .caption,
 .tile:active .caption {
   opacity: 1;
 }
@@ -188,7 +183,7 @@
    8px right; label-container 132 wide, name and description 5px apart */
 .detail .inner {
   background: var(--surface-page);
-  filter: none;
+  box-shadow: none;
 }
 
 .detailText {
@@ -217,4 +212,64 @@
   font: 400 10px/13px var(--font-body);
   color: var(--text-default-secondary);
   opacity: 0.5;
+}
+
+.detail:hover .detailName,
+.detail:hover .detailDescription {
+  color: var(--text-action-hover);
+}
+
+.detail:active .detailName,
+.detail:active .detailDescription {
+  color: var(--text-action);
+}
+
+/* type=shelf-main-home, layout=square: 103px, 4px corners; the name scales with the card (14 / 16 at 103px) */
+.rounded {
+  width: 103px;
+  height: 103px;
+  border-radius: 3.88%;
+  container-type: inline-size;
+}
+
+.rounded > :first-child,
+.rounded::after {
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.rounded .caption {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 13.59cqw;
+  line-height: 15.53cqw;
+}
+
+/* Figma Components → Card: the chip (type=info, size=sm, scaled 1.1393) 3.16px above the rounded card,
+   about as wide as the card. It scales with the card, like the name. */
+.chip {
+  --chip-px: calc(1.1393 * 100cqw / 103);
+  position: absolute;
+  bottom: calc(100% + 3.07cqw);
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.tile:hover .chip,
+.tile:focus-visible .chip,
+.tile.hover .chip,
+.tile.action .chip {
+  opacity: 1;
+}
+
+/* type=rounded-corner, state=action: no name */
+.rounded:active .caption,
+.rounded.action .caption {
+  opacity: 0;
 }

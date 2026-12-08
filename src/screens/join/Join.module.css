@@ -54,32 +54,6 @@
 /* Figma search-bar: 48px, #D6D6D6 line, 20px icon, Label/Md/Regular */
 .search {
   flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 0 11px;
-  border: 1px solid var(--border-default-secondary);
-  background: var(--surface-default-secondary);
-  cursor: text;
-}
-
-.search input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: none;
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  color: var(--icon-action);
-}
-
-.search input::placeholder {
-  color: var(--neutral-500);
-}
-
-.search:focus-within {
-  border-color: var(--border-default);
 }
 
 /* create-join-in-button (link-small instance): 45.714 × 48, 18.286px icon, larger drop shadow */
@@ -316,31 +290,15 @@ button.create {
   left: 5px;
 }
 
-/* button- medium instance: 44px tall, 12/16 padding, 8px gap, hugs its label */
-.info button.checkInButton {
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px;
-}
-
-/* Keep on track! (outline instance): 16px padding with the 1.2px line inside, 5.25px gap */
-.info button.keep {
-  gap: 5.25px;
-  padding: 0 14.8px;
-}
-
-/* left-icon: Avatar/Female 02 (#DCC3A4 behind the picture), round */
+/* image-container in joinin-check-in: 24px round, the avatar on #DCC3A4 */
 .avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 500px;
   background: #dcc3a4;
   object-fit: cover;
-}
-
-/* Keep on track!: Label/Md/Regular | Uppercase */
-.upper {
-  text-transform: uppercase;
 }
 
 /* feed: white, 36px top padding, tool bar then the post 36px below */
@@ -394,6 +352,11 @@ button.create {
   background: var(--surface-page);
 }
 
+/* Figma Check in-2: the goal reached, 48px between blocks */
+.checkInReached {
+  gap: 48px;
+}
+
 .checkInHeader {
   display: flex;
   flex-direction: column;
@@ -419,17 +382,24 @@ button.create {
   color: #343231;
 }
 
-/* Body/Regular 16 */
+/* subtitle: Body/Regular 14, Text/caption */
 .question {
   margin: 0;
-  font: 400 16px/20px var(--font-body);
-  color: var(--text-default-secondary);
+  font: 400 14px/18px var(--font-body);
+  color: var(--text-caption);
 }
 
+/* meal-list: the day chips and the meals, 20px apart */
 .checkInMeals {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+}
+
+/* the week's day chips, 8px apart */
+.checkInDays {
+  display: flex;
+  gap: 8px;
 }
 
 .checkInMealRow {
@@ -442,57 +412,18 @@ button.create {
   color: var(--text-default-secondary);
 }
 
-.checkInDivider {
-  height: 1px;
-  background: var(--border-default-secondary);
-}
-
-/* weekly-goal-container: 30px top padding, 12px gap */
-.goal {
+/* button-container: 1px Border/default-secondary line on top, 12px under it, 12px between hint and button */
+.checkInButtons {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
   gap: 12px;
-  padding-top: 30px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default-secondary);
 }
 
-.week {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  font: 400 12px/15px var(--font-body);
-  text-transform: uppercase;
-  color: var(--text-action);
-}
-
-.dots {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: 500 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  text-transform: none;
-  color: var(--text-default-secondary);
-}
-
-.dots i {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--surface-default);
-}
-
-.dots .emptyDot {
-  border: 1px dashed var(--border-default);
-  background: none;
-}
-
-/* goal-hint: Label/Sm/Regular, text/information at 76% */
+/* goal-hint: Label/Sm/Medium, Text/Information */
 .goalHint {
-  font: 400 12px/15px var(--font-body);
-  white-space: nowrap;
+  margin: 0;
+  font: 500 12px/15px var(--font-body);
   color: var(--text-information);
-  opacity: 0.76;
 }

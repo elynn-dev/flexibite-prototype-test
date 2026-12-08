@@ -1,6 +1,6 @@
-import { Button } from '../../components/Button';
 import { useEffect, useRef, useState } from 'react';
-import { SnackBar } from '../../components/Controls';
+import { CheckboxMark, SnackBar } from '../../components/Controls';
+import { DataDisplay, GoalDots } from '../../components/DataDisplay';
 import { Icon } from '../../components/Icon';
 import { MainTabBar } from '../../components/TabBar';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
@@ -58,18 +58,14 @@ export function GroupScreen() {
               home cooking
             </h1>
             <GroupDetails />
-            {join.done ? (
-              <Button variant="outline" className={`${styles.checkInButton} ${styles.keep}`} onClick={() => setCheckInOpen(true)}>
-                <img className={styles.avatar} src={avatar} alt="" />
-                <span className={styles.upper}>Keep on track!</span>
-                <Icon name="checkboxSquareOn" size={20} />
-              </Button>
-            ) : (
-              <Button variant="default" className={styles.checkInButton} onClick={() => setCheckInOpen(true)}>
-                <img className={styles.avatar} src={avatar} alt="" />
-                {days} of 3 days
-              </Button>
-            )}
+            {/* joinin-check-in: data-display outline lg, the avatar in its 24px round image container */}
+            <DataDisplay
+              size="lg"
+              marker={<img className={styles.avatar} src={avatar} alt="" />}
+              label={join.done ? 'Keep on track!' : `${days} of 3 days`}
+              trailing={join.done ? <CheckboxMark checked size={20} /> : <GoalDots done={days} />}
+              onClick={() => setCheckInOpen(true)}
+            />
           </div>
           {/* indicator: ▲ 80% under the gauge, before checking in */}
           {!checkedIn && (

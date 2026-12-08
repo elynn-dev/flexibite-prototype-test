@@ -1,8 +1,8 @@
-/* Figma "month": 44px side padding, 20px between the month row and the grid. */
+/* Figma "month": 44px side padding, 24px between the month row and the grid. */
 .month {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   padding: 0 44px;
 }
 
@@ -10,6 +10,16 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+}
+
+/* 62px under the recommended recipes, 20px with a panel open */
+.grid {
+  margin-top: 38px;
+  transition: margin-top var(--panel-duration) var(--panel-ease);
+}
+
+.near {
+  margin-top: -4px;
 }
 
 .weekdays,
@@ -33,7 +43,7 @@
   /* Every week is at least as tall as the busiest one (and Figma's 110px); a meal's hover photo makes
      its week grow, as in Figma L2 · Home(open recipe). */
   min-height: var(--day-height, 110px);
-  padding: 6px 10px 8px;
+  padding: 6px 10px 16px;
   border-top: 1px solid var(--border-disabled);
   transition: min-height var(--panel-duration) var(--panel-ease);
 }
@@ -62,7 +72,40 @@
   transition: padding var(--panel-duration) var(--panel-ease);
 }
 
+/* Today: 12px under the line */
+.underToday {
+  padding-top: 12px;
+}
+
 /* The add square shows when the pointer is over an empty day (Figma day-7). */
+/* Figma day "container": date at the left, delete-button at the right, 10px apart */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  align-self: stretch;
+}
+
+/* delete-button: button- medium outline at 44 × 32, no border */
+.delete.delete {
+  width: 44px;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+}
+
+/* Over the delete-button the dragged card fades, so the button shows through */
+.ghostDelete {
+  opacity: 0.4;
+}
+
+/* A card held over it: the button's hover look (still no border) */
+.delete.deleteOver {
+  background: var(--surface-action-hover-light);
+  color: var(--text-action-hover);
+}
+
 .add {
   padding: 0 8px;
   opacity: 0;
@@ -100,13 +143,19 @@
   transform: rotate(-3deg);
 }
 
-.tip {
-  composes: tip from '../screens/edit/EditScreen.module.css';
+/* A dragged recipe keeps the size it had in its row */
+.ghostTile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
-.day .over {
-  background: var(--surface-error);
-  box-shadow: inset 0 0 0 1.2px var(--border-default);
+/* The chip with the day, over a dragged card */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 3.16px);
+  left: 0;
+  z-index: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {

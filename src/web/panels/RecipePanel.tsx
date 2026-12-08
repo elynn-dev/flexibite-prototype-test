@@ -3,10 +3,10 @@ import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Link } from '../../components/Link';
 import { PanelHeader } from '../../components/PanelHeader';
-import { RECIPES } from '../../data/recipes';
 import type { DayKey, MealTime, RecipeId } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { RecipeBody } from '../../screens/recipe/RecipeBody';
+import { WEB_RECIPES } from '../webRecipes';
 import { SelectedDates } from './SelectedDates';
 import { SidePanel } from './SidePanel';
 import styles from './RecipePanel.module.css';
@@ -26,7 +26,7 @@ interface RecipePanelProps {
 export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onClose }: RecipePanelProps) {
   const { plans, servings: saved } = usePlanner();
   const dispatch = usePlannerDispatch();
-  const recipe = RECIPES[recipeId];
+  const recipe = WEB_RECIPES[recipeId];
   const [servings, setServings] = useState(saved[recipeId] ?? 1);
   const [note, setNote] = useState('');
   const [dirty, setDirty] = useState(false);

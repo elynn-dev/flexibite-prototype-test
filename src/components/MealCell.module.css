@@ -10,26 +10,28 @@
   transition: width var(--panel-duration) var(--panel-ease);
 }
 
-/* card-container: 6px padding, 6px gap, Figma "Button" shadow.
-   The Figma frame does not clip content, so Figma draws the effect without its 10px spread. */
 .container {
   display: flex;
   flex-direction: column;
-  padding: 6px;
-  background: var(--surface-default-secondary);
-  box-shadow: var(--shadow-button-large-no-spread);
 }
 
+/* card-container: 25px tall, 6px padding (8px at the sides with the photo open), Figma "Button" shadow (as drawn, see tokens) */
 .labelRow {
   display: flex;
   align-items: center;
-  height: 16px;
-  transition: height var(--panel-duration) var(--panel-ease);
+  height: 25px;
+  padding: 6px;
+  background: var(--surface-default-secondary);
+  box-shadow: var(--shadow-meal-card);
+  transition:
+    height var(--panel-duration) var(--panel-ease),
+    padding var(--panel-duration) var(--panel-ease);
 }
 
 .label {
   flex: 1;
   min-width: 0;
+  margin-left: 4px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -37,8 +39,9 @@
   transition: opacity var(--panel-duration) var(--panel-ease);
 }
 
-/* The photo opens from 0 to its full height, 6px under the label */
+/* The photo opens from 0 to its full height, right under the label */
 .imageSlot {
+  position: relative;
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows var(--panel-duration) var(--panel-ease);
@@ -52,26 +55,28 @@
 .image {
   position: relative;
   display: block;
-  margin-top: 6px;
-  aspect-ratio: 128 / 78;
-  border-radius: 4px;
+  aspect-ratio: 168 / 108;
   overflow: hidden;
 }
 
 /* state=hover / focus (and the meal whose recipe is open, as in Figma L2): Surface/action-hover-light, Neutral/600 label, photo shown */
-.cell:hover:not(:disabled) .container,
-.cell:focus-visible .container,
-.open .container {
+.cell:hover:not(:disabled) .labelRow,
+.wrap:hover .labelRow,
+.cell:focus-visible .labelRow,
+.open .labelRow {
+  padding-inline: 8px;
   background: var(--surface-action-hover-light);
 }
 
 .cell:hover:not(:disabled) .label,
+.wrap:hover .label,
 .cell:focus-visible .label,
 .open .label {
   color: var(--text-action-hover);
 }
 
 .cell:hover:not(:disabled) .imageSlot,
+.wrap:hover .imageSlot,
 .cell:focus-visible .imageSlot,
 .cell:active:not(:disabled) .imageSlot,
 .open .imageSlot {
@@ -79,7 +84,7 @@
 }
 
 /* state=action */
-.cell:active:not(:disabled) .container {
+.cell:active:not(:disabled) .labelRow {
   background: var(--surface-action-hover-light);
   box-shadow: var(--shadow-pressed);
 }
@@ -99,7 +104,7 @@
   cursor: default;
 }
 
-.cell:disabled .container {
+.cell:disabled .labelRow {
   background: var(--surface-disabled);
   box-shadow: none;
 }
@@ -108,16 +113,42 @@
   color: var(--text-disabled);
 }
 
+/* state=complete: 26.4px tall, Surface/action-hover-light, no shadow, 14.4px checkbox 6px from the end */
+.wrap {
+  position: relative;
+  display: block;
+}
+
+.cell.complete.complete .labelRow {
+  height: 26.4px;
+  padding-right: 26.4px;
+  background: var(--surface-action-hover-light);
+  box-shadow: none;
+}
+
+.check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+}
+
+.check button {
+  display: flex;
+}
+
 /* layout=icon: 24 × 24 */
 .icon {
   width: 24px;
 }
 
-.icon .labelRow {
-  height: 12px;
+.cell.icon .labelRow {
+  height: 24px;
+  padding-inline: 6px;
 }
 
 .icon .label {
+  margin: 0;
   opacity: 0;
 }
 
@@ -127,9 +158,10 @@
 }
 
 /* layout=icon keeps the default shadow in every state; its focus ring sits 3px outside */
-.cell.icon:active:not(:disabled) .container,
-.cell.icon:disabled .container {
-  box-shadow: var(--shadow-button-large-no-spread);
+.cell.icon .labelRow,
+.cell.icon:active:not(:disabled) .labelRow,
+.cell.icon:disabled .labelRow {
+  box-shadow: var(--shadow-meal-icon);
 }
 
 .cell.icon:focus-visible {

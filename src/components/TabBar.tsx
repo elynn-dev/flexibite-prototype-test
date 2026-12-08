@@ -24,6 +24,26 @@ export function MainTabBar({ active }: { active: Tab | null }) {
   );
 }
 
+interface TabIconProps {
+  tab: Tab;
+  /** Shows the active icon. */
+  active: boolean;
+  /** This is the open page; without it, the active tab is. */
+  current?: boolean;
+  onClick: () => void;
+}
+
+/** Figma "main-tap icon". */
+export function TabIcon({ tab, active, current = active, onClick }: TabIconProps) {
+  const t = TABS.find(({ id }) => id === tab)!;
+  return (
+    <button type="button" className={styles.tab} aria-label={t.label} aria-current={current ? 'page' : undefined} onClick={onClick}>
+      <img src={active ? t.active : t.normal} alt="" className={styles.normal} />
+      {!active && <img src={t.hover} alt="" className={styles.hover} />}
+    </button>
+  );
+}
+
 /** Figma "main-tab": the bottom bar with Home, Pantry and Join in. */
 export function TabBar({ active, onSelect }: { active: Tab | null; onSelect: (tab: Tab) => void }) {
   return (
@@ -31,17 +51,7 @@ export function TabBar({ active, onSelect }: { active: Tab | null; onSelect: (ta
       {TABS.map((t) => {
         const isActive = t.id === active;
         return (
-          <button
-            key={t.id}
-            type="button"
-            className={styles.tab}
-            aria-label={t.label}
-            aria-current={isActive ? 'page' : undefined}
-            onClick={() => onSelect(t.id)}
-          >
-            <img src={isActive ? t.active : t.normal} alt="" className={styles.normal} />
-            {!isActive && <img src={t.hover} alt="" className={styles.hover} />}
-          </button>
+          <TabIcon key={t.id} tab={t.id} active={isActive} onClick={() => onSelect(t.id)} />
         );
       })}
     </nav>

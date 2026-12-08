@@ -11,6 +11,7 @@ import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { draftTypes } from '../../state/plannerReducer';
 import { RecipeBody } from '../../screens/recipe/RecipeBody';
 import grilledSkewers from '../../assets/images/grilled-skewers.jpg';
+import { WEB_RECIPES } from '../webRecipes';
 import { SelectedDates } from './SelectedDates';
 import { SidePanel } from './SidePanel';
 import styles from './CreatePlanPanel.module.css';
@@ -42,7 +43,7 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
   const dispatch = usePlannerDispatch();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
-  const recipe = draft.recipeId ? RECIPES[draft.recipeId] : null;
+  const recipe = draft.recipeId ? WEB_RECIPES[draft.recipeId] : null;
   const [servings, setServings] = useState(recipe ? (saved[recipe.id] ?? 1) : 1);
 
   const hint = (text: string) => () => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });

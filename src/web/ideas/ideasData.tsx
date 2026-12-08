@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import favourite1 from '../../assets/images/web-favourite-1.jpg';
 import favourite2 from '../../assets/images/web-favourite-2.jpg';
 import favourite3 from '../../assets/images/web-favourite-3.jpg';
@@ -24,17 +23,27 @@ export const TRENDING = [
   { image: trending5, title: 'Getting ready for the week🥙', views: '222k views' },
 ];
 
-const VEGGI = { name: <>Roasted Veggi<br />Salad</>, label: 'Roasted Veggi Salad' };
+/** Names and hashtags are kept as typed in Figma, line breaks included. */
+export interface MealIdea {
+  image: string;
+  name: string;
+  tags: string;
+}
 
-export const FAVOURITES: { image: string; name: ReactNode; label: string }[] = [
-  { image: favourite1, ...VEGGI },
-  { image: favourite2, name: <>Butter<br />Chicken Curry</>, label: 'Butter Chicken Curry' },
-  { image: favourite3, name: 'Pesto Pasta', label: 'Pesto Pasta' },
-  { image: favourite4, ...VEGGI },
-  { image: favourite5, ...VEGGI },
-  { image: favourite6, ...VEGGI },
+export const FAVOURITES: MealIdea[] = [
+  { image: favourite1, name: 'Roasted Veggi\nSalad', tags: '#VeggieSalad #Healthy\nEating' },
+  { image: favourite2, name: 'Butter\nChicken Curry', tags: '#IndianCuisine #Chicken\nCurry' },
+  { image: favourite3, name: 'Pesto Pasta', tags: '#ItalianFood#EasyRecipes' },
+  { image: favourite4, name: 'Granola Yogurt Bawl', tags: '#BreakfastIdeas' },
+  { image: favourite5, name: 'Grilled Skewers', tags: '#BBQ #SkewerLovers \nGrilledFood #Foodie' },
+  { image: favourite6, name: 'Cucumber Sandwich', tags: '#TeaTime #FingerFood' },
 ];
 
-export const FAVOURITE_TAGS = '#easy#vegiterian';
-
-export const SIMILAR = [favourite5, similar2, similar3, similar4, similar5, favourite2];
+export const SIMILAR: MealIdea[] = [
+  { image: favourite5, name: 'Grilled Skewers', tags: '#BBQ #SkewerLovers \nGrilledFood #Foodie' },
+  { image: similar2, name: 'Tomato Soup', tags: '#ComfortFood #Home\nmadeSoup' },
+  { image: similar3, name: 'Bibimbab', tags: '#Bibimbap #KoreanFood' },
+  { image: similar4, name: 'French Toast', tags: '#FrenchToast #Eggs' },
+  { image: similar5, name: 'Grilled Peach Salad with Goat Cheese', tags: '#SummerSalad #Fresh\nEats' },
+  { image: favourite2, name: 'Butter Chicken Curry', tags: '#ButterChicken #Indian\nCuisine' },
+];

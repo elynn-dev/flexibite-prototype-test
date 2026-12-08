@@ -1,0 +1,43 @@
+/* Figma "recommendation": menu on the left, recipes on the right, both at the bottom */
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Figma recipe-list. When it's wider than the room it slides
+   sideways (no scrollbar); the padding keeps the hover chip above the cards from being cut off. */
+.track {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 40px 8px 8px;
+  margin: -40px -8px -8px;
+}
+
+/* recipe-list: enjoyed-meals-container, then 2px along a "container" holding back-on-it-meals and
+   go-to-meals side by side (no gap); 5px down from the top */
+.recipes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-top: 5px;
+}
+
+/* Each list (and its nested container) is an auto layout row with its own Figma gap */
+.list {
+  display: flex;
+  align-items: center;
+}
+
+/* Figma "lists": the expand button, then 24px to the recipe-list, both at the right */
+.lists {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  min-width: 0;
+}

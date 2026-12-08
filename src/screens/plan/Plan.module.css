@@ -129,12 +129,26 @@
   margin: 24px var(--space-page) 0;
 }
 
-/* selected-meals box */
+/* Figma selected-meals: the day's checkbox (centred) 12px left of its box */
+.dateItem {
+  display: flex;
+  gap: 12px;
+}
+
+.dateCheck {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* meals box: 20 / 16 padding, 24px gap */
 .dateRow {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 12px 16px;
+  gap: 24px;
+  padding: 20px 16px;
   border-radius: 4px;
   background: var(--surface-action-secondary);
 }
@@ -174,10 +188,17 @@
   height: 20px;
 }
 
-.done {
+/* Figma button-container: right-aligned, 10px apart, where the old Choose a meal button was */
+.chooseButtons {
   position: absolute;
   right: var(--space-page);
   bottom: 36px;
+  display: flex;
+  gap: 10px;
+}
+
+.chooseRecipe:not(:disabled) {
+  box-shadow: 0 16px 27.2px 10px rgba(0, 0, 0, 0.1);
 }
 
 /* ---- Plan builder (Figma Choosing dates-6 / -7) ---- */

@@ -1,0 +1,72 @@
+/* Figma recipe-container: the cards in a row 2px apart (as the home recipe-list; a hovered card 12px
+   from both neighbours), 24px under them, a 0.7px Border/default-secondary line */
+.shelf {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding-bottom: 24px;
+  border-bottom: 0.7px solid var(--border-default-secondary);
+}
+
+/* meal-card type=pantry: image, then (hover) the content 24px along */
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  cursor: pointer;
+}
+
+.imageContainer {
+  position: relative;
+  flex: none;
+  width: 140px;
+  height: 140px;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 5.437px;
+  /* Figma: white under the photo */
+  background: #fff;
+}
+
+/* multiply: black 25% (hover) / 10% (action) */
+.multiplyHover,
+.multiplyAction {
+  position: absolute;
+  inset: 0;
+  border-radius: 5.437px;
+  background: rgb(0 0 0 / 25%);
+  mix-blend-mode: multiply;
+}
+
+.multiplyAction {
+  background: rgb(0 0 0 / 10%);
+}
+
+/* label: Ubuntu Regular 19.03 / 21.75, -1%, Text/on-action, centred over the photo */
+.label {
+  position: absolute;
+  inset: 0 18.35px 0 19.71px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 400 19.029px/21.748px var(--font-body);
+  letter-spacing: -0.19px;
+  text-align: center;
+  color: var(--text-on-action);
+}
+
+/* content-container: 140 high, 22.7 top/bottom, 15.1 right, a 1.33px Neutral/500 line at the bottom */
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 316px;
+  height: 140px;
+  padding: 22.703px 15.135px 22.703px 0;
+  border-bottom: 1.329px solid var(--neutral-500);
+}

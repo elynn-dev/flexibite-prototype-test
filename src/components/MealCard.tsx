@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ImageCrop } from '../data/types';
+import { Chip } from './Chip';
 import { CroppedImage } from './CroppedImage';
 import styles from './MealCard.module.css';
 
@@ -10,16 +11,15 @@ interface MealCardProps {
   crop?: ImageCrop;
   onClick?: () => void;
   disabled?: boolean;
-  /** Figma type: default (Label/Lg/Medium name), card-panel (web side panel, Body/Regular 16 name, Button
-   *  shadow) or detail (Label/Md/Regular name over a Label/Xs description, line under the text, no shadow). */
-  type?: 'default' | 'card-panel' | 'detail';
+  /** Figma type: default (the same as card-panel) or detail (Label/Md/Regular name over a Label/Xs
+   *  description, line under the text, no shadow). */
+  type?: 'default' | 'detail';
   /** detail: the Label/Xs/Regular line under the name. */
   description?: string;
 }
 
 /** Figma "meal-card" (horizontal): 74px photo + recipe name. */
 export function MealCard({ name, image, crop, onClick, disabled, type = 'default', description }: MealCardProps) {
-  const panel = type === 'card-panel';
   if (type === 'detail') {
     return (
       <button type="button" className={`${styles.card} ${styles.detail}`} onClick={onClick} disabled={disabled} aria-label={name}>
@@ -38,12 +38,12 @@ export function MealCard({ name, image, crop, onClick, disabled, type = 'default
     );
   }
   return (
-    <button type="button" className={`${styles.card} ${panel ? styles.cardPanel : ''}`} onClick={onClick} disabled={disabled} aria-label={name}>
+    <button type="button" className={styles.card} onClick={onClick} disabled={disabled} aria-label={name}>
       <span className={styles.inner}>
         <span className={styles.photo}>
           <CroppedImage src={image} crop={crop} />
         </span>
-        <span className={`${styles.name} ${panel ? 'body-regular-16' : 'label-lg-medium'}`}>{name}</span>
+        <span className={`${styles.name} body-regular-16`}>{name}</span>
       </span>
     </button>
   );
@@ -64,6 +64,12 @@ interface MealTileProps {
   /** Figma layout: vertical (124 × 164) or square (size sm 98, lg 180). */
   layout?: 'vertical' | 'square';
   size?: 'sm' | 'lg';
+  /** Figma type=rounded-corner (with layout=square): 103px with rounded corners. */
+  rounded?: boolean;
+  /** type=rounded-corner: a blue chip above the card on hover and action. */
+  chip?: string;
+  /** Keeps a Figma state on: hover, or action while the card is dragged. */
+  state?: 'hover' | 'action';
   /** Hide the hover caption (web Explore: the title sits under the tile). */
   noCaption?: boolean;
   /** Instance resized in Figma (web Trending videos: 220 × 291). */
@@ -71,13 +77,14 @@ interface MealTileProps {
 }
 
 /** Figma "meal-card" (vertical 124 × 164, or square) photo tile. */
-export function MealTile({ label, image, crop, onClick, badge, caption, more, layout = 'vertical', size = 'sm', noCaption, className }: MealTileProps) {
-  const cls = [styles.tile, layout === 'square' && styles.square, layout === 'square' && size === 'lg' && styles.squareLg, more && styles.more, className]
+export function MealTile({ label, image, crop, onClick, badge, caption, more, layout = 'vertical', size = 'sm', rounded, chip, state, noCaption, className }: MealTileProps) {
+  const cls = [styles.tile, layout === 'square' && styles.square, layout === 'square' && size === 'lg' && styles.squareLg, more && styles.more, rounded && styles.rounded, state && styles[state], className]
     .filter(Boolean)
     .join(' ');
   return (
     <button type="button" className={cls} onClick={onClick} aria-label={label}>
       <CroppedImage src={image} crop={crop} />
+      {chip && <Chip type="info" label={chip} className={styles.chip} />}
       {badge && <span className={styles.badge}>{badge}</span>}
       {more ? <span className={styles.moreText}>MORE</span> : !noCaption && <span className={styles.caption}>{caption ?? label}</span>}
     </button>

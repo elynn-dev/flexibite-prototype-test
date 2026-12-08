@@ -1,8 +1,8 @@
 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M17.7081 3.125L4.1665 16.6666" stroke-width="1.2" stroke="#EEEEEE"/>
-<path d="M14.1665 1.66602V11.6659" stroke="#EEEEEE"/>
-<path d="M9.1665 6.66699H19.1664" stroke="#EEEEEE"/>
-<path d="M10.625 3.125L17.7083 10.2083" stroke="#EEEEEE"/>
-<path d="M4.18896 5.83887V10.8717" stroke-width="0.894737" stroke="#EEEEEE"/>
-<path d="M1.67236 8.35547H6.70523" stroke-width="0.894737" stroke="#EEEEEE"/>
+<path d="M17.7081 3.125L4.1665 16.6666" stroke="#EEEEEE" stroke-width="1.2"/>
+<path d="M14.1665 1.66602V11.6659" stroke="#EEEEEE" stroke-width="1.2"/>
+<path d="M9.1665 6.66699H19.1664" stroke="#EEEEEE" stroke-width="1.2"/>
+<path d="M10.625 3.125L17.7083 10.2083" stroke="#EEEEEE" stroke-width="1.2"/>
+<path d="M4.18896 5.83887V10.8717" stroke="#EEEEEE" stroke-width="1.2"/>
+<path d="M1.67236 8.35547H6.70523" stroke="#EEEEEE" stroke-width="1.2"/>
 </svg>

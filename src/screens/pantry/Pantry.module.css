@@ -367,32 +367,6 @@
   gap: 11px;
 }
 
-/* Figma search bar: 48px, Border/default-secondary line, 20px icon, Label/Md/Regular */
-.ingSearchBar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 0 12px;
-  border: 1px solid var(--border-default-secondary);
-  background: var(--surface-default-secondary);
-  cursor: text;
-}
-
-.ingSearchBar input {
-  width: 100%;
-  border: 0;
-  background: none;
-  outline: 0;
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  color: var(--icon-action);
-}
-
-.ingSearchBar input::placeholder {
-  color: var(--neutral-500);
-}
-
 /* While typing, the Figma search bar sits at 45% */
 .ingSearchActive {
   opacity: 0.45;
@@ -408,6 +382,20 @@
   padding: 0 0 12px 12px;
   background: var(--surface-default-secondary);
   filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
+}
+
+/* web add panel: the search is 24px under the photo and stays solid while typing; its list is in the flow, so the panel scrolls */
+.panelMain .sheetInfo:has(.ingSearch) {
+  gap: 24px;
+}
+
+.panelMain .ingSearchActive {
+  opacity: 1;
+}
+
+.panelMain .ingList {
+  position: relative;
+  top: 0;
 }
 
 /* list: 48px rows 8px apart, 328px tall, scrolls */

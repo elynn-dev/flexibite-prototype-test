@@ -18,17 +18,19 @@
   padding: 0 var(--space-page);
 }
 
+/* Figma daily-column: the meals 20px apart, 16px under the calendar */
 .daily {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   padding-top: 16px;
 }
 
+/* meal-card-container: meal time, then the card, 8px apart */
 .mealGroup {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 }
 
 /* Empty day */
@@ -43,15 +45,6 @@
   gap: 5.25px;
   font: 400 18px/22px var(--font-display);
   letter-spacing: 0.36px;
-}
-
-.tiles {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 2px;
-  margin: 16px calc(-1 * var(--space-page)) 0 0;
-  overflow: hidden;
 }
 
 /* Weekly view */

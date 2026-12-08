@@ -17,6 +17,23 @@
   background: var(--surface-default-secondary);
 }
 
+/* size=lg: 52px tall, 6 / 16 / 6 / 20 padding (inside the 0.7px line) */
+.outline.lg {
+  height: 52px;
+  padding: 5.3px 15.3px 5.3px 19.3px;
+}
+
+.outline.lg.disabled {
+  padding-left: 15.3px;
+}
+
+/* goal-dots: 12px boxes, 5.92px apart */
+.goalDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.92px;
+}
+
 /* type=transparent: 40px row with a line under it, no fill */
 .transparent {
   height: 40px;
@@ -63,6 +80,11 @@
 /* edit: label in Label/Md/Medium */
 .edit .label {
   font-weight: 500;
+}
+
+/* Figma text case UPPER */
+.upper {
+  text-transform: uppercase;
 }
 
 /* quantity-unit: Label/Md/Medium number + Label/Xs/Regular unit, 4px apart */
@@ -116,6 +138,12 @@
 
 .outline:has(:focus-visible) {
   outline-offset: 1px;
+}
+
+/* lg focus: the 2px ring 2px out */
+.outline.lg:has(:focus-visible),
+.outline.lg.clickable:focus-visible {
+  outline-offset: 2px;
 }
 
 .remove:focus-visible {

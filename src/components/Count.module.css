@@ -1,18 +1,22 @@
-/* 16px circle in Icon/action, number in Label/Sm/Regular, text/on-action */
+/* count-20px as it sits in a button: scaled 0.833 (16.667px circle, 11.667 / 15 number) in a 20px box */
 .count {
   display: grid;
   place-items: center;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 16.667px;
+  height: 16.667px;
+  margin: 1.667px;
   border-radius: 50%;
   background: var(--icon-action);
-  font: 400 12px/15px var(--font-body);
+  font: 400 11.667px/15px var(--font-body);
   color: var(--text-on-action);
 }
 
 /* count-16px: number in 11.2 / 14.4 */
 .count16 {
+  width: 16px;
+  height: 16px;
+  margin: 0;
   font: 400 11.2px/14.4px var(--font-body);
 }
 

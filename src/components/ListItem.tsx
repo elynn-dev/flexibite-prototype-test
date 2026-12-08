@@ -20,10 +20,13 @@ interface ListItemProps {
   mealTime?: MealTime;
   /** Figma "icon" swapped to another component (e.g. Count), in the 20px icon slot. */
   icon?: ReactNode;
-  /** Figma "link": link-small, variant outline-all. */
-  link?: { label: string; onClick: () => void };
+  /** Figma "link": link-small, variant outline-all; icon = its left-icon, uppercase = the
+   *  "Label/Xs/Regular | Uppercase" text style. */
+  link?: { label: string; onClick: () => void; icon?: ReactNode; uppercase?: boolean };
   /** Figma "icon-button": the 24px delete (close-x-exit) button. */
   onDelete?: () => void;
+  /** Instance override: the 16px delete-button (phone Choosing dates). */
+  smallDelete?: boolean;
   deleteLabel?: string;
   /** Figma "icon-button" swapped to another control (e.g. the .checkbox in Check in), 24px. */
   iconButton?: ReactNode;
@@ -59,6 +62,7 @@ export function ListItem({
   icon,
   link,
   onDelete,
+  smallDelete,
   deleteLabel,
   iconButton,
   noLine,
@@ -97,13 +101,14 @@ export function ListItem({
         {(link || onDelete || iconButton || picked) && (
           <span className={styles.actions}>
             {link && (
-              <Link variant="outline-all" className={styles.link} disabled={disabled} onClick={link.onClick}>
+              <Link variant="outline-all" className={`${styles.link} ${link.uppercase ? styles.upper : ''}`} disabled={disabled} onClick={link.onClick}>
+                {link.icon}
                 {link.label}
               </Link>
             )}
             {onDelete && (
-              <button type="button" className={styles.delete} aria-label={deleteLabel} disabled={disabled} onClick={onDelete}>
-                <Icon name="close" size={24} />
+              <button type="button" className={`${styles.delete} ${smallDelete ? styles.smallDelete : ''}`} aria-label={deleteLabel} disabled={disabled} onClick={onDelete}>
+                <Icon name={smallDelete ? 'close16' : 'close'} size={smallDelete ? 16 : 24} />
               </button>
             )}
             {iconButton}

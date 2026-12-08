@@ -12,14 +12,29 @@
 }
 
 /* Slides in from the right, over the page it replaces (that one stays until this is in place) */
-.entering {
+.entering,
+.leaving {
   position: absolute;
   top: 0;
   right: 0;
   left: 84px;
   z-index: 5;
   min-height: 100%;
+}
+
+.entering {
   animation: slideIn var(--panel-duration) var(--panel-ease) both;
+}
+
+/* Slides out the way it came in, over the page that comes back */
+.leaving {
+  animation: slideOut var(--panel-duration) var(--panel-ease) both;
+}
+
+@keyframes slideOut {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes slideIn {
@@ -29,15 +44,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entering {
+  .entering,
+  .leaving {
     animation-duration: 0.01s;
   }
 }
 
 .page > * {
   flex-shrink: 0;
-  /* Figma fixes the header, tabs-search and content at 1200 wide */
-  max-width: 1200px;
 }
 
 /* Heading/H1 */
@@ -116,7 +130,7 @@
   color: #84655c;
 }
 
-/* Cards share the row (220 / 180 wide at 1200); on a narrow page they stop at 140 and the row scrolls */
+/* Cards share the row, whatever its width; beside a panel they stop shrinking and the row scrolls */
 .row {
   display: grid;
   align-items: start;
@@ -129,58 +143,27 @@
 }
 
 .six {
-  grid-template-columns: repeat(6, minmax(140px, 1fr));
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
   column-gap: 24px;
 }
 
-/* video-container: meal-card (vertical, resized to 220 × 291), metadata 14.77px below */
-.video {
+/* video-container / meal-card-container: the photo, metadata 15px below */
+.card {
   display: flex;
   flex-direction: column;
-  gap: 14.765px;
+  gap: 15px;
   min-width: 0;
 }
 
+.tight {
+  gap: 11.284px;
+}
+
+/* meal-card: the Figma shapes (220 × 291 and square), as wide as their column */
 .row .videoTile {
   width: 100%;
   height: auto;
   aspect-ratio: 220 / 290.968;
-}
-
-.videoInfo {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-/* Label/Xlg/Medium, text/default-secondary */
-.videoTitle {
-  /* 171 of the card's 220; Figma's text keeps its double space */
-  width: 77.7%;
-  white-space: pre-wrap;
-  font: 500 18px/24px var(--font-body);
-  letter-spacing: -0.18px;
-  color: var(--text-default-secondary);
-}
-
-/* Label/Md/Regular, Neutral/500 */
-.views {
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  color: var(--neutral-500);
-}
-
-/* meal-card-container: square lg, metadata 15.04px below */
-.square {
-  display: flex;
-  flex-direction: column;
-  gap: 15.045px;
-  min-width: 0;
-}
-
-/* Figma: 11.28px under the photo from the third card on */
-.tight {
-  gap: 11.284px;
 }
 
 .row .squareTile {
@@ -189,27 +172,41 @@
   aspect-ratio: 1;
 }
 
-.squareMeta {
+/* metadata: info-container fills, more-menu on the right */
+.metadata {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
 }
 
-.squareInfo {
+.metadata img {
+  flex: none;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  /* Figma's own line breaks and spaces */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-/* Label/Xlg/Medium, black */
-.squareName {
-  font: 500 18px/24px var(--font-body);
+/* Label/Xlg/Regular, black */
+.label {
+  font: 400 18px/24px var(--font-body);
   letter-spacing: -0.18px;
   color: var(--text-action);
 }
 
-/* Label/Md/Regular, Info/200 */
-.squareTags {
+/* Label/Md/Regular: views in Neutral/500, hashtags in Info/200 */
+.detail {
   font: 400 14px/16px var(--font-body);
   letter-spacing: -0.14px;
+  color: var(--neutral-500);
+}
+
+.hashtag {
   color: var(--text-information);
 }

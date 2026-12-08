@@ -1,5 +1,6 @@
 import { Button } from '../../components/Button';
-import { Checkbox } from '../../components/Controls';
+import { Chip } from '../../components/Chip';
+import { Checkbox, CheckboxMark } from '../../components/Controls';
 import { ListItem } from '../../components/ListItem';
 import { MealTimeLabel } from '../../components/MealTime';
 import { RECIPES } from '../../data/recipes';
@@ -7,14 +8,18 @@ import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import styles from './Join.module.css';
 
 const GOAL = 3;
+/** The week's check-in days: two done already, then today. */
+const PAST_DAYS = ['Apr.01', 'Apr.03'];
+const TODAY_CHIP = 'Apr.07';
 
-/** "Did you cook at home today?" dialog (Figma Check in-1 / Check in-2). Tap outside to close. */
+/** "Did you cook at home today?" dialog (Figma Check in-1 / Check in-2). Tap outside to close.
+ *  The week's days are chips over the meals; Done turns on once the goal is reached. */
 export function CheckIn({ onDone, onClose }: { onDone: () => void; onClose: () => void }) {
   const { join } = usePlanner();
   const dispatch = usePlannerDispatch();
   // One day done already this week, plus each meal checked today.
   const days = 1 + join.checked.filter(Boolean).length;
-  const left = GOAL - days;
+  const reached = days >= GOAL;
 
   const toggle = (i: 0 | 1) => {
     const checked: [boolean, boolean] = [...join.checked];
@@ -30,16 +35,28 @@ export function CheckIn({ onDone, onClose }: { onDone: () => void; onClose: () =
   return (
     // Tapping the dark area around the dialog closes it.
     <div className={styles.dialogBackdrop} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.checkIn} role="dialog" aria-label="Check in">
+      {/* Check in-1: 36px between blocks; Check in-2 (goal reached): 48px */}
+      <div className={`${styles.checkIn} ${reached ? styles.checkInReached : ''}`} role="dialog" aria-label="Check in">
         <div className={styles.checkInHeader}>
           <div className={styles.checkInHead}>
             <h2>Check in</h2>
-            <span>Today · Apr.08</span>
+            <span>Apr01 - Apr.08</span>
           </div>
           <p className={styles.question}>Did you cook at home today?</p>
         </div>
 
         <div className={styles.checkInMeals}>
+        {/* the week's days: today black until it's done, the days done grey with a disabled .checkbox */}
+        <div className={styles.checkInDays}>
+          {[TODAY_CHIP, ...PAST_DAYS].map((day, i) => {
+            const done = i > 0 || reached;
+            return done ? (
+              <Chip key={day} type={i === 0 ? 'default' : 'outline'} disabled label={day} rightIcon={<CheckboxMark checked size={16} disabled />} />
+            ) : (
+              <Chip key={day} label={day} />
+            );
+          })}
+        </div>
         {meals.map(({ meal, recipe }, i) => (
           <div key={meal} className={styles.checkInMealRow}>
             <MealTimeLabel meal={meal} className={styles.checkInMeal} />
@@ -54,26 +71,14 @@ export function CheckIn({ onDone, onClose }: { onDone: () => void; onClose: () =
         ))}
         </div>
 
-        <div className={styles.checkInDivider} />
-
-        <div className={styles.goal}>
-        <div className={styles.week}>
-          <span>This week</span>
-          <span className={styles.dots}>
-            {Array.from({ length: GOAL }, (_, i) => (
-              <i key={i} className={i < days ? undefined : styles.emptyDot} />
-            ))}
-            {days} of {GOAL} days
-          </span>
+        {/* button-container: line on top, 12px in; goal-hint once the goal is reached */}
+        <div className={styles.checkInButtons}>
+          {reached && <p className={styles.goalHint}>You've reached your goal!</p>}
+          {/* Figma check-in-button: design-system button- large, "Done" */}
+          <Button variant="default" size="lg" disabled={!reached} onClick={onDone}>
+            Done
+          </Button>
         </div>
-        <div className={styles.goalHint}>
-          {left > 0 ? `${left} more day${left > 1 ? 's' : ''} to reach your goal` : "You've reached your goal!"}
-        </div>
-        </div>
-        {/* Figma check-in-button: design-system button- large, "Done" */}
-        <Button variant="default" size="lg" onClick={onDone}>
-          Done
-        </Button>
       </div>
     </div>
   );

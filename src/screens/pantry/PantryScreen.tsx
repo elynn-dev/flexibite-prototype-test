@@ -155,7 +155,7 @@ export function PantryScreen() {
               image={USED_IMAGE[u.name]?.src}
               imageStyle={USED_IMAGE[u.name]?.crop}
               label={u.name}
-              quantity={`${u.quantity} -`}
+              quantity={`-${u.quantity}`}
               quantityClassName={styles.usedQty}
               unit="whole"
               onRemove={() => applyUsed(i)}

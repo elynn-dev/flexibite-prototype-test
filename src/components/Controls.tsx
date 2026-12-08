@@ -17,7 +17,14 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-/** Square checkbox drawn with the Figma icons. */
+/** Figma ".checkbox" to look at only (inside a button). muted: the grey fill it has on the web header. */
+export function CheckboxMark({ checked, size = 24, disabled }: { checked: boolean; size?: number; /** state=disabled */ disabled?: boolean }) {
+  // Below 16px: the 12px master's thinner lines. state=disabled is the same box at any size (a 16px one in the check-in chips).
+  const on = disabled ? 'checkboxSmDisabled' : size < 16 ? 'checkboxSmOn' : 'checkboxSquareOn';
+  return <Icon name={checked ? on : size < 16 ? 'checkboxSmOff' : 'checkboxSquareOff'} size={size} />;
+}
+
+/** Figma ".checkbox". */
 export function Checkbox({
   checked,
   onChange,
@@ -41,7 +48,7 @@ export function Checkbox({
       style={{ width: size, height: size }}
       onClick={onChange}
     >
-      <Icon name={checked ? 'checkboxSquareOn' : 'checkboxSquareOff'} size={size} />
+      <CheckboxMark checked={checked} size={size} />
     </button>
   );
 }

@@ -82,7 +82,7 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
 
   return (
     <main className={`${styles.main} ${yearly ? styles.yearly : ''}`}>
-      <WebHeader onMenu={onMenu} onJoinIn={() => onPanel(panel?.kind === 'join' ? null : { kind: 'join' })} />
+      <WebHeader onMenu={onMenu} onJoinIn={() => onPanel(panel?.kind === 'join' ? null : { kind: 'join' })} onCheckIn={() => onPanel({ kind: 'join', checkIn: true })} />
       {yearly ? (
         <YearGrid
           onMonthly={() => onView?.('month')}
@@ -94,6 +94,7 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
         />
       ) : (
         <MonthGrid
+          beside={!!panel || !!agent}
           onYearly={() => onView?.('year')}
           selectedDays={openDays}
           openMeal={panel?.kind === 'recipe' ? { day: panel.day, recipeId: panel.recipeId } : null}
@@ -102,6 +103,11 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
           onPickMeal={pickMeal}
           onOpenDay={(day) => onPanel({ kind: 'day', day })}
           onOpenMeal={(day, recipeId) => onPanel({ kind: 'recipe', day, recipeId })}
+          onOpenRecipe={(recipeId) => {
+            dispatch({ type: 'startDraft' });
+            dispatch({ type: 'updateDraft', draft: { recipeId } });
+            onPanel({ kind: 'plan' });
+          }}
           onMoved={(from, to, recipeId) => {
             // The open recipe follows its card.
             if (panel?.kind === 'recipe' && panel.day === from && panel.recipeId === recipeId) onPanel({ kind: 'recipe', recipeId, day: to });

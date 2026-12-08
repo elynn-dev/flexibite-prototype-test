@@ -36,35 +36,15 @@
   padding-top: 36px;
 }
 
-/* "2 of 3 days": button- large instance at a fixed 155px */
-.days {
-  width: 155px;
-}
-
-/* "Keep on track!": button- large outline hugging its content; label Label/Md/Regular | Uppercase */
-.keep {
-  width: auto;
-}
-
-.upper {
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  text-transform: uppercase;
-}
-
-/* left-icon: Avatar/Female 02 (#DCC3A4 behind), 20px on default, 25px on Keep on track! */
-.avatarSm,
+/* image-container in joinin-check-in: 24px round, the avatar on #DCC3A4 */
 .avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 500px;
   background: #dcc3a4;
   object-fit: cover;
-}
-
-.avatar {
-  width: 25px;
-  height: 25px;
 }
 
 /* feed: 36px top */
@@ -72,12 +52,13 @@
   padding-top: 36px;
 }
 
+/* snack-bar as on the other web pages (Figma L1 · Home): across the whole page at the bottom */
 .snack {
   position: fixed;
-  right: 48px;
-  bottom: 32px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 30;
-  width: 487px;
 }
 
 /* Check-in dialog over the whole page */

@@ -11,12 +11,11 @@ import { Recommendations } from '../components/Recommendations';
 import { MainTabBar } from '../components/TabBar';
 import { ToastMessage } from '../components/ToastMessage';
 import { RECIPES, hasRecipePage } from '../data/recipes';
-import type { DayKey, PlannedMeal } from '../data/types';
+import type { DayKey, PlannedMeal, RecipeId } from '../data/types';
 import { calendarWeeks, toKey, weekIndexOf, weeklyHeader } from '../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
-import tileRainbow from '../assets/images/rainbow-rice-bowl.jpg';
-import tileMore from '../assets/images/cucumber-sandwich-tall.jpg';
+import { HomeRecipeList } from './HomeRecipeList';
 import styles from './HomeScreen.module.css';
 
 /** Home (Figma drag-0, drag-7 … drag-9): calendar, the selected day's meals, and the bottom dock. */
@@ -77,12 +76,17 @@ export function HomeScreen() {
               onEdit={(day) => editPlans(day)}
             />
           ) : meals.length === 0 ? (
-            <EmptyDay onCreatePlan={openAssistant} onMore={openIdeas} />
+            <EmptyDay
+              onCreatePlan={openAssistant}
+              onOpenRecipe={(recipeId) =>
+                hasRecipePage(recipeId) && dispatch({ type: 'openRecipe', recipeId, returnTo: 'home' })
+              }
+            />
           ) : (
             <div className={styles.daily}>
               {meals.map((p) => (
                 <div className={styles.mealGroup} key={p.meal}>
-                  <MealTimeLabel meal={p.meal} />
+                  <MealTimeLabel meal={p.meal} size="sm" />
                   <MealCardMenu onEdit={editPlans(state.selectedDay)} onDelete={deletePlan(state.selectedDay, p)}>
                     <MealCard
                       name={RECIPES[p.recipeId].name}
@@ -112,7 +116,7 @@ export function HomeScreen() {
   );
 }
 
-function EmptyDay({ onCreatePlan, onMore }: { onCreatePlan: () => void; onMore: () => void }) {
+function EmptyDay({ onCreatePlan, onOpenRecipe }: { onCreatePlan: () => void; onOpenRecipe: (id: RecipeId) => void }) {
   return (
     <div className={styles.empty}>
       {/* Figma "make-a-plan-link": link- medium, outline-all, with the Heading/H7 label */}
@@ -120,30 +124,7 @@ function EmptyDay({ onCreatePlan, onMore }: { onCreatePlan: () => void; onMore: 
         <Icon name="magicAdd" size={20} />
         <span>Create a plan</span>
       </Link>
-      <div className={styles.tiles}>
-        <MealCardMenu vertical>
-          <MealTile
-            label="Pineapple Fried Rice"
-            image={RECIPES['pineapple-fried-rice'].image}
-            crop={RECIPES['pineapple-fried-rice'].tallCrop}
-            badge={<Icon name="heart" size={20} />} />
-        </MealCardMenu>
-        <MealCardMenu vertical>
-          <MealTile
-            label="Rainbow Rice Bowl"
-            image={tileRainbow}
-            badge={<Icon name="arrowCircle" size={20} />}
-            caption={
-              <>
-                Rainbow Rice
-                <br />
-                Bowl
-              </>
-            }
-          />
-        </MealCardMenu>
-        <MealTile label="More meal ideas" image={tileMore} more onClick={onMore} />
-      </div>
+      <HomeRecipeList onOpen={onOpenRecipe} />
     </div>
   );
 }
@@ -168,7 +149,7 @@ function WeeklyColumns({ selectedDay, plans, onOpen, onDelete, onEdit }: WeeklyC
             <div className={`${styles.weekHeader} label-sm-regular`}>{weeklyHeader(day)}</div>
             {mealsOn(plans, day).map((p) => (
               <div className={styles.weekMeal} key={p.meal}>
-                <MealTimeLabel meal={p.meal} />
+                <MealTimeLabel meal={p.meal} size="sm" />
                 <MealCardMenu vertical onEdit={onEdit(day)} onDelete={onDelete(day, p)}>
                   <MealTile label={RECIPES[p.recipeId].name} image={RECIPES[p.recipeId].image}
                     crop={RECIPES[p.recipeId].tallCrop} onClick={onOpen(p)} />

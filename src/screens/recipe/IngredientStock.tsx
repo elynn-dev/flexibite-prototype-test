@@ -25,7 +25,7 @@ export function IngredientStock({ ingredient, servings, inPantry = 0, orientatio
   const need = Math.round(ingredient.amount * servings * 100) / 100;
   return (
     <div className={`${styles.stock} ${orientation === 'vertical' ? styles.vertical : ''}`}>
-      {/* image-container: 66px photo on the ingredient colour style */}
+      {/* image-container: 82px photo (66px tall when vertical) on the ingredient colour style */}
       <span className={styles.picture}>
         {ingredient.id in INGREDIENT_IMAGE && <img src={INGREDIENT_IMAGE[ingredient.id as IngredientId]} alt="" />}
       </span>

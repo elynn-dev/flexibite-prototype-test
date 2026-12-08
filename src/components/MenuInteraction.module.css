@@ -1,0 +1,21 @@
+/* Three 18px lines, 22px from one to the next; the chosen one is always in the middle */
+.roll {
+  height: 70px;
+  clip-path: inset(0 -8px 8px);
+}
+
+.roll button,
+.roll button::before {
+  transition: all 0.3s ease-out;
+}
+
+.roll button {
+  transform: translateY(calc((1 - var(--chosen)) * 22px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll button,
+  .roll button::before {
+    transition: none;
+  }
+}
