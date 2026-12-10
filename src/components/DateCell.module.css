@@ -1,4 +1,5 @@
 .date {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -15,6 +16,9 @@
 }
 
 .today {
+  position: absolute;
+  left: 0;
+  bottom: 0;
   display: block;
   width: 36px;
   height: 2px;
@@ -51,14 +55,7 @@
 
 /* mode=edit: 1.2px Secondary/warm-light outline inside, dashed 4 / 4 */
 .edit {
-  position: relative;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Crect x='0.6' y='0.6' width='34.8' height='34.8' rx='1.4' fill='none' stroke='%23D1C0BB' stroke-width='1.2' stroke-dasharray='4 4'/%3E%3C/svg%3E");
-}
-
-.edit .today {
-  position: absolute;
-  left: 0;
-  bottom: 0;
 }
 
 .edit:disabled {
@@ -74,4 +71,52 @@
 .edit.picked:hover:not(:disabled) {
   background-image: none;
   background-color: var(--surface-error);
+}
+
+/* state=disabled look for a day outside the month, still tappable */
+.outside {
+  color: var(--text-disabled);
+}
+
+.edit.outside {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Crect x='0.6' y='0.6' width='34.8' height='34.8' rx='1.4' fill='none' stroke='%23D6D6D6' stroke-width='1.2' stroke-dasharray='4 4'/%3E%3C/svg%3E");
+}
+
+/* state=complete: the succeed icon and the meal-time row, 4px apart */
+.complete {
+  gap: 4px;
+}
+
+.complete:not(.selected),
+.complete:not(.selected):hover:not(:disabled) {
+  background-color: var(--surface-complete);
+}
+
+.succeedIcon {
+  flex: none;
+}
+
+.succeedIcon rect {
+  fill: var(--surface-success);
+}
+
+/* selection=selected: Figma fills the circle with the cell's Surface/selected, so only the check shows.
+   Kept the same as the cell (also on hover, when the cell turns Surface/hover light). */
+.selected .succeedIcon rect {
+  fill: var(--secondary-warm-light);
+}
+
+.selected:hover:not(:disabled) .succeedIcon rect {
+  fill: var(--surface-action-hover-light);
+}
+
+.edit.complete {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Crect x='0.6' y='0.6' width='34.8' height='34.8' rx='1.4' fill='none' stroke='%23D6D6D6' stroke-width='1.2' stroke-dasharray='4 4'/%3E%3C/svg%3E");
+}
+
+/* mode=succeed: a day just changed in Edit plans (hover and focus keep the fill) */
+.succeed,
+.succeed:hover:not(:disabled) {
+  background-color: var(--surface-success);
+  color: var(--text-default-secondary);
 }

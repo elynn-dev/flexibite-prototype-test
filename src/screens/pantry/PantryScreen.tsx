@@ -18,6 +18,7 @@ import { PANTRY_TABS, SHELVES, USED_IMAGE } from './pantryData';
 import { usePantryEdits } from './usePantryEdits';
 import { StockCard } from '../../components/StockCard';
 import styles from './Pantry.module.css';
+import { usedPhoto } from '../../data/ingredients';
 
 const TABS = PANTRY_TABS;
 
@@ -152,12 +153,12 @@ export function PantryScreen() {
             <DataDisplay
               key={u.name}
               className={styles.usedChip}
-              image={USED_IMAGE[u.name]?.src}
+              image={USED_IMAGE[u.name]?.src ?? usedPhoto(u.name)}
               imageStyle={USED_IMAGE[u.name]?.crop}
               label={u.name}
               quantity={`-${u.quantity}`}
               quantityClassName={styles.usedQty}
-              unit="whole"
+              unit={u.unit ?? 'whole'}
               onRemove={() => applyUsed(i)}
               removeLabel={`Apply ${u.name}`}
             />

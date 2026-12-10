@@ -91,7 +91,7 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
                 return (
                   <div className={styles.meal} key={m.meal}>
                     <MealTimeLabel meal={m.meal} size="sm" />
-                    <MealCard name={recipe.name} image={recipe.thumb} crop={recipe.cardCrop} onClick={() => onOpenRecipe(m.recipeId)} />
+                    <MealCard name={recipe.name} image={recipe.thumb} onClick={() => onOpenRecipe(m.recipeId)} />
                   </div>
                 );
               })}

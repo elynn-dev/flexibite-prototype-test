@@ -10,7 +10,6 @@ import type { DayKey, ImageCrop, MealTime, RecipeId } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { draftTypes } from '../../state/plannerReducer';
 import { RecipeBody } from '../../screens/recipe/RecipeBody';
-import grilledSkewers from '../../assets/images/grilled-skewers.jpg';
 import { WEB_RECIPES } from '../webRecipes';
 import { SelectedDates } from './SelectedDates';
 import { SidePanel } from './SidePanel';
@@ -24,7 +23,7 @@ interface Choice {
 }
 
 const RECENT: Choice[] = [
-  { name: 'Grilled Skewers', image: grilledSkewers, crop: { width: 132.08, height: 198.11, left: -10.22, top: -82.26 }, recipeId: null },
+  { name: 'Grilled Skewers', image: RECIPES['grilled-skewers'].thumb, recipeId: null },
 ];
 const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken-salad'] as RecipeId[]).map((id) => ({
   name: RECIPES[id].name,

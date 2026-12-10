@@ -4,6 +4,7 @@ import { MEAL_TIMES } from '../data/types';
 import type {
   CartItem,
   DayKey,
+  Feeling,
   MealTime,
   PantryItem,
   PlanEntry,
@@ -12,6 +13,8 @@ import type {
   Toast,
   UsedIngredient,
 } from '../data/types';
+import { PLANS } from '../data/plans';
+import { addUsed, mealUse, removeUsed } from '../data/pantryUse';
 import { TODAY, shortLabel } from '../lib/dates';
 
 export type Screen =
@@ -87,14 +90,7 @@ export const initialState: PlannerState = {
   openRecipeId: null,
   recipeMode: 'view',
   recipeReturnTo: 'home',
-  plans: {
-    '2026-04-08': [
-      { meal: 'breakfast', recipeId: 'granola-yogurt-bowl' },
-      { meal: 'lunch', recipeId: 'avocado-toast' },
-      { meal: 'dinner', recipeId: 'pineapple-fried-rice' },
-    ],
-    '2026-04-10': [{ meal: 'lunch', recipeId: 'avocado-toast' }],
-  },
+  plans: PLANS,
   selectedDay: TODAY,
   userSelectedDay: false,
   weeklyView: false,
@@ -133,6 +129,10 @@ export type PlannerAction =
   | { type: 'movePlan'; from: DayKey; to: DayKey; meal: MealTime }
   /** Tick a planned meal off, or back on. */
   | { type: 'toggleDone'; day: DayKey; meal: MealTime }
+  /** Phone review slider let go: the meal is eaten, with how it went. */
+  | { type: 'reviewMeal'; day: DayKey; meal: MealTime; feeling: Feeling }
+  /** Complete card's reset-button: not reviewed yet, the slider comes back. */
+  | { type: 'resetReview'; day: DayKey; meal: MealTime }
   | { type: 'undoPlanChange' }
   /** Remove with a "Plan deleted" toast that can be undone. */
   | { type: 'deletePlan'; day: DayKey; meal: MealTime }
@@ -301,6 +301,37 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         ...state,
         plans: { ...state.plans, [action.day]: (state.plans[action.day] ?? []).map((p) => (p.meal === action.meal ? { ...p, done: !p.done } : p)) },
       };
+
+    case 'reviewMeal': {
+      // Eating it puts its ingredients on the pantry's "used" row, waiting to be applied.
+      const plan = (state.plans[action.day] ?? []).find((p) => p.meal === action.meal);
+      if (!plan) return state;
+      const used = plan.done ? (plan.used ?? []) : mealUse(state.pantry, plan.recipeId, state.servings[plan.recipeId] ?? 1);
+      return {
+        ...state,
+        usedIngredients: plan.done ? state.usedIngredients : addUsed(state.usedIngredients, used),
+        plans: {
+          ...state.plans,
+          [action.day]: (state.plans[action.day] ?? []).map((p) =>
+            p.meal === action.meal ? { ...p, done: true, feeling: action.feeling, used } : p,
+          ),
+        },
+      };
+    }
+
+    case 'resetReview': {
+      const plan = (state.plans[action.day] ?? []).find((p) => p.meal === action.meal);
+      return {
+        ...state,
+        usedIngredients: removeUsed(state.usedIngredients, plan?.used ?? []),
+        plans: {
+          ...state.plans,
+          [action.day]: (state.plans[action.day] ?? []).map((p) =>
+            p.meal === action.meal ? { meal: p.meal, recipeId: p.recipeId } : p,
+          ),
+        },
+      };
+    }
 
     case 'undoPlanChange':
       return state.planChange ? { ...state, ...state.planChange.before, planChange: null, toast: null, lastDeleted: null } : state;

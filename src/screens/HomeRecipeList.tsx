@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { TintIcon } from '../components/Icon';
+import { Link } from '../components/Link';
 import { MealTile } from '../components/MealCard';
 import { RECIPES } from '../data/recipes';
 import type { RecipeId } from '../data/types';
 import { Book } from '../web/Bookshelf';
 import { spineText } from '../web/spineText';
 import { useShelfLoop } from '../web/useShelfLoop';
-import { RECOMMENDED, squareCrop, squareImage } from '../web/webRecipes';
+import { RECOMMENDED, squareImage } from '../web/webRecipes';
 import styles from './HomeRecipeList.module.css';
 
 /** Figma meal-card type=shelf-main-home: spine 23 wide, front 103. */
@@ -33,6 +35,8 @@ const BOOKS = RECOMMENDED.flatMap(({ recipes }, list) => recipes.map((plan) => (
 interface HomeRecipeListProps {
   /** A tap on the recipe facing out. */
   onOpen: (recipeId: RecipeId) => void;
+  /** The "See more" link at the end of the row. */
+  onSeeMore?: () => void;
 }
 
 /** Figma Home (mobile) → plan-container → recipe-list: the web home's recipe-list without the menu or
@@ -40,7 +44,7 @@ interface HomeRecipeListProps {
  *  the next one turns from its spine to face out. As on the web, the one under the pointer faces out in
  *  its hover state (dimmed, with its name) and the loop holds still while the pointer is on the row. A
  *  tap on a spine turns it out; a tap on the one facing out opens it. */
-export function HomeRecipeList({ onOpen }: HomeRecipeListProps) {
+export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const [inRow, setInRow] = useState(false);
   const mouse = useRef(false);
@@ -114,7 +118,6 @@ export function HomeRecipeList({ onOpen }: HomeRecipeListProps) {
           state={hovered === i ? 'hover' : undefined}
           label={recipe.name}
           image={squareImage(plan.recipeId)}
-          crop={squareCrop(plan.recipeId)}
         />
       </Book>
     );
@@ -155,6 +158,14 @@ export function HomeRecipeList({ onOpen }: HomeRecipeListProps) {
       <div className={styles.recipes}>
         {first}
         <div className={styles.list}>{others}</div>
+        {/* Figma see-more-link-container: 18px in, holding link-small outline-bottom with an upper-case
+            label and the arrow-up-circle right icon */}
+        <div className={styles.seeMore}>
+          <Link variant="outline-bottom" className={styles.seeMoreLink} onClick={onSeeMore}>
+            <span>See more</span>
+            <TintIcon name="arrowUpCircle16" size={16} />
+          </Link>
+        </div>
       </div>
     </div>
   );

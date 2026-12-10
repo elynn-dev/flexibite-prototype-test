@@ -16,6 +16,7 @@ import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { SidePanel, SidePanelFooter } from '../panels/SidePanel';
 import { PantryRecipeShelf } from './PantryRecipeShelf';
 import styles from './WebPantry.module.css';
+import { usedPhoto } from '../../data/ingredients';
 
 const FILTERS = ['Best Match', 'Recently Cooked', 'Least Ingredients'];
 
@@ -73,12 +74,12 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
               key={u.name}
               type="transparent"
               labelClassName={styles.usedLabel}
-              image={USED_IMAGE[u.name]?.src}
+              image={USED_IMAGE[u.name]?.src ?? usedPhoto(u.name)}
               imageStyle={USED_IMAGE[u.name]?.crop}
               label={u.name}
               quantity={`-${u.quantity}`}
               quantityClassName={styles.usedQty}
-              unit="whole"
+              unit={u.unit ?? 'whole'}
               onRemove={() => applyUsed(i)}
               removeLabel={`Apply ${u.name}`}
             />

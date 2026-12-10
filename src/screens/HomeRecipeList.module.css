@@ -21,3 +21,16 @@
   display: flex;
   align-items: center;
 }
+
+/* see-more-link-container: 18px from the last recipe; the link (32 tall) sits in the row's middle */
+.seeMore {
+  display: flex;
+  padding-left: 18px;
+}
+
+/* This instance: no side padding, Label/Xs/Regular | Uppercase (10/14) */
+.seeMoreLink {
+  padding-inline: 0;
+  line-height: 14px;
+  text-transform: uppercase;
+}

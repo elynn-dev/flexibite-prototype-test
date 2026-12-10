@@ -1,0 +1,84 @@
+/* Figma ".slider": 255 × 37, a 242px line 27px down, an 18px knob centred on it, the feeling above. */
+.slider {
+  position: relative;
+  width: 255px;
+  height: 37px;
+  flex: none;
+  border-radius: 30px;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.slider:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.text {
+  position: absolute;
+  top: -2px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+  color: var(--icon-default-secondary);
+  white-space: nowrap;
+  transition: left 0.3s ease-out;
+}
+
+.dragging .text {
+  transition: none;
+}
+
+.feeling {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  animation: feeling-in 0.2s ease-out;
+}
+
+/* A new feeling fades in where its status puts it. */
+@keyframes feeling-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+.feeling img {
+  flex: none;
+}
+
+.track {
+  position: absolute;
+  left: 0;
+  top: 26.4px;
+  width: 242px;
+  height: 1.2px;
+  background: #000;
+}
+
+.knob {
+  position: absolute;
+  top: 18px;
+  transition: left 0.3s ease-out;
+  pointer-events: none;
+}
+
+/* While dragging the knob sits right under the finger. */
+.dragging .knob {
+  transition: none;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob,
+  .text,
+  .feeling {
+    transition: none;
+    animation: none;
+  }
+}

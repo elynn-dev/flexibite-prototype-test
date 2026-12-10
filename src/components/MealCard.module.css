@@ -57,6 +57,88 @@
   color: var(--text-action);
 }
 
+/* type=review, state=complete: the pressed look kept, the name in Label/Md with a 7px gap to the heart
+   (2px above, 6px below, as the Figma label-container). */
+.complete .inner,
+.complete:hover .inner {
+  background: var(--surface-action-secondary);
+  box-shadow: var(--shadow-pressed);
+}
+
+.complete:hover .photo {
+  mix-blend-mode: normal;
+}
+
+.complete .name,
+.complete:hover .name,
+.complete:active .name {
+  gap: 7px;
+  padding: 2px 0 6px;
+  color: var(--text-dark-green);
+}
+
+.complete .name img {
+  flex: none;
+}
+
+/* review and complete are boxes, not buttons: the cover fills them and opens the recipe */
+.complete {
+  position: relative;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cover:disabled {
+  cursor: default;
+}
+
+.cover:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 4px;
+}
+
+/* the reset-button and the slider stay above the cover */
+.above {
+  position: relative;
+  z-index: 1;
+  display: flex;
+}
+
+/* type=review: the name (2px above, 6px below) and the slider are centred in the 74px beside the photo.
+   Hover is Figma state=hover; there's no pressed look, the slider is the control. */
+.review {
+  position: relative;
+}
+
+.review:active .inner {
+  background: var(--surface-action-hover-light);
+  box-shadow: var(--shadow-meal-card);
+}
+
+.review:hover .reviewLabel {
+  color: var(--text-action-hover);
+}
+
+.reviewContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 255px;
+}
+
+.reviewLabel {
+  padding: 2px 0 6px;
+  color: var(--text-dark-green);
+  white-space: nowrap;
+}
+
 .card:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 4px;

@@ -10,7 +10,6 @@ import type { DayKey, MealTime, RecipeId } from '../../data/types';
 import { chipLabel } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { draftTypes } from '../../state/plannerReducer';
-import tomatoSoup from '../../assets/images/tomato-soup.jpg';
 import styles from './Plan.module.css';
 
 interface Choice {
@@ -20,7 +19,7 @@ interface Choice {
   recipeId: RecipeId | null;
 }
 
-const RECENT: Choice[] = [{ name: 'Tomato soup', image: tomatoSoup, recipeId: null }];
+const RECENT: Choice[] = [{ name: 'Tomato soup', image: RECIPES['tomato-soup'].thumb, recipeId: null }];
 const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken-salad'] as RecipeId[]).map((id) => ({
   name: RECIPES[id].name,
   image: RECIPES[id].thumb,

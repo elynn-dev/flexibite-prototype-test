@@ -38,9 +38,14 @@
   /* Figma state variables (Buttons, Link, input, Card, calendar, Feedback, Dropdown) */
   --surface-action-hover: #6b635e;
   --surface-action-hover-light: #eeeeee;
+  /* Figma Surface/hover-light, Border/hover, Text/hover (stock hover state) */
+  --surface-hover-light: #eeeeee;
+  --border-hover: #6b635e;
+  --text-hover: #6b635e;
   --surface-action-secondary: #eeeeee;
   --surface-information: #dddef9;
   --surface-success: #cce4df;
+  --surface-complete: #eeeeee;
   --surface-error: #f6d5d9;
   --text-default: #eeeeee;
   --text-action-hover: #6b635e;

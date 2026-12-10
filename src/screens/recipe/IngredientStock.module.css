@@ -1,12 +1,20 @@
-/* Figma Card → stock (horizontal, in-recipe): 12px padding and gap, 82px photo, 0 16 27.2 +10 shadow at 10% */
+/* Figma Card → stock (horizontal, in-recipe): 12px padding and gap, 82px photo */
 .stock {
+  position: relative;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
   flex: none;
   padding: 12px;
   background: var(--surface-default-secondary);
-  box-shadow: 0 16px 27.2px 10px rgba(0, 0, 0, 0.1);
+  /* Figma stock state=default: drop shadow 0 16 13.6 at 10% */
+  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
 }
 
 .picture {
@@ -50,9 +58,9 @@
 .need {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   height: 16px;
-  color: #1a1a1a;
+  color: #1b1b1b;
 }
 
 .quantity {
@@ -68,10 +76,16 @@
   color: var(--red-200);
 }
 
-/* Label/Md/Medium */
+/* Label/Md/Regular */
 .count {
-  font: 500 14px/16px var(--font-body);
+  font: 400 14px/16px var(--font-body);
   letter-spacing: -0.14px;
+}
+
+/* a word instead of a number ("Plenty"): Label/Sm/Regular 12 */
+.count.word {
+  font: 400 12px/15px var(--font-body);
+  letter-spacing: 0;
 }
 
 .quantity span {
@@ -108,4 +122,83 @@
 
 .vertical .need {
   gap: 6px;
+}
+
+/* Figma stock states (in-recipe), from each variant's design context. The prototype: hover → state=hover,
+   press → state=action, click on hover → back to default.
+   hover: Surface/hover-light, same shadow, photo at 67%, name / Need / count / pantry icon in Text/hover,
+   line Border/hover */
+.stock:hover:not(:disabled) {
+  background: var(--surface-hover-light);
+}
+
+.stock:hover:not(:disabled) .picture {
+  opacity: 0.67;
+}
+
+.stock:hover:not(:disabled) .name,
+.stock:hover:not(:disabled) .need,
+.stock:hover:not(:disabled) .pantry {
+  color: var(--text-hover);
+}
+
+.stock:hover:not(:disabled) .name {
+  border-color: var(--border-hover);
+}
+
+/* action (pressed): Surface/action-secondary, shadow 0 4 12.1 at 2%, photo multiplied, name / Need / count in
+   Text/action-pressed, line Border/action; the pantry icon stays dark */
+.stock:active:not(:disabled) {
+  background: var(--surface-action-secondary);
+  filter: drop-shadow(0 4px 12.1px rgba(0, 0, 0, 0.02));
+}
+
+.stock:active:not(:disabled) .picture {
+  opacity: 1;
+  mix-blend-mode: multiply;
+}
+
+.stock:active:not(:disabled) .name,
+.stock:active:not(:disabled) .need,
+.stock:active:not(:disabled) .count {
+  color: var(--text-action-pressed);
+}
+
+.stock:active:not(:disabled) .pantry {
+  color: var(--icon-default-secondary);
+}
+
+.stock:active:not(:disabled) .name {
+  border-color: var(--border-action);
+}
+
+/* focus: same as default plus a 2px Border/focus ring 4px out (Figma focus layer at inset -4px) */
+.stock:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* disabled: Surface/hover-light, no shadow, photo in luminosity blend, name / count in Text/disabled,
+   "Need" in Icon/disabled, line Border/disabled; the pantry icon stays dark */
+.stock:disabled {
+  background: var(--surface-hover-light);
+  filter: none;
+  cursor: default;
+}
+
+.stock:disabled .picture {
+  mix-blend-mode: luminosity;
+}
+
+.stock:disabled .name,
+.stock:disabled .count {
+  color: var(--text-disabled);
+}
+
+.stock:disabled .need {
+  color: var(--icon-disabled);
+}
+
+.stock:disabled .name {
+  border-color: var(--border-disabled);
 }

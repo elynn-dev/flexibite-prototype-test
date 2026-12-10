@@ -39,7 +39,7 @@ export interface ImageCrop {
 export interface Recipe {
   id: RecipeId;
   name: string;
-  /** Tags under the title, e.g. "Go-to meal", "20min to cook", "234kcal". */
+  /** Cooking time and calories under the title, e.g. "20min to cook", "234kcal". The meal-history tag ("Go-to meal") is added in front when it applies. */
   info: string[];
   /** Photo used on the horizontal meal card and the recipe page. */
   image: string;
@@ -65,7 +65,14 @@ export interface PlannedMeal {
   recipeId: RecipeId;
   /** Ticked off on the web calendar (days that have passed). */
   done?: boolean;
+  /** How it went, picked on the phone's review slider (Figma "feeling" State). */
+  feeling?: Feeling;
+  /** What the review put on the pantry's "used" row, so the reset-button can take it back. */
+  used?: UsedIngredient[];
 }
+
+/** Figma "feeling" State, from the review slider: Didn't like it, Ok, Enjoyed it, Loved it. */
+export type Feeling = 'dislike' | 'default' | 'like' | 'love';
 
 export interface PlanEntry extends PlannedMeal {
   day: DayKey;
@@ -99,6 +106,8 @@ export interface PantryItem {
 export interface UsedIngredient {
   name: string;
   quantity: number;
+  /** Missing means whole. */
+  unit?: string;
 }
 
 export type ToastKind = 'hint' | 'ok' | 'fail';
@@ -110,4 +119,6 @@ export interface Toast {
   undo?: boolean;
   /** Hide the toast after this many milliseconds. */
   durationMs?: number;
+  /** Days just changed (Edit plans → Done): their calendar cells show Figma "dates" mode=succeed while it's up. */
+  days?: DayKey[];
 }

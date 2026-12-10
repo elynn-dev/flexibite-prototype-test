@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
-import type { ImageCrop } from '../data/types';
+import { icons } from '../assets/icons';
+import type { Feeling, ImageCrop } from '../data/types';
 import { Chip } from './Chip';
 import { CroppedImage } from './CroppedImage';
+import { IconButton } from './IconButton';
+import { ReviewSlider } from './ReviewSlider';
 import styles from './MealCard.module.css';
 
 interface MealCardProps {
@@ -16,10 +19,28 @@ interface MealCardProps {
   type?: 'default' | 'detail';
   /** detail: the Label/Xs/Regular line under the name. */
   description?: string;
+  /** Figma type=review, state=complete: an eaten meal, pressed grey with a Label/Md name and a like heart. */
+  complete?: boolean;
+  /** Figma type=review, state=default: a past meal not checked yet, with the feeling slider under the name. */
+  review?: boolean;
+  /** review: the slider was let go on a feeling. */
+  onReview?: (feeling: Feeling) => void;
+  /** complete: the "feeling" icon swapped in beside the name (Figma's default is like). */
+  feeling?: Feeling;
+  /** complete: the reset-button after the feeling (Figma icon-button with the reset icon): review it again. */
+  onReset?: () => void;
 }
 
+/** Figma "feeling" State icons; love is a double heart, 40 × 20, so 32 wide at the card's 16px. */
+const FEELING_ICON: Record<Feeling, { src: string; width: number }> = {
+  dislike: { src: icons.feelingDislike, width: 16 },
+  default: { src: icons.feelingDefault, width: 16 },
+  like: { src: icons.feelingLike, width: 16 },
+  love: { src: icons.feelingLove, width: 32 },
+};
+
 /** Figma "meal-card" (horizontal): 74px photo + recipe name. */
-export function MealCard({ name, image, crop, onClick, disabled, type = 'default', description }: MealCardProps) {
+export function MealCard({ name, image, crop, onClick, disabled, type = 'default', description, complete, review, onReview, feeling = 'like', onReset }: MealCardProps) {
   if (type === 'detail') {
     return (
       <button type="button" className={`${styles.card} ${styles.detail}`} onClick={onClick} disabled={disabled} aria-label={name}>
@@ -37,13 +58,49 @@ export function MealCard({ name, image, crop, onClick, disabled, type = 'default
       </button>
     );
   }
+  if (review) {
+    return (
+      <div className={`${styles.card} ${styles.review}`}>
+        <span className={styles.inner}>
+          <span className={styles.photo}>
+            <CroppedImage src={image} crop={crop} />
+          </span>
+          <span className={styles.reviewContent}>
+            <span className={`${styles.reviewLabel} label-md-regular`}>{name}</span>
+            <span className={styles.above}>
+              <ReviewSlider name={name} onPick={onReview} />
+            </span>
+          </span>
+        </span>
+        <button type="button" className={styles.cover} onClick={onClick} disabled={disabled} aria-label={name} />
+      </div>
+    );
+  }
+  if (complete) {
+    return (
+      // The card opens the recipe; the reset-button sits above it (a button can't hold another button).
+      <div className={`${styles.card} ${styles.complete}`}>
+        <span className={styles.inner}>
+          <span className={styles.photo}>
+            <CroppedImage src={image} crop={crop} />
+          </span>
+          <span className={`${styles.name} label-md-regular`}>
+            {name}
+            <img src={FEELING_ICON[feeling].src} alt="" width={FEELING_ICON[feeling].width} height={16} />
+            {onReset && <IconButton className={styles.above} icon="reset" size={16} label={`Review ${name} again`} onClick={onReset} />}
+          </span>
+        </span>
+        <button type="button" className={styles.cover} onClick={onClick} disabled={disabled} aria-label={`${name}, eaten`} />
+      </div>
+    );
+  }
   return (
     <button type="button" className={styles.card} onClick={onClick} disabled={disabled} aria-label={name}>
       <span className={styles.inner}>
         <span className={styles.photo}>
           <CroppedImage src={image} crop={crop} />
         </span>
-        <span className={`${styles.name} body-regular-16`}>{name}</span>
+        <span className={`${styles.name} body-regular-14`}>{name}</span>
       </span>
     </button>
   );

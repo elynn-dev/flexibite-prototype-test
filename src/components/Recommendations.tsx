@@ -3,7 +3,6 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { RECIPES } from '../data/recipes';
 import { CroppedImage } from './CroppedImage';
-import tileMore from '../assets/images/cucumber-sandwich-tall.jpg';
 import styles from './Recommendations.module.css';
 
 interface RecommendationsProps {
@@ -53,13 +52,13 @@ export function Recommendations({ onAddWithSuggestions, onEditPlans, onMoreIdeas
           </div>
           <div className={styles.tiles}>
             <button type="button" className={styles.tile} aria-label="Recommended meal">
-              <CroppedImage src={RECIPES['pineapple-fried-rice'].image} crop={RECIPES['pineapple-fried-rice'].cardCrop} />
+              <CroppedImage src={RECIPES['pineapple-fried-rice'].thumb} />
             </button>
             <button type="button" className={styles.tile} aria-label="Avocado Toast">
-              <CroppedImage src={RECIPES['avocado-toast'].image} crop={RECIPES['avocado-toast'].cardCrop} />
+              <CroppedImage src={RECIPES['avocado-toast'].thumb} />
             </button>
             <button type="button" className={`${styles.tile} ${styles.more}`} aria-label="More meal ideas" onClick={then(onMoreIdeas)}>
-              <CroppedImage src={tileMore} />
+              <CroppedImage src={RECIPES['cucumber-sandwich'].thumb} />
               <span>More</span>
             </button>
           </div>

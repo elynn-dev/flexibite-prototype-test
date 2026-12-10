@@ -5,45 +5,45 @@ import type { ReactNode } from 'react';
 import { Icon, type IconName } from '../../components/Icon';
 import { MealRow } from '../../components/MealRow';
 import { RECIPES } from '../../data/recipes';
-import { usePlannerDispatch } from '../../state/PlannerContext';
-import cucumberSandwich from '../../assets/images/cucumber-sandwich.jpg';
+import type { RecipeId } from '../../data/types';
+import { availability, mealIdeas, type Availability } from '../../data/history';
+import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { IdeasHeader } from './IdeasHeader';
 import styles from './Ideas.module.css';
 
-type Availability = 'available' | 'needs' | 'off';
-
-interface Idea {
-  name: string;
-  image: string;
-  availability: Availability;
-  /** Opens the recipe page when set. */
-  onOpen?: () => void;
-}
-
-/** Meal Ideas, "Picked for you" tab (Figma Meal Ideas-1). */
+/** Meal Ideas, "Picked for you" tab (Figma Meal Ideas-1): built from what's been eaten and how it was rated. */
 export function MealIdeasScreen() {
+  const state = usePlanner();
   const dispatch = usePlannerDispatch();
-  const avocado = RECIPES['avocado-toast'];
-  const chicken = RECIPES['baked-chicken-salad'];
-  const granola = RECIPES['granola-yogurt-bowl'];
-  const openAvocado = () => dispatch({ type: 'openRecipe', recipeId: 'avocado-toast', returnTo: 'ideas' });
+  const ideas = mealIdeas(state);
+  const card = (id: RecipeId) => (
+    <IdeaCard
+      key={id}
+      id={id}
+      availability={availability(state, id)}
+      onOpen={() => dispatch({ type: 'openRecipe', recipeId: id, returnTo: 'ideas' })}
+    />
+  );
 
   return (
     <section className={styles.screen} aria-label="Meal Ideas">
       <div className={styles.scroll}>
         <IdeasHeader active="picked" />
-        <IdeaSection icon="repeat" title="Go-to meal" subtitle="You choose this meal repeatedly">
-          <IdeaCard name={avocado.name} image={avocado.thumb} availability="available" onOpen={openAvocado} />
-          <IdeaCard name={chicken.name} image={chicken.thumb} availability="available" />
-        </IdeaSection>
-        <IdeaSection icon="heartSm" title="Enjoyed Meals" subtitle="You reviewed positively.">
-          <IdeaCard name={granola.name} image={granola.thumb} availability="needs" />
-          <IdeaCard name={chicken.name} image={chicken.thumb} availability="needs" />
-        </IdeaSection>
-        <IdeaSection icon="backOnIt" title="Back-on-it meal" subtitle="Often helps you get back on track">
-          <IdeaCard name="Cucumber Sandwich" image={cucumberSandwich} availability="off" />
-          <IdeaCard name={avocado.name} image={avocado.thumb} availability="available" />
-        </IdeaSection>
+        {ideas.goTo.length > 0 && (
+          <IdeaSection icon="repeat" title="Go-to meal" subtitle="You choose this meal repeatedly">
+            {ideas.goTo.map(card)}
+          </IdeaSection>
+        )}
+        {ideas.enjoyed.length > 0 && (
+          <IdeaSection icon="heartSm" title="Enjoyed Meals" subtitle="You reviewed positively.">
+            {ideas.enjoyed.map(card)}
+          </IdeaSection>
+        )}
+        {ideas.backOnIt.length > 0 && (
+          <IdeaSection icon="backOnIt" title="Back-on-it meal" subtitle="Often helps you get back on track">
+            {ideas.backOnIt.map(card)}
+          </IdeaSection>
+        )}
       </div>
     </section>
   );
@@ -59,18 +59,20 @@ function IdeaSection({ icon, title, subtitle, children }: { icon: IconName; titl
   );
 }
 
-function IdeaCard({ name, image, availability, onOpen }: Idea) {
+function IdeaCard({ id, availability: a, onOpen }: { id: RecipeId; availability: Availability; onOpen: () => void }) {
+  const { name, thumb } = RECIPES[id];
   const pill =
-    availability === 'available' ? (
+    a.kind === 'available' ? (
       <Chip type="default" label="Available" />
-    ) : availability === 'needs' ? (
-      <Chip type="outline" leftIcon={<Icon name="pantryNeeds" size={16} />} label="Needs" quantity="3+" />
+    ) : a.kind === 'needs' ? (
+      <Chip type="outline" leftIcon={<Icon name="pantryNeeds" size={16} />} label="Needs" quantity={String(a.missing)} />
     ) : (
       <Chip disabled label="Unavailable" />
     );
+  const label = a.kind === 'available' ? 'available' : a.kind === 'needs' ? `needs ${a.missing} ingredient${a.missing === 1 ? "" : "s"}` : 'unavailable';
   return (
     <div className={styles.card}>
-      <MealRow name={name} image={image} trailing={pill} onClick={onOpen ?? (() => {})} ariaLabel={`${name}, ${availability}`} />
+      <MealRow name={name} image={thumb} trailing={pill} onClick={onOpen} ariaLabel={`${name}, ${label}`} />
     </div>
   );
 }

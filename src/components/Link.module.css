@@ -88,24 +88,33 @@
   color: var(--text-disabled);
 }
 
-/* outline-bottom: underline only */
+/* outline-bottom: underline only (Figma link-small variant=outline-bottom). Default and focus sit on
+   Surface/default-secondary; hover, action and disabled have no fill. Focus: a 2px ring 2px outside. */
 .outline-bottom {
-  border-bottom: 1.4px solid var(--border-default);
+  border-bottom: 1.2px solid var(--border-default);
+  background: var(--surface-default-secondary);
   color: var(--text-default-secondary);
 }
 
 .outline-bottom:hover:not(:disabled) {
-  border-bottom-color: var(--border-action-hover);
-  color: var(--text-action-hover);
+  border-bottom-color: var(--border-hover);
+  background: none;
+  color: var(--text-hover);
 }
 
 .outline-bottom:active:not(:disabled),
 .outline-bottom.current {
   border-bottom-color: var(--border-action);
+  background: none;
   color: var(--text-action);
+}
+
+.outline-bottom:focus-visible {
+  outline-offset: 2px;
 }
 
 .outline-bottom:disabled {
   border-bottom-color: var(--border-disabled);
+  background: none;
   color: var(--text-disabled);
 }

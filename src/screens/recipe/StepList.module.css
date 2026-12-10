@@ -19,11 +19,12 @@
   gap: 8px;
   flex: none;
   width: 104px;
-  /* Figma image-container: 156px tall */
-  height: 156px;
+  /* Figma image-container: 156px tall; longer step text grows it downward, the picture keeps its size */
+  min-height: 156px;
 }
 
 .picture {
+  flex: none;
   width: 104px;
   height: 104px;
   /* Figma image styles Step1–Step4 */
@@ -78,7 +79,7 @@
 .lg .step {
   gap: 13.79px;
   width: 179.33px;
-  height: 269px;
+  min-height: 269px;
 }
 
 .lg .picture {

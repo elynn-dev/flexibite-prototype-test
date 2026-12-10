@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { CroppedImage } from '../../components/CroppedImage';
@@ -9,6 +9,14 @@ import { IngredientStock } from './IngredientStock';
 import { ServingSelect } from './ServingSelect';
 import { StepList } from './StepList';
 import styles from './RecipeBody.module.css';
+import { usePlanner } from '../../state/PlannerContext';
+import { pantryCount, sameIngredient } from '../../data/pantryUse';
+import { INGREDIENT_CATALOG } from '../../data/ingredients';
+import { recipeCategory } from '../../data/history';
+import { recipePhoto } from '../../data/recipes';
+import { IngredientSheet } from '../pantry/IngredientSheet';
+import { pantryItemFor } from '../pantry/pantryData';
+import { usePantryEdits } from '../pantry/usePantryEdits';
 
 interface RecipeBodyProps {
   recipe: Recipe;
@@ -32,10 +40,36 @@ interface RecipeBodyProps {
 }
 
 /** Recipe title, tags, photo, steps, ingredients and note (Figma card-detail). */
+/** Recipe ingredients show how much the pantry holds. */
 export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal' }: RecipeBodyProps) {
+  const state = usePlanner();
+  const { pantry } = state;
+  const category = recipeCategory(state, recipe.id);
+  const { saveItem, removeItem } = usePantryEdits();
+  // Phone recipe: tapping an ingredient opens its pantry sheet (the one already stored, or a new one).
+  const [openIng, setOpenIng] = useState<string | null>(null);
+  const canOpen = size === 'sm' && stockOrientation === 'horizontal';
+  const sheetItem = () => {
+    const stored = pantry.find((p) => sameIngredient(p.name, openIng!));
+    if (stored) return stored;
+    const c = INGREDIENT_CATALOG.find((x) => sameIngredient(x.name, openIng!));
+    return c ? pantryItemFor(c, pantry, 'fridge') : null;
+  };
+  const stock = (ing: Recipe['ingredients'][number]) => (
+    <IngredientStock
+      key={ing.id}
+      ingredient={ing}
+      servings={servings}
+      inPantry={pantryCount(pantry, ing.name)}
+      orientation={stockOrientation}
+      onOpen={canOpen ? () => setOpenIng(ing.name) : undefined}
+    />
+  );
   const lg = size === 'lg';
-  const firstRow = recipe.ingredients.slice(0, perRow);
-  const secondRow = recipe.ingredients.slice(perRow);
+  // Rows of at most perRow cards; the rest wrap to the next row. The add button ends the last row.
+  const rows: (typeof recipe.ingredients)[] = [];
+  for (let i = 0; i < recipe.ingredients.length; i += perRow) rows.push(recipe.ingredients.slice(i, i + perRow));
+  if (rows.length === 0) rows.push([]);
 
   return (
     <>
@@ -45,15 +79,22 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
             <h1 className={lg ? 'heading-h2' : 'heading-h4'}>{recipe.name}</h1>
             {titleAction && <span className={styles.titleAction}>{titleAction}</span>}
           </div>
-          {/* Figma recipe-info: the first chip is outlined, the others have no border */}
+          {/* Figma recipe-info: the meal-history tag is outlined (left out when there is none), time and kcal have no border */}
           <div className={styles.info}>
-            {recipe.info.map((t, i) => (
-              <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={i === 0 || lg ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
+            {category && <Chip type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={category} className={styles.infoChip} />}
+            {recipe.info.map((t) => (
+              <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={lg ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
             ))}
           </div>
         </div>
         <div className={styles.photo}>
-          {recipe.photo ? <CroppedImage src={recipe.photo.image} crop={recipe.photo.crop} alt={recipe.name} /> : <img src={recipe.image} alt={recipe.name} />}
+          {recipePhoto(recipe.id) ? (
+            <img src={recipePhoto(recipe.id)} alt={recipe.name} />
+          ) : recipe.photo ? (
+            <CroppedImage src={recipe.photo.image} crop={recipe.photo.crop} alt={recipe.name} />
+          ) : (
+            <img src={recipe.image} alt={recipe.name} />
+          )}
           {/* Uploading a photo isn't built yet: the button has no action */}
           <Button variant="outline" size="sm" className={styles.upload} aria-label="Upload a photo">
             <Icon name="plusUpload" size={lg ? 17.143 : 13.714} />
@@ -63,7 +104,8 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
 
       <div className={`${styles.sections} ${lg ? styles.lg : ''}`}>
         <section className={`${styles.section} ${styles.steps}`}>
-          <SectionHeader size={size} title="Steps" trailing={<Icon name="editSteps" size={lg ? 24 : 16} />} />
+          {/* Steps edit button hidden for now: trailing={<Icon name="editSteps" size={lg ? 24 : 16} />} */}
+          <SectionHeader size={size} title="Steps" />
           <StepList steps={recipe.steps} size={size} />
         </section>
 
@@ -73,19 +115,16 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
             <ServingSelect value={servings} onChange={onServings} />
             <div className={`${styles.pantry} hide-scrollbar`}>
               <div className={`${styles.pantryRows} ${stockOrientation === 'vertical' ? styles.verticalRows : ''}`}>
-                <div className={styles.pantryRow}>
-                  {firstRow.map((ing) => (
-                    <IngredientStock key={ing.id} ingredient={ing} servings={servings} orientation={stockOrientation} />
-                  ))}
-                </div>
-                <div className={styles.pantryRow}>
-                  {secondRow.map((ing) => (
-                    <IngredientStock key={ing.id} ingredient={ing} servings={servings} orientation={stockOrientation} />
-                  ))}
-                  <Button variant="default" className={styles.addIngredient} aria-label="Add ingredient" onClick={onAddIngredient}>
-                    <Icon name="plusWhite" size={20} />
-                  </Button>
-                </div>
+                {rows.map((row, r) => (
+                  <div key={r} className={styles.pantryRow}>
+                    {row.map(stock)}
+                    {r === rows.length - 1 && (
+                      <Button variant="default" className={styles.addIngredient} aria-label="Add ingredient" onClick={onAddIngredient}>
+                        <Icon name="plusWhite" size={20} />
+                      </Button>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -102,6 +141,16 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
           />
         </section>
       </div>
+      {openIng && (
+        <IngredientSheet
+          item={sheetItem()}
+          location={sheetItem()?.location ?? 'fridge'}
+          pantry={pantry}
+          onClose={() => setOpenIng(null)}
+          onSave={saveItem}
+          onDelete={removeItem}
+        />
+      )}
     </>
   );
 }

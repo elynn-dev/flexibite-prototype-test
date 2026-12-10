@@ -12,6 +12,7 @@ import deleteIcon from './delete.svg';
 import magicCreate from './magic-create.svg';
 import recipe from './recipe.svg';
 import arrowCircle from './arrow-circle.svg';
+import arrowUpCircle16 from './arrow-up-circle-16.svg';
 import arrowIndicator from './arrow-indicator.svg';
 import arrowLeft from './arrow-left.svg';
 import backCircle from './back-circle.svg';
@@ -55,6 +56,11 @@ import dots from './dots.svg';
 import editSteps from './edit-steps.svg';
 import edit from './edit.svg';
 import flame from './flame.svg';
+import feelingDefault from './feeling-default.svg';
+import feelingLove from './feeling-love.svg';
+import feelingDislike from './feeling-dislike.svg';
+import feelingLike from './feeling-like.svg';
+import sliderKnob from './slider-knob.svg';
 import heartCount from './heart-count.svg';
 import heartOutline from './heart-outline.svg';
 import heartSm from './heart-sm.svg';
@@ -122,6 +128,7 @@ export const icons = {
   monthlyCalendar,
   yearlyCalendar,
   arrowCircle,
+  arrowUpCircle16,
   arrowIndicator,
   arrowLeft,
   backCircle,
@@ -165,6 +172,11 @@ export const icons = {
   editSteps,
   edit,
   flame,
+  feelingDefault,
+  feelingLove,
+  feelingDislike,
+  feelingLike,
+  sliderKnob,
   heartCount,
   heartOutline,
   heartSm,

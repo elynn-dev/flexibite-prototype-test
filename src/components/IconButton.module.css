@@ -1,0 +1,37 @@
+.button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--icon-default-secondary);
+  cursor: pointer;
+}
+
+.icon {
+  display: block;
+  background-color: currentColor;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.button:hover:not(:disabled) {
+  color: var(--icon-action-hover);
+}
+
+.button:active:not(:disabled) {
+  color: var(--icon-action);
+}
+
+.button:disabled {
+  color: var(--icon-disabled);
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline: 1.5px solid var(--border-focus);
+  outline-offset: 3px;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PantryItem, PantryShelf, UsedIngredient } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { SHELVES } from './pantryData';
+import { applyToPantry } from '../../data/pantryUse';
 
 /** Pantry edits with a snack bar and Undo, shared by the phone Pantry and the web Pantry page. */
 export function usePantryEdits() {
@@ -38,7 +39,7 @@ export function usePantryEdits() {
 
   const applyUsed = (index: number) => {
     showSnack('1 ingredient removed');
-    dispatch({ type: 'setPantry', pantry, used: usedIngredients.filter((_, i) => i !== index) });
+    dispatch({ type: 'setPantry', pantry: applyToPantry(pantry, usedIngredients[index]), used: usedIngredients.filter((_, i) => i !== index) });
   };
 
   const saveItem = (next: PantryItem): 'added' | 'updated' | 'unchanged' => {

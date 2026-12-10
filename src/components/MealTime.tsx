@@ -6,9 +6,9 @@ import styles from './MealTime.module.css';
  * "sm" is the 6px dot under calendar days, "md" is the 12px shape next to labels,
  * "xs" is meal-time scaled to 12px as on the web calendar's meal-card (type=card-cell).
  */
-export function MealMarker({ meal, size = 'sm' }: { meal: MealTime; size?: 'xs' | 'sm' | 'md' }) {
+export function MealMarker({ meal, size = 'sm', complete }: { meal: MealTime; size?: 'xs' | 'sm' | 'md'; /** Figma state=complete: Icon/disabled grey. */ complete?: boolean }) {
   return (
-    <span className={`${styles.marker} ${styles[size]}`} aria-hidden="true">
+    <span className={`${styles.marker} ${styles[size]} ${complete ? styles.complete : ''}`} aria-hidden="true">
       <i className={styles[meal]} />
     </span>
   );
@@ -24,5 +24,17 @@ export function MealTimeLabel({ meal, text, size = 'md', className }: { meal: Me
       <MealMarker meal={meal} size="md" />
       {text ?? MEAL_LABEL[meal]}
     </div>
+  );
+}
+
+/** Figma "meal-time" row (Property 1=planned | complete) in a calendar date: the day's markers, 2px in from
+ *  each side. Each marker is complete once that meal is eaten. */
+export function MealTimeRow({ meals }: { meals: { meal: MealTime; done?: boolean }[] }) {
+  return (
+    <span className={styles.row}>
+      {meals.map((m) => (
+        <MealMarker key={m.meal} meal={m.meal} complete={m.done} />
+      ))}
+    </span>
   );
 }

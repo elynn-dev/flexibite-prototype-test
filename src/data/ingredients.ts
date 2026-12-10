@@ -14,29 +14,78 @@ import pumpkin from '../assets/ingredients/photos/pumpkin.jpg';
 import salt from '../assets/ingredients/photos/salt.jpg';
 import tomato from '../assets/ingredients/photos/tomato.jpg';
 
+// Photos for the newer ingredients, keyed by the recipe ingredient id (file name).
+const PHOTOS = import.meta.glob<string>('../assets/ingredients/photos/*.jpg', { eager: true, import: 'default' });
+
+/** Photo for a recipe ingredient id, e.g. 'olive-oil' or 'chicken-breast'. */
+export function ingredientPhoto(id: string): string | undefined {
+  return PHOTOS[`../assets/ingredients/photos/${id}.jpg`];
+}
+
+/** Photo for a pantry name ("Eggs", "Olive Oil"). */
+export function usedPhoto(name: string): string | undefined {
+  const id = name.trim().toLowerCase().replace(/\s+/g, '-');
+  return ingredientPhoto(id) ?? ingredientPhoto(id.replace(/s$/, ''));
+}
+
 export interface CatalogIngredient {
   name: string;
   image: string;
   unit: string;
 }
 
-/** Everything that can be added to the pantry, A–Z. */
-export const INGREDIENT_CATALOG: CatalogIngredient[] = (
-  [
-  { name: 'Avocado', image: avocado, unit: 'whole' },
-  { name: 'Apple', image: apple, unit: 'whole' },
-  { name: 'Banana', image: banana, unit: 'bunch' },
-  { name: 'Bread', image: bread, unit: 'whole' },
-  { name: 'Egg', image: egg, unit: 'whole' },
-  { name: 'Eggplant', image: eggplant, unit: 'whole' },
-  { name: 'Carrot', image: carrot, unit: 'whole' },
-  { name: 'Lemon', image: lemon, unit: 'whole' },
-  { name: 'Olive Oil', image: oliveOil, unit: 'tbs' },
-  { name: 'Onion', image: onion, unit: 'whole' },
-  { name: 'Pumpkin', image: pumpkin, unit: 'whole' },
-  { name: 'Salt', image: salt, unit: 'ts' },
-  { name: 'Tomato', image: tomato, unit: 'whole' },
-  ] as CatalogIngredient[]
-).sort((a, b) => a.name.localeCompare(b.name));
+/** Everything that can be added to the pantry, A–Z: one entry per photo in Figma's Ingredients section. */
+const CATALOG: [id: string, name: string, unit: string][] = [
+  ['almond', 'Almond', 'whole'],
+  ['apple', 'Apple', 'whole'],
+  ['avocado', 'Avocado', 'whole'],
+  ['banana', 'Banana', 'bunch'],
+  ['basil', 'Basil', 'cup'],
+  ['bell-pepper', 'Bell Pepper', 'whole'],
+  ['bell-tomato', 'Bell Tomato', 'whole'],
+  ['bread', 'Bread', 'whole'],
+  ['broccoli', 'Broccoli', 'whole'],
+  ['butter', 'Butter', 'tbs'],
+  ['carrot', 'Carrot', 'whole'],
+  ['chicken-breast', 'Chicken Breast', 'whole'],
+  ['cream', 'Cream', 'cup'],
+  ['cream-cheese', 'Cream Cheese', 'tbs'],
+  ['cucumber', 'Cucumber', 'whole'],
+  ['cumin', 'Cumin', 'ts'],
+  ['curry-powder', 'Curry Powder', 'tbs'],
+  ['egg', 'Egg', 'whole'],
+  ['eggplant', 'Eggplant', 'whole'],
+  ['gochujang', 'Gochujang', 'tbs'],
+  ['greek-yogurt', 'Greek Yogurt', 'whole'],
+  ['honey', 'Honey', 'tbs'],
+  ['kale', 'Kale', 'cup'],
+  ['lemon', 'Lemon', 'whole'],
+  ['milk', 'Milk', 'cup'],
+  ['mushroom', 'Mushroom', 'cup'],
+  ['olive-oil', 'Olive Oil', 'tbs'],
+  ['onion', 'Onion', 'whole'],
+  ['parmesan', 'Parmesan', 'tbs'],
+  ['parsley', 'Parsley', 'cup'],
+  ['pasta', 'Pasta', 'cup'],
+  ['pineapple', 'Pineapple', 'can'],
+  ['prawn', 'Prawn', 'cup'],
+  ['pumpkin', 'Pumpkin', 'whole'],
+  ['red-cabbage', 'Red Cabbage', 'cup'],
+  ['rice', 'Rice', 'cup'],
+  ['rolled-oats', 'Rolled Oats', 'cup'],
+  ['salt', 'Salt', 'ts'],
+  ['sesame-seeds', 'Sesame Seeds', 'ts'],
+  ['spinach', 'Spinach', 'cup'],
+  ['sugar', 'Sugar', 'ts'],
+  ['tomato', 'Tomato', 'whole'],
+  ['vegetable-oil', 'Vegetable Oil', 'tbs'],
+  ['white-bread', 'White Bread', 'whole'],
+];
+
+export const INGREDIENT_CATALOG: CatalogIngredient[] = CATALOG.map(([id, name, unit]) => ({
+  name,
+  unit,
+  image: ingredientPhoto(id) ?? '',
+}));
 
 export const INGREDIENT_PHOTO = { apple, avocado, banana, bread, carrot, egg, eggplant, lemon, oliveOil, onion, pumpkin, salt, tomato };

@@ -17,7 +17,7 @@ import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
 import { RecommendationRow } from './RecommendationRow';
 import { useMealDrag } from './useMealDrag';
-import { squareCrop, squareImage } from './webRecipes';
+import { squareImage } from './webRecipes';
 import styles from './MonthGrid.module.css';
 
 export interface DayMeal {
@@ -280,7 +280,6 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onOpe
                 layout="square"
                 label={RECIPES[drag.plan.recipeId].name}
                 image={squareImage(drag.plan.recipeId)}
-                crop={squareCrop(drag.plan.recipeId)}
                 className={styles.ghostTile}
               />
             )}

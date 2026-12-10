@@ -8,7 +8,7 @@ import { Book } from './Bookshelf';
 import { spineText } from './spineText';
 import { useShelfLoop } from './useShelfLoop';
 import type { MealDrag } from './useMealDrag';
-import { RECOMMENDED, squareCrop, squareImage, type ShelfRecipe } from './webRecipes';
+import { RECOMMENDED, squareImage, type ShelfRecipe } from './webRecipes';
 import styles from './RecommendationRow.module.css';
 
 /** Every list's recipes in one row, in menu order, each knowing its list. */
@@ -77,7 +77,6 @@ function RecipeBook({ book: index, plan, hover, open, ...book }: RecipeBookProps
         state={hover ? 'hover' : undefined}
         label={recipe.name}
         image={image}
-        crop={squareCrop(plan.recipeId)}
       />
     </Book>
   );

@@ -9,9 +9,9 @@ import {
 import { createPortal } from 'react-dom';
 import { Button } from '../../components/Button';
 import { CroppedImage } from '../../components/CroppedImage';
+import { DateCell } from '../../components/DateCell';
 import { Switch, OverlayHeader } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
-import { MealMarker } from '../../components/MealTime';
 import { RECIPES } from '../../data/recipes';
 import { MEAL_LABEL, type DayKey, type MealTime, type PlannedMeal, type PlanEntry } from '../../data/types';
 import {
@@ -50,6 +50,8 @@ const HINT: EditToast = { kind: 'hint', text: 'Drag a recipe onto a day' };
 /** Edit plans (Figma drag-1 … drag-6): move or copy meals by dragging them onto days. */
 export function EditScreen() {
   const { plans, selectedDay } = usePlanner();
+  // The plans when Edit opened, to tell which days changed on Done.
+  const [startPlans] = useState(plans);
   const dispatch = usePlannerDispatch();
   const meals = mealsOn(plans, selectedDay);
 
@@ -247,8 +249,11 @@ export function EditScreen() {
   };
 
   const finish = () => {
+    const days = [...new Set([...Object.keys(startPlans), ...Object.keys(plans)])].filter(
+      (day) => JSON.stringify(mealsOn(startPlans, day)) !== JSON.stringify(mealsOn(plans, day)),
+    );
     dispatch({ type: 'navigate', screen: 'home' });
-    dispatch({ type: 'showToast', toast: { kind: 'ok', text: 'Changes saved!', durationMs: 2200 } });
+    dispatch({ type: 'showToast', toast: { kind: 'ok', text: 'Changes saved!', durationMs: 2200, days } });
   };
 
   return (
@@ -266,8 +271,6 @@ export function EditScreen() {
               <Icon name="chevronLeft" size={16} />
             </button>
           </div>
-          {/* Figma calendar-base heading: the month view icon sits on the right (display only here). */}
-          <Icon name="viewToggle" size={32} />
         </div>
 
         <div className={styles.dates}>
@@ -282,34 +285,23 @@ export function EditScreen() {
                 {week.map((d) => {
                   const day = toKey(d);
                   const list = mealsOn(plans, day);
-                  const cls = [
-                    styles.day,
-                    d.getMonth() !== CALENDAR_MONTH && styles.outside,
-                    day === selectedDay && styles.selected,
-                    drag?.overDay === day && styles.over,
-                    landed === day && styles.landed,
-                  ]
-                    .filter(Boolean)
-                    .join(' ');
                   return (
-                    <button
+                    <DateCell
                       key={day}
-                      type="button"
                       data-day={day}
-                      className={cls}
+                      className={landed === day ? styles.landed : undefined}
+                      date={d.getDate()}
+                      today={day === TODAY}
+                      mode="edit"
+                      // The day being edited, or one a card is dragged over: Figma mode=edit state=action.
+                      picked={day === selectedDay || drag?.overDay === day}
+                      complete={list.length > 0 && list.every((p) => p.done)}
+                      outside={d.getMonth() !== CALENDAR_MONTH}
+                      meals={list}
+                      aria-pressed={undefined}
                       aria-label={`${longLabel(day)}, ${list.length} planned`}
                       onClick={() => onDayClick(day)}
-                    >
-                      <span>{d.getDate()}</span>
-                      {list.length > 0 && (
-                        <span className={styles.plan}>
-                          {list.map((p) => (
-                            <MealMarker key={p.meal} meal={p.meal} />
-                          ))}
-                        </span>
-                      )}
-                      {day === TODAY && <i className={styles.today} />}
-                    </button>
+                    />
                   );
                 })}
               </div>
@@ -351,7 +343,7 @@ export function EditScreen() {
                     onPointerCancel={onPointerUp(true)}
                     onClick={onCardKeyClick(p.meal)}
                   >
-                    <CroppedImage src={RECIPES[p.recipeId].image} crop={RECIPES[p.recipeId].cardCrop} />
+                    <CroppedImage src={RECIPES[p.recipeId].thumb} />
                   </button>
                 </div>
               ))
@@ -395,8 +387,7 @@ export function EditScreen() {
               <span className={`${styles.tip} label-xs-regular-upper`}>{shortLabel(drag.overDay)}</span>
             )}
             <CroppedImage
-              src={RECIPES[meals.find((p) => p.meal === drag.meal)?.recipeId ?? 'avocado-toast'].image}
-              crop={RECIPES[meals.find((p) => p.meal === drag.meal)?.recipeId ?? 'avocado-toast'].cardCrop}
+              src={RECIPES[meals.find((p) => p.meal === drag.meal)?.recipeId ?? 'avocado-toast'].thumb}
             />
           </div>,
           document.body,

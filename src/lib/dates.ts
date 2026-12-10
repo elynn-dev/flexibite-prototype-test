@@ -8,8 +8,9 @@ export const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Au
 export const CALENDAR_MONTH = 3; // April (0-based)
 export const CALENDAR_START = new Date(2026, 2, 29);
 export const CALENDAR_WEEKS = 5;
-/** The web page sets its own day (web.html), as Figma's web calendar underlines April 8. */
-export const TODAY: DayKey = document.documentElement.dataset.today ?? '2026-04-01';
+/** Today in the prototype: Tuesday, April 7 on the phone. The web page sets its own day (web.html):
+ *  April 8, as Figma's web calendar underlines it. */
+export const TODAY: DayKey = document.documentElement.dataset.today ?? '2026-04-07';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 

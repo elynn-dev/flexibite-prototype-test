@@ -77,3 +77,19 @@
   height: 20px;
   color: var(--neutral-600);
 }
+
+/* state=complete */
+.complete i {
+  background: var(--icon-disabled);
+}
+
+/* The "meal-time" row in a calendar date */
+.row {
+  display: flex;
+  height: 9px;
+  padding: 0 2px;
+}
+
+.row > * {
+  margin-top: -1px;
+}

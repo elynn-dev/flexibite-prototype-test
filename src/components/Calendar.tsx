@@ -9,8 +9,8 @@ import {
   toKey,
   weekIndexOf,
 } from '../lib/dates';
+import { DateCell } from './DateCell';
 import { Icon } from './Icon';
-import { MealMarker } from './MealTime';
 import styles from './Calendar.module.css';
 
 interface CalendarProps {
@@ -21,6 +21,8 @@ interface CalendarProps {
   expanded: boolean;
   weeklyView: boolean;
   mealsOn: (day: DayKey) => PlannedMeal[];
+  /** Days just changed in Edit plans: Figma "dates" mode=succeed. */
+  succeedDays?: DayKey[];
   onSelectDay: (day: DayKey) => void;
   onToggleExpanded: () => void;
   onToggleWeeklyView: () => void;
@@ -28,7 +30,7 @@ interface CalendarProps {
 
 /** Figma "calendar-base": month heading, weekday letters, the day grid and the disclosure arrow. */
 export function Calendar(props: CalendarProps) {
-  const { selectedDay, showSelection, expanded, weeklyView, mealsOn, onSelectDay } = props;
+  const { selectedDay, showSelection, expanded, weeklyView, mealsOn, onSelectDay, succeedDays = [] } = props;
   const weeks = calendarWeeks();
   const visible = expanded ? weeks : [weeks[weekIndexOf(selectedDay)]];
 
@@ -64,33 +66,19 @@ export function Calendar(props: CalendarProps) {
               {week.map((d) => {
                 const key = toKey(d);
                 const meals = mealsOn(key);
-                const cls = [
-                  styles.day,
-                  'label-xs-regular',
-                  d.getMonth() !== CALENDAR_MONTH && styles.outside,
-                  showSelection && key === selectedDay && styles.selected,
-                ]
-                  .filter(Boolean)
-                  .join(' ');
                 return (
-                  <button
+                  <DateCell
                     key={key}
-                    type="button"
-                    className={cls}
+                    date={d.getDate()}
+                    today={key === TODAY}
+                    selected={showSelection && key === selectedDay}
+                    mode={succeedDays.includes(key) ? 'succeed' : 'view'}
+                    complete={meals.length > 0 && meals.every((m) => m.done)}
+                    outside={d.getMonth() !== CALENDAR_MONTH}
+                    meals={meals}
                     aria-label={`${longLabel(key)}, ${meals.length} planned`}
-                    aria-pressed={showSelection && key === selectedDay}
                     onClick={() => onSelectDay(key)}
-                  >
-                    <span>{d.getDate()}</span>
-                    {meals.length > 0 && (
-                      <span className={styles.plan}>
-                        {meals.map((m) => (
-                          <MealMarker key={m.meal} meal={m.meal} />
-                        ))}
-                      </span>
-                    )}
-                    {key === TODAY && <i className={styles.today} />}
-                  </button>
+                  />
                 );
               })}
             </div>

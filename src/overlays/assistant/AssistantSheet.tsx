@@ -12,8 +12,6 @@ import { RECIPES } from '../../data/recipes';
 import type { DayKey, MealTime } from '../../data/types';
 import { TODAY, addDays, chipLabel, fromKey, toKey } from '../../lib/dates';
 import { usePlannerDispatch } from '../../state/PlannerContext';
-import avocadoToast from '../../assets/images/avocado-toast.jpg';
-import rainbowSalad from '../../assets/images/rainbow-salad.jpg';
 import prep1 from '../../assets/images/prep-1.jpg';
 import prep2 from '../../assets/images/prep-2.jpg';
 import prep3 from '../../assets/images/prep-3.jpg';
@@ -77,7 +75,7 @@ const LOREM = 'loram sumloram sumloram sumloram sumloram sum';
 const QUICK_DAYS: [string, DayKey][] = [
   ['Today', TODAY],
   ['Tomorrow', toKey(addDays(fromKey(TODAY), 1))],
-  ['This Saturday', toKey(addDays(fromKey(TODAY), 3))],
+  ['This Saturday', toKey(addDays(fromKey(TODAY), 6 - fromKey(TODAY).getDay()))],
 ];
 
 const PREP_STEPS: [string, string][] = [
@@ -215,14 +213,14 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
   const promptChip = (icon: IconName, text: string) => (
     <ListItem picked labelColor="#335c45" image={<Icon name={icon} size={39} />} label={text} />
   );
-  const mealChip = <ListItem picked labelColor="var(--text-action)" image={avocadoToast} label="Avocado Toast" />;
+  const mealChip = <ListItem picked labelColor="var(--text-action)" image={RECIPES['avocado-toast'].thumb} label="Avocado Toast" />;
   // selected-date-1: Figma data-display (type=edit) with the meal photo, meal-time + date, and ×
   const dateChip = date && (
     <DataDisplay
       type="edit"
       picked
       className={styles.dateChip}
-      image={avocadoToast}
+      image={RECIPES['avocado-toast'].thumb}
       marker={<MealMarker meal={date.meal} size="md" />}
       label={chipLabel(date.day)}
       onRemove={removeDate}
@@ -361,8 +359,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
               {panel ? (
                 <div className={styles.webMeals}>
                   <SectionHeader size="lg" as="h3" titleStyle="label-xlg-medium" icon={<Icon name="pantry24" size={24} />} title="Based on your pantry" />
-                  <MealCard type="detail" name="Avocado Toast" image={avocadoToast} crop={RECIPES['avocado-toast'].cardCrop} description={LOREM} onClick={() => go('mealLoading')} />
-                  <MealCard type="detail" name="Rainbow Salad" image={rainbowSalad} description={LOREM} onClick={hint('Only Avocado Toast can be planned for now')} />
+                  <MealCard type="detail" name="Avocado Toast" image={RECIPES['avocado-toast'].thumb} description={LOREM} onClick={() => go('mealLoading')} />
+                  <MealCard type="detail" name="Rainbow Salad" image={RECIPES['rainbow-salad'].thumb} description={LOREM} onClick={hint('Only Avocado Toast can be planned for now')} />
                 </div>
               ) : (
               <>
@@ -372,7 +370,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
               </div>
               <div className={styles.meals}>
                 <button type="button" className={styles.meal} onClick={() => go('mealLoading')}>
-                  <img src={avocadoToast} alt="" />
+                  <img src={RECIPES['avocado-toast'].thumb} alt="" />
                   <span className={styles.mealText}>
                     <b>Avocado Toast</b>
                     <small>Easy to cook · 20min</small>
@@ -380,7 +378,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
                   </span>
                 </button>
                 <button type="button" className={styles.meal}>
-                  <img src={rainbowSalad} alt="" />
+                  <img src={RECIPES['rainbow-salad'].thumb} alt="" />
                   <span className={styles.mealText}>
                     <b>Rainbow Salad</b>
                     <small>Easy to cook · 20min</small>

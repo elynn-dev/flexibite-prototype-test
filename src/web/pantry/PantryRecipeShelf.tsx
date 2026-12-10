@@ -6,7 +6,7 @@ import { Book } from '../Bookshelf';
 import { spineText } from '../spineText';
 import { useShelfLoop } from '../useShelfLoop';
 import { Checklist, type Need } from '../Checklist';
-import { RECOMMENDED, squareCrop, squareImage } from '../webRecipes';
+import { RECOMMENDED, squareImage } from '../webRecipes';
 import styles from './PantryRecipeShelf.module.css';
 
 /** Figma "L3 · Pantry-storage": 7 recipes from the home's Enjoyed Meals, Avocado Toast facing out first,
@@ -48,7 +48,7 @@ function PantryMealCard({ recipeId, have, state }: PantryMealCardProps) {
     <div className={styles.card}>
       <div className={styles.imageContainer}>
         <span className={styles.image}>
-          <CroppedImage src={squareImage(recipeId)} crop={squareCrop(recipeId)} />
+          <CroppedImage src={squareImage(recipeId)} />
         </span>
         {state && <span className={state === 'hover' ? styles.multiplyHover : styles.multiplyAction} />}
         {state === 'hover' && <span className={styles.label}>{name}</span>}

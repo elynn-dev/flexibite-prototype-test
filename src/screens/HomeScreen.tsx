@@ -12,7 +12,7 @@ import { MainTabBar } from '../components/TabBar';
 import { ToastMessage } from '../components/ToastMessage';
 import { RECIPES, hasRecipePage } from '../data/recipes';
 import type { DayKey, PlannedMeal, RecipeId } from '../data/types';
-import { calendarWeeks, toKey, weekIndexOf, weeklyHeader } from '../lib/dates';
+import { TODAY, calendarWeeks, toKey, weekIndexOf, weeklyHeader } from '../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
 import { HomeRecipeList } from './HomeRecipeList';
@@ -59,6 +59,7 @@ export function HomeScreen() {
             expanded={state.calendarExpanded}
             weeklyView={state.weeklyView}
             mealsOn={(day) => mealsOn(state.plans, day)}
+            succeedDays={state.toast?.days}
             onSelectDay={selectDay}
             onToggleExpanded={() => dispatch({ type: 'toggleCalendarExpanded' })}
             onToggleWeeklyView={() => dispatch({ type: 'toggleWeeklyView' })}
@@ -81,6 +82,7 @@ export function HomeScreen() {
               onOpenRecipe={(recipeId) =>
                 hasRecipePage(recipeId) && dispatch({ type: 'openRecipe', recipeId, returnTo: 'home' })
               }
+              onSeeMore={() => dispatch({ type: 'navigate', screen: 'ideas' })}
             />
           ) : (
             <div className={styles.daily}>
@@ -90,8 +92,12 @@ export function HomeScreen() {
                   <MealCardMenu onEdit={editPlans(state.selectedDay)} onDelete={deletePlan(state.selectedDay, p)}>
                     <MealCard
                       name={RECIPES[p.recipeId].name}
-                      image={RECIPES[p.recipeId].image}
-                      crop={RECIPES[p.recipeId].cardCrop}
+                      image={RECIPES[p.recipeId].thumb}
+                      complete={p.done}
+                      review={!p.done && state.selectedDay < TODAY}
+                      onReview={(feeling) => dispatch({ type: 'reviewMeal', day: state.selectedDay, meal: p.meal, feeling })}
+                      feeling={p.feeling}
+                      onReset={() => dispatch({ type: 'resetReview', day: state.selectedDay, meal: p.meal })}
                       onClick={openRecipe(p)}
                     />
                   </MealCardMenu>
@@ -116,7 +122,7 @@ export function HomeScreen() {
   );
 }
 
-function EmptyDay({ onCreatePlan, onOpenRecipe }: { onCreatePlan: () => void; onOpenRecipe: (id: RecipeId) => void }) {
+function EmptyDay({ onCreatePlan, onOpenRecipe, onSeeMore }: { onCreatePlan: () => void; onOpenRecipe: (id: RecipeId) => void; onSeeMore: () => void }) {
   return (
     <div className={styles.empty}>
       {/* Figma "make-a-plan-link": link- medium, outline-all, with the Heading/H7 label */}
@@ -124,7 +130,7 @@ function EmptyDay({ onCreatePlan, onOpenRecipe }: { onCreatePlan: () => void; on
         <Icon name="magicAdd" size={20} />
         <span>Create a plan</span>
       </Link>
-      <HomeRecipeList onOpen={onOpenRecipe} />
+      <HomeRecipeList onOpen={onOpenRecipe} onSeeMore={onSeeMore} />
     </div>
   );
 }
@@ -151,8 +157,7 @@ function WeeklyColumns({ selectedDay, plans, onOpen, onDelete, onEdit }: WeeklyC
               <div className={styles.weekMeal} key={p.meal}>
                 <MealTimeLabel meal={p.meal} size="sm" />
                 <MealCardMenu vertical onEdit={onEdit(day)} onDelete={onDelete(day, p)}>
-                  <MealTile label={RECIPES[p.recipeId].name} image={RECIPES[p.recipeId].image}
-                    crop={RECIPES[p.recipeId].tallCrop} onClick={onOpen(p)} />
+                  <MealTile label={RECIPES[p.recipeId].name} image={RECIPES[p.recipeId].image} onClick={onOpen(p)} />
                 </MealCardMenu>
               </div>
             ))}
