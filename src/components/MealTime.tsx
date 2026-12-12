@@ -30,9 +30,14 @@ export function MealTimeLabel({ meal, text, size = 'md', className }: { meal: Me
 /** Figma "meal-time" row (Property 1=planned | complete) in a calendar date: the day's markers, 2px in from
  *  each side. Each marker is complete once that meal is eaten. */
 export function MealTimeRow({ meals }: { meals: { meal: MealTime; done?: boolean }[] }) {
+  // One marker per meal time, even with two dinners; complete once every meal at that time is eaten.
+  const times = [...new Set(meals.map((m) => m.meal))].map((meal) => ({
+    meal,
+    done: meals.filter((m) => m.meal === meal).every((m) => m.done),
+  }));
   return (
     <span className={styles.row}>
-      {meals.map((m) => (
+      {times.map((m) => (
         <MealMarker key={m.meal} meal={m.meal} complete={m.done} />
       ))}
     </span>

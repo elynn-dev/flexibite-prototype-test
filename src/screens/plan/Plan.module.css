@@ -1,4 +1,4 @@
-/* Shared by Choose dates, Plan builder and Plan summary. */
+/* Shared by Plan builder and Plan summary. */
 .screen {
   position: relative;
   height: 100%;
@@ -10,164 +10,6 @@
   height: 100%;
   overflow-y: auto;
   padding-bottom: 150px;
-}
-
-.upper {
-  gap: 8px;
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
-/* ---- Choose dates ---- */
-/* Figma Choosing dates-2…5: same calendar-base as Edit, under a 96px overlay header */
-.titleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 80px;
-  padding: 0 var(--space-page);
-}
-
-.title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-default-secondary);
-}
-
-/* dates-container: 16px top, 24px weekday row, 14px gap */
-.weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 36px);
-  justify-content: space-between;
-  align-items: center;
-  height: 24px;
-  margin: 16px var(--space-page) 0;
-  opacity: 0.5;
-}
-
-.weekdays span {
-  text-align: center;
-  font: 400 10px/13px var(--font-body);
-  color: var(--text-heading);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(7, 36px);
-  justify-content: space-between;
-  row-gap: 8px;
-  margin: 14px var(--space-page) 0;
-}
-
-.gridDay {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 36px;
-  height: 36px;
-  padding: 4px 0 0;
-  border: 0;
-  border-radius: 2px;
-  background: var(--surface-page);
-  color: var(--text-default-secondary);
-  font: 400 10px/13px var(--font-body);
-  cursor: pointer;
-}
-
-.gridDay:hover {
-  background: var(--surface-action-hover-light);
-  color: var(--text-action-hover);
-}
-
-.outside {
-  color: var(--text-disabled);
-}
-
-.on,
-.on:hover {
-  background: var(--secondary-warm-light);
-  color: var(--text-action);
-}
-
-.today::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--surface-action);
-}
-
-.gridDay:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-.marks {
-  display: flex;
-  gap: 2px;
-}
-
-/* edit-part: 16px under the calendar + 10px gap, then a top line */
-.rule {
-  margin: 26px var(--space-page) 0;
-  border-top: 1px solid var(--neutral-400);
-}
-
-.selectedToggle {
-  margin: 24px var(--space-page) 0;
-}
-
-.dateRows {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin: 24px var(--space-page) 0;
-}
-
-/* Figma selected-meals: the day's checkbox (centred) 12px left of its box */
-.dateItem {
-  display: flex;
-  gap: 12px;
-}
-
-.dateCheck {
-  display: flex;
-  align-items: center;
-  flex: none;
-}
-
-/* meals box: 20 / 16 padding, 24px gap */
-.dateRow {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 20px 16px;
-  border-radius: 4px;
-  background: var(--surface-action-secondary);
-}
-
-.dateRowHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 32px;
-  font: 400 14px/16px var(--font-body);
-  letter-spacing: -0.14px;
-  color: var(--text-heading);
-}
-
-/* Figma meal-type-container: full-width .list-items rows, 12px apart */
-.typeList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 .dateChip button,
@@ -186,19 +28,6 @@
 .needChip button img {
   width: 20px;
   height: 20px;
-}
-
-/* Figma button-container: right-aligned, 10px apart, where the old Choose a meal button was */
-.chooseButtons {
-  position: absolute;
-  right: var(--space-page);
-  bottom: 36px;
-  display: flex;
-  gap: 10px;
-}
-
-.chooseRecipe:not(:disabled) {
-  box-shadow: 0 16px 27.2px 10px rgba(0, 0, 0, 0.1);
 }
 
 /* ---- Plan builder (Figma Choosing dates-6 / -7) ---- */
@@ -235,7 +64,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-action);
 }
@@ -263,7 +92,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-default-secondary);
 }
@@ -281,7 +110,7 @@
   width: 48px;
   height: 48px;
   overflow: hidden;
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 .summaryPicture img {
@@ -298,7 +127,7 @@
   height: 48px;
   padding: 8px 0;
   border-bottom: 0.703px solid var(--neutral-500);
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-dark-green);
 }
@@ -349,7 +178,7 @@
   border: 1px solid var(--border-action);
   border-radius: 30px;
   background: var(--surface-default-secondary);
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-action);
 }
@@ -361,13 +190,14 @@
 }
 
 .needChip em {
-  font: 500 14px/16px var(--font-body);
+  font: var(--type-label-md-medium);
+  letter-spacing: -0.14px;
   font-style: normal;
   color: var(--red-200);
 }
 
 .needChip small {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--neutral-500);
 }
 

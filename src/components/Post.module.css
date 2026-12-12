@@ -49,7 +49,7 @@
 
 /* Label/Md/Regular | Uppercase */
 .name {
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -58,7 +58,7 @@
 
 /* Label/Xs/Regular | Uppercase */
 .time {
-  font: 400 10px/14px var(--font-body);
+  font: var(--type-label-xs-regular-upper);
   text-transform: uppercase;
   white-space: nowrap;
   color: #929292;
@@ -101,7 +101,7 @@
   margin: 0;
   font: 400 15px/21px var(--font-body);
   letter-spacing: -0.15px;
-  color: #343231;
+  color: var(--text-default-secondary);
 }
 
 .engagement {
@@ -114,6 +114,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font: 400 10px/13px var(--font-body);
-  color: #696969;
+  font: var(--type-label-xs-regular);
+  color: var(--text-step);
 }

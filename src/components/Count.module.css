@@ -23,6 +23,6 @@
 /* count-16px type=outline: #EEE circle, 1px #343231 line inside, number in text/default-secondary */
 .outline {
   border: 1px solid var(--border-default);
-  background: #eee;
+  background: var(--neutral-200);
   color: var(--text-default-secondary);
 }

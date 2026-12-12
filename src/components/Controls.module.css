@@ -7,7 +7,7 @@
   padding: 0;
   border: 0;
   border-radius: 13px;
-  background: #cbc8c2;
+  background: var(--neutral-400);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -80,7 +80,8 @@
   height: 42px;
   padding: 0 16px;
   border-bottom: 1px solid var(--border-action);
-  font: 400 16px/21px var(--font-body);
+  font: var(--type-label-lg-regular);
+  letter-spacing: -0.16px;
   text-transform: uppercase;
 }
 
@@ -129,7 +130,7 @@
 
 .snackMessage {
   flex: 1;
-  font: 500 14px/16px var(--font-body);
+  font: var(--type-label-md-medium);
   letter-spacing: -0.14px;
 }
 
@@ -139,7 +140,7 @@
 }
 
 .snackDescription {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--text-placeholder);
 }
 

@@ -45,7 +45,7 @@
   min-height: 41px;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--border-default-secondary);
-  font: 400 14px/18px var(--font-body);
+  font: var(--type-body-regular-14);
   color: var(--text-action);
 }
 
@@ -60,7 +60,7 @@
   align-items: center;
   gap: 4px;
   height: 16px;
-  color: #1b1b1b;
+  color: var(--text-heading);
 }
 
 .quantity {
@@ -71,20 +71,20 @@
 
 /* Label/Md/Medium in red */
 .quantity b {
-  font: 500 14px/16px var(--font-body);
+  font: var(--type-label-md-medium);
   letter-spacing: -0.14px;
   color: var(--red-200);
 }
 
 /* Label/Md/Regular */
 .count {
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
 }
 
 /* a word instead of a number ("Plenty"): Label/Sm/Regular 12 */
 .count.word {
-  font: 400 12px/15px var(--font-body);
+  font: var(--type-label-sm-regular);
   letter-spacing: 0;
 }
 

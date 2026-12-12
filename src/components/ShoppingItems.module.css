@@ -53,16 +53,10 @@
   color: var(--text-action);
 }
 
-/* Figma Dropdown → select, closed .option */
+/* Figma select (close, outline): sized to its label (its open list sits over the items below) */
 .unit {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 8px 0 12px;
-  border: 1px solid var(--border-default);
-  background: var(--surface-default-secondary);
-  color: var(--border-default);
+  flex: none;
+  min-width: 0;
 }
 
 /* counter: − 1 + on the right, 12px apart, Label/Lg/Regular */
@@ -74,7 +68,8 @@
 
 .quantity > div {
   gap: 12px;
-  font: 400 16px/21px var(--font-body);
+  font: var(--type-label-lg-regular);
+  letter-spacing: -0.16px;
 }
 
 .off .name,

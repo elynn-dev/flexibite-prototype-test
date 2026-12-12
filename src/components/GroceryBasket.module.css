@@ -3,7 +3,7 @@
   flex: none;
   width: 42px;
   height: 42px;
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 .button {

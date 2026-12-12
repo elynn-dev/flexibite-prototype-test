@@ -9,25 +9,17 @@ import {
 import { createPortal } from 'react-dom';
 import { Button } from '../../components/Button';
 import { CroppedImage } from '../../components/CroppedImage';
-import { DateCell } from '../../components/DateCell';
+import { Calendar } from '../../components/Calendar';
 import { Switch, OverlayHeader } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
-import { RECIPES } from '../../data/recipes';
+import { Link } from '../../components/Link';
+import { RECIPES, hasRecipePage } from '../../data/recipes';
 import { MEAL_LABEL, type DayKey, type MealTime, type PlannedMeal, type PlanEntry } from '../../data/types';
-import {
-  CALENDAR_MONTH,
-  MONTH_SHORT,
-  TODAY,
-  WEEKDAY_LETTERS,
-  calendarDays,
-  calendarWeeks,
-  fromKey,
-  longLabel,
-  shortLabel,
-  toKey,
-} from '../../lib/dates';
+import { chipLabel, shortLabel } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { mealsOn } from '../../state/plannerReducer';
+import { useMealDrag } from '../../web/useMealDrag';
+import { HomeRecipeList, RecipeDragGhost } from '../HomeRecipeList';
 import { MealTimeSelect } from './MealTimeSelect';
 import { learn, suggestedDays, type History, type Suggestion } from './repeatPattern';
 import styles from './EditScreen.module.css';
@@ -37,8 +29,13 @@ type EditToast =
   | { kind: 'deleted'; text: string }
   | { kind: 'sugg'; text: string };
 
+/** A card on the selected day: its meal time and recipe (a day can have two dinners). */
+type PlanKey = string;
+const keyOf = (p: { meal: MealTime; recipeId: string }): PlanKey => `${p.meal}|${p.recipeId}`;
+const mealOf = (key: PlanKey) => key.split('|')[0] as MealTime;
+
 interface Drag {
-  meal: MealTime;
+  meal: PlanKey;
   x: number;
   y: number;
   overDay: DayKey | null;
@@ -47,15 +44,21 @@ interface Drag {
 
 const HINT: EditToast = { kind: 'hint', text: 'Drag a recipe onto a day' };
 
-/** Edit plans (Figma drag-1 … drag-6): move or copy meals by dragging them onto days. */
+/**
+ * Edit plans (Figma edit-1 … edit-3, drag-1 … drag-6): plan and edit on one screen. The calendar is
+ * calendar-base state=open with the recipe shelf: drag a recipe onto a day to plan it there, or on an
+ * empty day tap Recipe to search for one. Meals of the selected day can be moved or copied by dragging
+ * them onto days, given another meal time, or deleted.
+ */
 export function EditScreen() {
   const { plans, selectedDay } = usePlanner();
   // The plans when Edit opened, to tell which days changed on Done.
   const [startPlans] = useState(plans);
   const dispatch = usePlannerDispatch();
   const meals = mealsOn(plans, selectedDay);
+  const planOf = (key: PlanKey) => meals.find((p) => keyOf(p) === key);
 
-  const [picked, setPicked] = useState<MealTime | null>(null);
+  const [picked, setPicked] = useState<PlanKey | null>(null);
   const [keep, setKeep] = useState(true);
   const [history, setHistory] = useState<History>({});
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
@@ -70,8 +73,8 @@ export function EditScreen() {
 
   // What the toast goes back to after a short message.
   const restingToast = useCallback(
-    (s: Suggestion | null, p: MealTime | null): EditToast =>
-      s ? { kind: 'sugg', text: `${s.lead} · 4 weeks` } : p ? pickToast(p) : HINT,
+    (s: Suggestion | null, p: PlanKey | null): EditToast =>
+      s ? { kind: 'sugg', text: `${s.lead} · 4 weeks` } : p ? pickToast(mealOf(p)) : HINT,
     [],
   );
   const latest = useRef({ suggestion, picked });
@@ -89,22 +92,23 @@ export function EditScreen() {
 
   const select = (day: DayKey) => dispatch({ type: 'selectDay', day });
 
-  const place = (meal: MealTime, day: DayKey) => {
+  const place = (key: PlanKey, day: DayKey) => {
     const src = selectedDay;
-    const plan = meals.find((p) => p.meal === meal);
+    const plan = planOf(key);
     setPicked(null);
     setAdded(null);
     setDeleted(null);
     if (!plan) return;
-    if (mealsOn(plans, day).some((p) => p.meal === meal)) {
+    // Two different meals at the same time are fine; the same recipe twice is not.
+    if (mealsOn(plans, day).some((p) => keyOf(p) === key)) {
       select(day);
-      setToast({ kind: 'fail', text: `${MEAL_LABEL[meal]} is already on ${shortLabel(day)}` }, 2200);
+      setToast({ kind: 'fail', text: `It's already on ${shortLabel(day)}` }, 2200);
       return;
     }
-    dispatch({ type: 'addPlans', entries: [{ day, ...plan }] });
-    if (!keep && src !== day) dispatch({ type: 'removePlan', day: src, meal });
+    dispatch({ type: 'addPlans', entries: [{ day, meal: plan.meal, recipeId: plan.recipeId }] });
+    if (!keep && src !== day) dispatch({ type: 'removePlan', day: src, meal: plan.meal, recipeId: plan.recipeId });
     select(day);
-    const res = learn(history, meal, plan.recipeId, src, day);
+    const res = learn(history, plan.meal, plan.recipeId, src, day);
     setHistory(res.history);
     setSuggestion(res.suggestion);
     latest.current.suggestion = res.suggestion;
@@ -113,26 +117,48 @@ export function EditScreen() {
     setToast({ kind: 'ok', text: 'Plans added!' }, 1400);
   };
 
-  const remove = (meal: MealTime) => {
-    const plan = meals.find((p) => p.meal === meal);
+  // A recipe dragged from the shelf onto a day is planned there (Figma edit-3: PLAN ADDED).
+  const { drag: shelfDrag, startDrag } = useMealDrag((_, plan, day) => {
+    setPicked(null);
+    setAdded(null);
+    setDeleted(null);
+    select(day);
+    if (mealsOn(plans, day).some((p) => keyOf(p) === keyOf(plan))) {
+      setToast({ kind: 'fail', text: `It's already on ${shortLabel(day)}` }, 2200);
+      return;
+    }
+    dispatch({ type: 'addPlans', entries: [{ day, meal: plan.meal, recipeId: plan.recipeId }] });
+    setLanded(day);
+    setTimeout(() => setLanded(null), 500);
+    setToast({ kind: 'ok', text: 'Plan added' }, 1400);
+  });
+
+  /** Empty day (Figma edit-2): RECIPE opens the recipe search for that day. */
+  const findRecipe = () => {
+    dispatch({ type: 'startDraft', day: selectedDay });
+    dispatch({ type: 'navigate', screen: 'build' });
+  };
+
+  const remove = (key: PlanKey) => {
+    const plan = planOf(key);
     if (!plan) return;
     setPicked(null);
     setAdded(null);
     setSuggestion(null);
-    setHistory((h) => ({ ...h, [meal]: undefined }));
-    dispatch({ type: 'removePlan', day: selectedDay, meal });
+    setHistory((h) => ({ ...h, [plan.meal]: undefined }));
+    dispatch({ type: 'removePlan', day: selectedDay, meal: plan.meal, recipeId: plan.recipeId });
     setDeleted({ day: selectedDay, meal: plan });
     setToast({ kind: 'deleted', text: 'Plan deleted' });
   };
 
   /** The select above a card: move the plan to another meal time on the same day. */
   const changeMealTime = (plan: PlannedMeal, to: MealTime) => {
-    if (meals.some((p) => p.meal === to)) {
-      setToast({ kind: 'fail', text: `${MEAL_LABEL[to]} is already on ${shortLabel(selectedDay)}` }, 2200);
+    if (meals.some((p) => p.meal === to && p.recipeId === plan.recipeId)) {
+      setToast({ kind: 'fail', text: `It's already ${MEAL_LABEL[to].toLowerCase()} on ${shortLabel(selectedDay)}` }, 2200);
       return;
     }
     setPicked(null);
-    dispatch({ type: 'removePlan', day: selectedDay, meal: plan.meal });
+    dispatch({ type: 'removePlan', day: selectedDay, meal: plan.meal, recipeId: plan.recipeId });
     dispatch({ type: 'addPlans', entries: [{ day: selectedDay, meal: to, recipeId: plan.recipeId }] });
     setToast({ kind: 'ok', text: 'Changes saved!' }, 1400);
   };
@@ -154,7 +180,7 @@ export function EditScreen() {
     }
     if (!suggestion) return;
     const entries = suggestedDays(suggestion)
-      .filter((day) => !mealsOn(plans, day).some((p) => p.meal === suggestion.meal))
+      .filter((day) => !mealsOn(plans, day).some((p) => p.meal === suggestion.meal && p.recipeId === suggestion.recipeId))
       .map((day) => ({ day, meal: suggestion.meal, recipeId: suggestion.recipeId }));
     if (!entries.length) {
       setSuggestion(null);
@@ -167,20 +193,20 @@ export function EditScreen() {
   };
 
   const dismissSuggestion = () => {
-    added?.forEach((e) => dispatch({ type: 'removePlan', day: e.day, meal: e.meal }));
+    added?.forEach((e) => dispatch({ type: 'removePlan', day: e.day, meal: e.meal, recipeId: e.recipeId }));
     setAdded(null);
     setSuggestion(null);
-    setToast(picked ? pickToast(picked) : HINT);
+    setToast(picked ? pickToast(mealOf(picked)) : HINT);
   };
 
-  const togglePick = (meal: MealTime) => {
+  const togglePick = (meal: PlanKey) => {
     const next = picked === meal ? null : meal;
     setPicked(next);
-    setToast(next ? pickToast(next) : restingToast(suggestion, null));
+    setToast(next ? pickToast(mealOf(next)) : restingToast(suggestion, null));
   };
 
   // --- Dragging -------------------------------------------------------------
-  const start = useRef<{ x: number; y: number; meal: MealTime; id: number } | null>(null);
+  const start = useRef<{ x: number; y: number; meal: PlanKey; id: number } | null>(null);
 
   const hitTest = (x: number, y: number): Pick<Drag, 'overDay' | 'nearBin'> => {
     const r = binRef.current?.getBoundingClientRect();
@@ -190,7 +216,7 @@ export function EditScreen() {
     return { overDay: el?.dataset.day ?? null, nearBin: false };
   };
 
-  const onPointerDown = (meal: MealTime) => (e: ReactPointerEvent<HTMLButtonElement>) => {
+  const onPointerDown = (meal: PlanKey) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     start.current = { x: e.clientX, y: e.clientY, meal, id: e.pointerId };
     try {
@@ -229,7 +255,7 @@ export function EditScreen() {
   };
 
   // Keyboard: Enter/Space on a card picks it (pointer events don't fire for keyboard clicks).
-  const onCardKeyClick = (meal: MealTime) => (e: ReactMouseEvent) => {
+  const onCardKeyClick = (meal: PlanKey) => (e: ReactMouseEvent) => {
     if (e.detail === 0) togglePick(meal);
   };
 
@@ -241,73 +267,54 @@ export function EditScreen() {
     }
   };
 
-  const step = (delta: number) => {
-    const all = calendarDays();
-    const i = Math.max(0, Math.min(all.length - 1, all.indexOf(selectedDay) + delta));
-    select(all[i]);
-    setPicked(null);
-  };
+  const changedDays = [...new Set([...Object.keys(startPlans), ...Object.keys(plans)])].filter(
+    (day) => JSON.stringify(mealsOn(startPlans, day)) !== JSON.stringify(mealsOn(plans, day)),
+  );
+  // Figma edit-1 vs edit-2/3: "Keep on current day" only for a day that had meals when Edit opened.
+  const showKeep = mealsOn(startPlans, selectedDay).length > 0;
 
   const finish = () => {
-    const days = [...new Set([...Object.keys(startPlans), ...Object.keys(plans)])].filter(
-      (day) => JSON.stringify(mealsOn(startPlans, day)) !== JSON.stringify(mealsOn(plans, day)),
-    );
+    const days = changedDays;
     dispatch({ type: 'navigate', screen: 'home' });
-    dispatch({ type: 'showToast', toast: { kind: 'ok', text: 'Changes saved!', durationMs: 2200, days } });
+    // Figma calendar-base: "Plans added!" when Edit only added meals, "Changes saved!" when any meal
+    // was moved, changed or deleted.
+    const onlyAdded = days.every((day) =>
+      mealsOn(startPlans, day).every((p) =>
+        mealsOn(plans, day).some((q) => q.meal === p.meal && q.recipeId === p.recipeId),
+      ),
+    );
+    const text = onlyAdded ? 'Plans added!' : 'Changes saved!';
+    dispatch({ type: 'showToast', toast: { kind: 'ok', text, durationMs: 2200, days } });
   };
 
   return (
     <section className={styles.screen} aria-label="Edit plans">
-      <OverlayHeader onClose={() => dispatch({ type: 'navigate', screen: 'home' })} />
+      <OverlayHeader onClose={() => dispatch({ type: 'goHome' })} />
       <div className={styles.body}>
-        <div className={styles.heading}>
-          <div className={`${styles.monthDay} heading-h2`}>
-            <button type="button" className={styles.chev} aria-label="Previous day" onClick={() => step(-1)}>
-              <Icon name="chevronLeft" size={16} />
-            </button>
-            <span>{MONTH_SHORT[CALENDAR_MONTH]}</span>
-            <span>{fromKey(selectedDay).getDate()}</span>
-            <button type="button" className={`${styles.chev} ${styles.next}`} aria-label="Next day" onClick={() => step(1)}>
-              <Icon name="chevronLeft" size={16} />
-            </button>
-          </div>
-        </div>
-
-        <div className={styles.dates}>
-          <div className={styles.weekdays} aria-hidden="true">
-            {WEEKDAY_LETTERS.map((l, i) => (
-              <span key={i}>{l}</span>
-            ))}
-          </div>
-          <div className={styles.weeks}>
-            {calendarWeeks().map((week) => (
-              <div className={styles.week} key={toKey(week[0])}>
-                {week.map((d) => {
-                  const day = toKey(d);
-                  const list = mealsOn(plans, day);
-                  return (
-                    <DateCell
-                      key={day}
-                      data-day={day}
-                      className={landed === day ? styles.landed : undefined}
-                      date={d.getDate()}
-                      today={day === TODAY}
-                      mode="edit"
-                      // The day being edited, or one a card is dragged over: Figma mode=edit state=action.
-                      picked={day === selectedDay || drag?.overDay === day}
-                      complete={list.length > 0 && list.every((p) => p.done)}
-                      outside={d.getMonth() !== CALENDAR_MONTH}
-                      meals={list}
-                      aria-pressed={undefined}
-                      aria-label={`${longLabel(day)}, ${list.length} planned`}
-                      onClick={() => onDayClick(day)}
-                    />
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Figma calendar-edit → calendar-base: state=open, recipe-list on, disclosure button off */}
+        <Calendar
+          inline
+          editMode
+          selectedDay={selectedDay}
+          showSelection
+          expanded
+          weeklyView={false}
+          mealsOn={(day) => mealsOn(plans, day)}
+          dragOverDay={shelfDrag?.overDay ?? drag?.overDay}
+          cellClassName={(day) => (landed === day ? styles.landed : undefined)}
+          onSelectDay={onDayClick}
+          onToggleExpanded={() => {}}
+          onToggleWeeklyView={() => {}}
+          recipeList={
+            <HomeRecipeList
+              size="sm"
+              state="open"
+              drag={shelfDrag}
+              startDrag={startDrag}
+              onOpen={(recipeId) => hasRecipePage(recipeId) && dispatch({ type: 'openRecipe', recipeId, returnTo: 'edit' })}
+            />
+          }
+        />
 
         <div className={`${styles.toastSlot} ${toast.kind === 'sugg' ? styles.right : ''}`}>
           <ToastView
@@ -319,29 +326,33 @@ export function EditScreen() {
         </div>
 
         <div className={styles.editPart}>
+          <div className={`${styles.date} label-sm-regular`}>{chipLabel(selectedDay)}</div>
           <div className={styles.cards}>
             {meals.length === 0 ? (
-              <div className={styles.empty}>No recipes on {shortLabel(selectedDay)}. Tap another day.</div>
+              <Link variant="outline-all" className={styles.findRecipe} onClick={findRecipe}>
+                <Icon name="search" size={16} />
+                Recipe
+              </Link>
             ) : (
               meals.map((p) => (
-                <div className={styles.slot} key={p.meal}>
+                <div className={styles.slot} key={keyOf(p)}>
                   <MealTimeSelect value={p.meal} onChange={(m) => changeMealTime(p, m)} />
                   <button
                     type="button"
                     className={[
                       styles.card,
-                      picked === p.meal && styles.picked,
-                      drag?.meal === p.meal && styles.dim,
+                      picked === keyOf(p) && styles.picked,
+                      drag?.meal === keyOf(p) && styles.dim,
                     ]
                       .filter(Boolean)
                       .join(' ')}
                     aria-label={`${MEAL_LABEL[p.meal]} recipe. Drag onto a day, or press to pick it and then choose a day.`}
-                    aria-pressed={picked === p.meal}
-                    onPointerDown={onPointerDown(p.meal)}
+                    aria-pressed={picked === keyOf(p)}
+                    onPointerDown={onPointerDown(keyOf(p))}
                     onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp(false)}
                     onPointerCancel={onPointerUp(true)}
-                    onClick={onCardKeyClick(p.meal)}
+                    onClick={onCardKeyClick(keyOf(p))}
                   >
                     <CroppedImage src={RECIPES[p.recipeId].thumb} />
                   </button>
@@ -350,35 +361,39 @@ export function EditScreen() {
             )}
           </div>
 
-          <div className={styles.footer}>
-            <div className={styles.keep}>
-              <div>
-                <div className={styles.keepTitle}>Keep on current day</div>
-                <div className={styles.keepHint}>
-                  {keep ? 'Plan stays and is copied to the new days' : 'Plan moves to the new days'}
-                </div>
-              </div>
-              <Switch checked={keep} onChange={setKeep} label="Keep on current day" />
-            </div>
-            <div className={styles.foot}>
-              <Button variant="outline"
-                ref={binRef}
-                className={`${styles.bin} ${drag?.nearBin ? styles.binOver : ''}`}
-                aria-label="Delete plan. Drag a recipe here to remove it from this day."
-                onClick={() =>
-                  picked ? remove(picked) : setToast({ kind: 'hint', text: 'Drag a recipe onto the bin' }, 2000)
-                }
-              >
-                <Icon name="trash" size={20} />
-              </Button>
-              <button type="button" className={styles.done} onClick={finish}>
-                Done
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
+      <div className={styles.footer}>
+        {showKeep && (
+          <div className={styles.keep}>
+            <div>
+              <div className={`${styles.keepTitle} label-md-medium`}>Keep on current day</div>
+              <div className={`${styles.keepHint} label-xs-regular`}>
+                {keep ? 'Plan stays and is copied to the new days' : 'Plan moves to the new days'}
+              </div>
+            </div>
+            <Switch checked={keep} onChange={setKeep} label="Keep on current day" />
+          </div>
+        )}
+        <div className={styles.foot}>
+          <Button
+            variant="outline"
+            ref={binRef}
+            className={`${styles.bin} ${drag?.nearBin ? styles.binOver : ''}`}
+            aria-label="Delete plan. Drag a recipe here to remove it from this day."
+            onClick={() => (picked ? remove(picked) : setToast({ kind: 'hint', text: 'Drag a recipe onto the bin' }, 2000))}
+          >
+            <Icon name="trash" size={20} />
+          </Button>
+          {/* Figma edit-2: Done is disabled until something changed */}
+          <Button variant="default" className={styles.done} disabled={!changedDays.length} onClick={finish}>
+            Done
+          </Button>
+        </div>
+      </div>
+
+      <RecipeDragGhost drag={shelfDrag} />
       {drag &&
         createPortal(
           <div className={styles.ghost} style={{ left: drag.x, top: drag.y }}>
@@ -387,7 +402,7 @@ export function EditScreen() {
               <span className={`${styles.tip} label-xs-regular-upper`}>{shortLabel(drag.overDay)}</span>
             )}
             <CroppedImage
-              src={RECIPES[meals.find((p) => p.meal === drag.meal)?.recipeId ?? 'avocado-toast'].thumb}
+              src={RECIPES[planOf(drag.meal)?.recipeId ?? 'avocado-toast'].thumb}
             />
           </div>,
           document.body,

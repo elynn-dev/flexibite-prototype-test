@@ -34,3 +34,80 @@
   line-height: 14px;
   text-transform: uppercase;
 }
+
+/* Figma calendar-base → recipe-list: the shelf at 72 / 103 — spines 16 wide with 4.11 / 6.86 text,
+   the lists 1.13 apart, See more right-aligned in a 58px container (9.84px label, 31.47 tall, no arrow). */
+.sm {
+  --tile-size: 72px;
+  --spine-font: 400 4.113px/6.855px var(--font-body);
+  --spine-pad: 1.371px 2.742px;
+  /* Figma's row is 73.41 tall (the leaning spines' corners): 1.41 more than the cards */
+  margin-top: -8px;
+  margin-bottom: calc(-8px + 1.413px);
+}
+
+.sm .recipes {
+  gap: 1.132px;
+}
+
+/* Figma calendar-base state=close → recipe-list: the shelf (scrolling, clipped at the container),
+   then see-more-link-container: 58 wide, the 32px see-more at its right, centred, 1.13 apart */
+.closeRow {
+  display: flex;
+  align-items: center;
+  gap: 1.132px;
+}
+
+.closeRow .row {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0;
+  padding-right: 0;
+  /* The books take 286–293px as different ones turn out (their lean room changes), a few px more
+     than the row: let the last spine run into the see-more box's free space instead of clipping it. */
+  overflow: visible;
+}
+
+.seeMoreBox {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+  width: 58px;
+}
+
+/* Figma calendar-base state=open → recipe-list: the expand-shrink-button-container (58 wide, the
+   36px button at its left), then the shelf running off the phone's right edge, 1.132 apart */
+.openRow {
+  display: flex;
+  align-items: center;
+  gap: 1.132px;
+  margin-right: calc(-1 * var(--space-page));
+}
+
+.openRow .row {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.expandBox {
+  display: flex;
+  flex: none;
+  width: 58px;
+}
+
+/* A recipe being dragged onto a day */
+.ghost {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  transform: rotate(-3deg);
+}
+
+.ghostTile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}

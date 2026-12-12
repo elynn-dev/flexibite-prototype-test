@@ -1,5 +1,15 @@
 // Every icon in one place. To add one, drop the .svg in this folder and add an import + entry here.
 import bellOutline from './bell-outline.svg';
+import householdSize from './household-size.svg';
+import dietPreferences from './diet-preferences.svg';
+import dietPreferences16 from './diet-preferences-16.svg';
+import allergies from './allergies.svg';
+import measurementUnits from './measurement-units.svg';
+import arrowRight16 from './arrow-right-16.svg';
+import seeMoreArrow from './see-more-arrow.svg';
+import addInfo from './add-info.svg';
+import edit16 from './edit-16.svg';
+import arrowUpCircle20 from './arrow-up-circle-20.svg';
 import joinIn from './join-in.svg';
 import list from './list.svg';
 import monthlyCalendar from './monthly-calendar.svg';
@@ -56,11 +66,11 @@ import dots from './dots.svg';
 import editSteps from './edit-steps.svg';
 import edit from './edit.svg';
 import flame from './flame.svg';
-import feelingDefault from './feeling-default.svg';
-import feelingLove from './feeling-love.svg';
-import feelingDislike from './feeling-dislike.svg';
-import feelingLike from './feeling-like.svg';
-import sliderKnob from './slider-knob.svg';
+import faceAngry from './face-angry.svg';
+import faceSad from './face-sad.svg';
+import faceMeh from './face-meh.svg';
+import faceSmile from './face-smile.svg';
+import faceHappy from './face-happy.svg';
 import heartCount from './heart-count.svg';
 import heartOutline from './heart-outline.svg';
 import heartSm from './heart-sm.svg';
@@ -172,11 +182,11 @@ export const icons = {
   editSteps,
   edit,
   flame,
-  feelingDefault,
-  feelingLove,
-  feelingDislike,
-  feelingLike,
-  sliderKnob,
+  faceAngry,
+  faceSad,
+  faceMeh,
+  faceSmile,
+  faceHappy,
   heartCount,
   heartOutline,
   heartSm,
@@ -229,4 +239,14 @@ export const icons = {
   undo,
   viewToggleWeekly,
   viewToggle,
+  householdSize,
+  dietPreferences,
+  dietPreferences16,
+  allergies,
+  measurementUnits,
+  arrowRight16,
+  seeMoreArrow,
+  addInfo,
+  edit16,
+  arrowUpCircle20,
 };

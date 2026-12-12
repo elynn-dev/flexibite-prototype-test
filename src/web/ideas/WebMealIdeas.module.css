@@ -125,7 +125,7 @@
 /* sub-title: Label/Md/Regular, #84655C */
 .subtitle {
   margin: 0;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: #84655c;
 }
@@ -195,14 +195,14 @@
 
 /* Label/Xlg/Regular, black */
 .label {
-  font: 400 18px/24px var(--font-body);
+  font: var(--type-label-xlg-regular);
   letter-spacing: -0.18px;
   color: var(--text-action);
 }
 
 /* Label/Md/Regular: views in Neutral/500, hashtags in Info/200 */
 .detail {
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--neutral-500);
 }

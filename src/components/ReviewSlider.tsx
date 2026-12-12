@@ -1,73 +1,92 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { icons } from '../assets/icons';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Feeling } from '../data/types';
+import { RATINGS } from '../data/ratings';
 import styles from './ReviewSlider.module.css';
 
-/** Figma ".slider" statuses, left to right: where the knob sits, where its label starts, and the
- *  "feeling" icons (State=dislike / default / like, love is two like hearts). */
-const STOPS: { feeling: Feeling; label: string; knob: number; text: number; icons: string[] }[] = [
-  { feeling: 'dislike', label: "Didn't like it", knob: 35, text: 0, icons: [icons.feelingDislike] },
-  { feeling: 'default', label: 'Ok', knob: 74, text: 75, icons: [icons.feelingDefault] },
-  { feeling: 'like', label: 'Enjoyed it', knob: 145, text: 112, icons: [icons.feelingLike] },
-  { feeling: 'love', label: 'Loved it', knob: 195, text: 155, icons: [icons.feelingLike, icons.feelingLike] },
-];
-const KNOB = 18;
-/** The knob's travel: the 242px line less the knob. */
-const MAX = 242 - KNOB;
-
-const nearest = (x: number) =>
-  STOPS.reduce((best, s, i) => (Math.abs(s.knob - x) < Math.abs(STOPS[best].knob - x) ? i : best), 0);
-
-/** Where the label sits for a knob at `x`: at a stop, where Figma puts it; between stops, its offset from
- *  the knob blends from one stop's to the next, so the label rides along with the knob. */
-function labelLeft(x: number) {
-  const offset = (s: (typeof STOPS)[number]) => s.text - s.knob;
-  if (x <= STOPS[0].knob) return x + offset(STOPS[0]);
-  for (let i = 0; i < STOPS.length - 1; i++) {
-    const a = STOPS[i];
-    const b = STOPS[i + 1];
-    if (x <= b.knob) return x + offset(a) + ((x - a.knob) / (b.knob - a.knob)) * (offset(b) - offset(a));
-  }
-  return x + offset(STOPS[STOPS.length - 1]);
-}
+/** Figma ".slider" sizes: lg is a 238 × 10 track with 3px dots and an 18px handle (16px while pressed,
+ *  handle state=action); sm is 6px tall with 2px dots and a 14px handle, as wide as its card. */
+const SIZE = {
+  lg: { track: 10, dot: 3, handle: 18, pressed: 16, width: 238 },
+  sm: { track: 6, dot: 2, handle: 14, pressed: 12, width: 142 },
+};
+/** The dots sit 14px in from the left and 18px from the right (14 more inside a 4px shorter row). */
+const DOTS_LEFT = 14;
+const DOTS_RIGHT = 18;
+/** Figma's default: state=rate-3 (Okay). */
+const START = 2;
 
 interface ReviewSliderProps {
   name: string;
-  /** The knob was let go on a status (after it settles there). */
+  size?: 'lg' | 'sm';
+  /** While sliding and as it settles: the rating under the handle (the card shows it, Figma state=action);
+   *  null if the slide is cancelled. */
+  onSlide?: (feeling: Feeling | null) => void;
+  /** The handle was let go on a stop (after it settles there). */
   onPick?: (feeling: Feeling) => void;
 }
 
-/** Figma ".slider" (255 × 37): how the meal went, from Didn't like it to Loved it. Starts at Ok (status=default).
- *  The knob and its label follow the finger, the feeling changes to the nearest status as it goes, and on
- *  release the knob settles on that status (Figma: smart animate 0.3s ease-out). Arrow keys step, Enter picks. */
-export function ReviewSlider({ name, onPick }: ReviewSliderProps) {
-  const [stop, setStop] = useState(1);
-  /** The knob's left while dragging; null when it rests on its stop. */
-  const [dragX, setDragX] = useState<number | null>(null);
+/** Figma ".slider": five stops, Disliked to Love it!, starting at Okay. The handle follows the finger over a
+ *  Neutral/300 active track, the dot under it hides, and on release it settles on the nearest stop
+ *  (0.3s ease-out). Arrow keys step, Enter picks. */
+export function ReviewSlider({ name, size = 'lg', onSlide, onPick }: ReviewSliderProps) {
+  const s = SIZE[size];
   const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(s.width);
+  const [stop, setStop] = useState(START);
+  /** The handle's centre while dragging; null when it rests on its stop. */
+  const [dragX, setDragX] = useState<number | null>(null);
   const grab = useRef(0);
   const dragging = useRef(false);
-  const knobX = dragX ?? STOPS[stop].knob;
-  const current = STOPS[dragX === null ? stop : nearest(dragX)];
 
-  const xAt = (e: PointerEvent) =>
-    Math.min(MAX, Math.max(0, e.clientX - ref.current!.getBoundingClientRect().left - grab.current));
+  // sm fills its card, so the stops follow the measured width.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setWidth(el.clientWidth || s.width);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [s.width]);
+
+  const step = (width - DOTS_LEFT - DOTS_RIGHT - s.dot) / (RATINGS.length - 1);
+  const dotLeft = (i: number) => DOTS_LEFT + i * step;
+  const centreOf = (i: number) => dotLeft(i) + s.dot / 2;
+  const nearest = (x: number) => Math.max(0, Math.min(RATINGS.length - 1, Math.round((x - centreOf(0)) / step)));
+
+  const x = dragX ?? centreOf(stop);
+  const current = dragX === null ? stop : nearest(dragX);
+  const pressed = dragX !== null;
+  const handle = pressed ? s.pressed : s.handle;
+
+  const xAt = (e: PointerEvent) => {
+    const left = e.clientX - ref.current!.getBoundingClientRect().left - grab.current;
+    return Math.min(centreOf(RATINGS.length - 1), Math.max(centreOf(0), left));
+  };
 
   const pick = (i: number) => {
     setStop(i);
-    // Let the knob settle on its status before the card turns complete.
-    if (onPick) setTimeout(() => onPick(STOPS[i].feeling), 350);
+    // The rating stays shown on the picked stop while the handle settles, until the card turns complete.
+    onSlide?.(RATINGS[i].feeling);
+    if (onPick) setTimeout(() => onPick(RATINGS[i].feeling), 350);
   };
 
   const onDown = (e: PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     const left = e.clientX - ref.current!.getBoundingClientRect().left;
-    // Grabbing the knob keeps the finger where it took hold; pressing the line brings the knob's centre there.
-    grab.current = left >= knobX && left <= knobX + KNOB ? left - knobX : KNOB / 2;
+    // Grabbing the handle keeps the finger where it took hold; pressing the track brings the handle there.
+    grab.current = Math.abs(left - x) <= s.handle / 2 ? left - x : 0;
     dragging.current = true;
-    setDragX(xAt(e));
+    const nx = xAt(e);
+    setDragX(nx);
+    onSlide?.(RATINGS[nearest(nx)].feeling);
   };
-  const onMove = (e: PointerEvent) => dragging.current && setDragX(xAt(e));
+  const onMove = (e: PointerEvent) => {
+    if (!dragging.current) return;
+    const nx = xAt(e);
+    setDragX(nx);
+    onSlide?.(RATINGS[nearest(nx)].feeling);
+  };
   const onUp = (e: PointerEvent) => {
     if (!dragging.current) return;
     dragging.current = false;
@@ -77,6 +96,7 @@ export function ReviewSlider({ name, onPick }: ReviewSliderProps) {
   const onCancel = () => {
     dragging.current = false;
     setDragX(null);
+    onSlide?.(null);
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -84,39 +104,36 @@ export function ReviewSlider({ name, onPick }: ReviewSliderProps) {
       pick(stop);
       return;
     }
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
-    if (!step) return;
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (!d) return;
     e.preventDefault();
-    setStop((s) => Math.min(STOPS.length - 1, Math.max(0, s + step)));
+    setStop((i) => Math.min(RATINGS.length - 1, Math.max(0, i + d)));
   };
 
   return (
     <div
       ref={ref}
-      className={`${styles.slider} ${dragX !== null ? styles.dragging : ''}`}
+      className={`${styles.slider} ${styles[size]} ${pressed ? styles.dragging : ''}`}
+      style={{ '--track': `${s.track}px`, '--dot': `${s.dot}px` } as CSSProperties}
       role="slider"
       tabIndex={0}
       aria-label={`How was ${name}?`}
-      aria-valuemin={0}
-      aria-valuemax={STOPS.length - 1}
-      aria-valuenow={stop}
-      aria-valuetext={current.label}
+      aria-valuemin={1}
+      aria-valuemax={RATINGS.length}
+      aria-valuenow={current + 1}
+      aria-valuetext={RATINGS[current].label}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onCancel}
       onKeyDown={onKey}
     >
-      <span className={styles.text} style={{ left: Math.max(0, labelLeft(knobX)) }}>
-        <span className={styles.feeling} key={current.label}>
-          {current.icons.map((src, i) => (
-            <img key={i} src={src} alt="" width={16} height={16} />
-          ))}
-          <span className="label-xs-regular">{current.label}</span>
-        </span>
-      </span>
-      <span className={styles.track} />
-      <img className={styles.knob} src={icons.sliderKnob} alt="" width={KNOB} height={KNOB} style={{ left: knobX }} />
+      {/* active-track: up to the handle's left edge */}
+      <span className={styles.active} style={{ width: Math.max(0, x - handle / 2) }} />
+      {RATINGS.map((r, i) => (
+        <span key={r.feeling} className={styles.dot} style={{ left: dotLeft(i), opacity: i === current ? 0 : 1 }} />
+      ))}
+      <span className={styles.handle} style={{ left: x - handle / 2, width: handle, height: handle }} />
     </div>
   );
 }

@@ -14,7 +14,7 @@
   border: 1px solid var(--border-action);
   background: var(--surface-default-secondary);
   color: var(--icon-action);
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
@@ -22,6 +22,21 @@
 
 .item + .item {
   border-top: 0;
+}
+
+/* Figma .menu items: 4px corners. In a menu the stack shares them: top on the first, bottom on the last. */
+.item {
+  border-radius: 4px;
+}
+
+.item:not(:last-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.item + .item {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 .item:hover:not(:disabled) {
@@ -54,7 +69,7 @@
   border: 0;
   background: none;
   color: var(--neutral-500);
-  font: 400 14px/18px var(--font-display);
+  font: var(--type-body-regular-14-display);
   letter-spacing: 0.28px;
 }
 

@@ -1,0 +1,404 @@
+/* Figma Profile screens (mobile): Profile – Your month, Profile, Diet & preferences, Allergies. */
+.screen {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--surface-page);
+}
+
+.page {
+  padding: 0 var(--space-page) 48px;
+}
+
+.caption {
+  margin: 0;
+  color: var(--text-caption);
+}
+
+/* Chips used as buttons: no browser button look */
+.chipButton {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 33px;
+  background: none;
+  cursor: pointer;
+}
+
+.chipButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Chip hover (Figma chip state=hover): outline chips take the hover fill */
+.chipButton:hover > span[class*='outline'] {
+  background: var(--surface-action-hover-light);
+}
+
+/* ---------- Profile – Your month ---------- */
+
+/* personal details: 20 top, 48 bottom; picture, name container and the Setting chip 12 apart */
+.personal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0 48px;
+}
+
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  background: #dcc3a4;
+  object-fit: cover;
+}
+
+.nameContainer {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-default-secondary);
+}
+
+/* section-heading: a Neutral/300 line on top, 16 above the month, 48 under it */
+.monthHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 48px;
+  border-top: 1px solid var(--neutral-300);
+}
+
+/* month (instance at Heading/H3, 42 tall) */
+.month {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  font: var(--type-heading-h3);
+  color: var(--text-dark-green);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  color: var(--orange-150);
+}
+
+.statement {
+  margin: 0;
+  color: var(--text-default-secondary);
+}
+
+.statement em {
+  font-style: italic;
+  color: var(--orange-150);
+}
+
+.accent {
+  color: var(--orange-150);
+}
+
+/* Each part's box: 12 in, 24 above and below, 8px corners */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 12px;
+  border-radius: 8px;
+}
+
+/* coming-back → timeline (345 × 52, drawn as in Figma) */
+.timeline {
+  position: relative;
+  flex: none;
+  width: 345px;
+  height: 52px;
+}
+
+.line {
+  position: absolute;
+  top: 23.5px;
+  height: 1px;
+}
+
+.ring {
+  position: absolute;
+  top: 16.5px;
+  width: 15px;
+  height: 15px;
+}
+
+.dot {
+  position: absolute;
+  top: 20.5px;
+  width: 7px;
+  height: 7px;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  color: var(--text-caption);
+  white-space: nowrap;
+}
+
+.tick.back {
+  top: 36px;
+  color: var(--orange-150);
+}
+
+/* collection → gallery: 98px pieces wrapping 12 apart */
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.piece {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 98px;
+}
+
+.pieceName {
+  color: var(--text-default-secondary);
+}
+
+/* meal-card square sm: 4px corners */
+.tile {
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* recommendation-icon: the count in a 16px Neutral/300 circle */
+.times {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+  border-radius: 50%;
+  background: var(--neutral-300);
+  font: 400 11.2px/14.4px var(--font-body);
+  color: var(--orange-150);
+}
+
+/* comeback-meal: 24 under it; feature: the card and its placard 16 apart */
+.section:has(.feature) {
+  padding-bottom: 24px;
+}
+
+.box:has(.feature) {
+  padding: 0;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 24px 12px;
+}
+
+.placard {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-width: 0;
+  padding-left: 12px;
+}
+
+.placardText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-default-secondary);
+}
+
+.info {
+  color: var(--text-information);
+}
+
+/* link-small variant=default as placed here: 16 side padding, Label/Xs | Uppercase, the Button shadow */
+.cta {
+  padding: 0 16px;
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
+}
+
+/* rhythm */
+.rhythm {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rhythmTop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.week {
+  display: flex;
+  gap: 8px;
+}
+
+.day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* slot: 38px, 4px corners; a usual day is filled, with its count 6 from the bottom */
+.slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding-bottom: 6px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 4px;
+}
+
+.slot.usual {
+  border-color: var(--surface-default);
+  background: var(--surface-default);
+  color: var(--text-on-action);
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-default-secondary);
+}
+
+/* ---------- Profile (Preferences) ---------- */
+
+/* personal details: 76px picture, name (H5) and email, the edit pencil; 48 under it */
+.settingsPersonal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1px 0 48px;
+}
+
+.editButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* personalization-lists: 20px icon, label container 14 in and 16 above and below, a 0.3px line */
+.prefRow {
+  height: auto;
+  background: var(--surface-default-secondary);
+}
+
+.prefRow > span:last-child {
+  height: auto;
+  min-height: 64px;
+  padding: 16px 14px;
+  border-bottom: 0.3px solid var(--border-default-secondary);
+}
+
+.prefRow > span:last-child > span:first-child {
+  width: 20px;
+  height: 20px;
+}
+
+/* The select sits 12 in from its container */
+/* The select sits 12 in from its container and hugs its value */
+.prefSelect {
+  min-width: 0;
+  margin: 0 12px;
+}
+
+.prefSelect > button {
+  width: auto;
+  padding: 0 11px 0 15px;
+}
+
+.arrowButton {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 2.67px;
+  background: none;
+  cursor: pointer;
+}
+
+.arrowButton:focus-visible,
+.editButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+/* ---------- Diet & preferences / Allergies ---------- */
+
+.chipsPage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px var(--space-page) 48px;
+}
+
+.rowsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* sub-title: 12/16, #84655C */
+.subTitle {
+  margin: 0;
+  font: var(--type-body-sm-regular);
+  letter-spacing: -0.12px;
+  color: #84655c;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

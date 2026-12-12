@@ -18,7 +18,7 @@
 .picture {
   flex: none;
   overflow: hidden;
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 .picture img {
@@ -51,14 +51,14 @@
 /* Label/Md/Regular */
 .name {
   display: block;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
 }
 
 /* Label/Xs/Regular at 50% */
 .description {
   display: block;
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--text-default-secondary);
   opacity: 0.5;
 }

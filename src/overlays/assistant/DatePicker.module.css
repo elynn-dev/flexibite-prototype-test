@@ -22,7 +22,8 @@
   align-items: center;
   gap: 6px;
   height: 40px;
-  font: 400 36px/40px var(--font-display);
+  font: var(--type-heading-h4);
+  letter-spacing: 0.36px;
   color: var(--text-heading);
 }
 
@@ -35,7 +36,7 @@
 .weekdays {
   margin-top: 28px;
   text-align: center;
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--text-heading);
 }
 
@@ -50,7 +51,7 @@
   border: 0;
   background: none;
   color: var(--text-default-secondary);
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   cursor: pointer;
 }
 
@@ -99,7 +100,7 @@
   border: 1px solid var(--border-default);
   background: var(--surface-page);
   color: var(--text-action);
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   text-align: left;
   text-transform: uppercase;
   cursor: pointer;

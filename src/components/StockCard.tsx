@@ -1,4 +1,5 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { LEVEL_LABEL } from '../data/pantryUse';
 import type { PantryItem } from '../data/types';
 import styles from './StockCard.module.css';
 
@@ -16,7 +17,7 @@ interface StockCardProps {
 
 /** Figma Components → Card → stock (orientation=vertical, location=in-pantry; state = default, hover, action, focus). */
 export function StockCard({ item, size = 'sm', lifted, onPress, onOpen, onDelete, className }: StockCardProps) {
-  const amount = item.quantity < 0 ? 'plenty' : `${item.quantity} ${item.unit}`;
+  const amount = item.level ? LEVEL_LABEL[item.level] : `${item.quantity} ${item.unit}`;
   return (
     <div
       className={[styles.stock, size === 'lg' && styles.lg, lifted && styles.lifted, className].filter(Boolean).join(' ')}
@@ -31,8 +32,8 @@ export function StockCard({ item, size = 'sm', lifted, onPress, onOpen, onDelete
         </span>
         <span className={styles.stockName}>{item.name}</span>
         <span className={styles.stockQty}>
-          {item.quantity < 0 ? (
-            <b className={styles.plenty}>Plenty</b>
+          {item.level ? (
+            <b className={`${styles.plenty} ${item.level === 'out' ? styles.out : ''}`}>{LEVEL_LABEL[item.level]}</b>
           ) : (
             <>
               <b className={item.highlight ? styles.highlight : undefined}>{item.quantity}</b>

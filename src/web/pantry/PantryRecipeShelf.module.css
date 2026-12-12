@@ -29,7 +29,7 @@
   overflow: hidden;
   border-radius: 5.437px;
   /* Figma: white under the photo */
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 /* multiply: black 25% (hover) / 10% (action) */

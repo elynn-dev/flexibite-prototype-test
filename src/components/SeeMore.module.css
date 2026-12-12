@@ -1,0 +1,102 @@
+/* Figma see-more: link-small outline-all (radius 500, 1px Border/default, Surface/default-secondary) */
+.seeMore {
+  position: relative;
+  display: inline-flex;
+  /* Never squeezed by its box: the 72px hover pill grows out to the left */
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  /* state=default: 1 + 7 + the 16px arrow + 7 + 1 = 32 */
+  padding: 0 7px;
+  border: 1px solid var(--border-default);
+  border-radius: 500px;
+  background: var(--surface-default-secondary);
+  color: var(--text-default-secondary);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* The arrow and the label share the middle: one is folded to 0 wide while the other shows, so the
+   pill grows from the circle (to the left, its box holds the right edge) instead of swapping at once. */
+.icon,
+.label {
+  flex: none;
+  overflow: hidden;
+}
+
+.icon {
+  max-width: 16px;
+  color: var(--icon-default-secondary);
+}
+
+/* Calendar shelf (Figma Home): a quiet grey circle until hovered */
+.muted {
+  /* 32 wide: the 0.4px line draws as 0.5 on a 2× screen, so 0.5 + 7.5 + the 16px arrow + 7.5 + 0.5 */
+  padding: 0 7.5px;
+  border: 0.4px solid var(--border-disabled);
+  background: var(--neutral-200);
+}
+
+.muted .icon {
+  color: var(--neutral-500);
+}
+
+/* Label/Xs/Regular | Uppercase */
+.label {
+  max-width: 0;
+  opacity: 0;
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* state=hover: "See more", 12px padding (11 + the 1px border), no icon */
+.seeMore:hover,
+.seeMore:focus-visible {
+  /* 72 wide: 12 + the 48px label + 12 */
+  padding: 0 11px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-default-secondary);
+}
+
+.seeMore:hover .icon,
+.seeMore:focus-visible .icon {
+  max-width: 0;
+  opacity: 0;
+}
+
+.seeMore:hover .label,
+.seeMore:focus-visible .label {
+  max-width: 60px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seeMore {
+    transition:
+      padding 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out;
+  }
+
+  .icon,
+  .label {
+    transition:
+      max-width 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+      opacity 0.18s ease-out;
+  }
+
+  /* Opening: the arrow fades first, the label fades in once there's room. */
+  .seeMore:hover .label,
+  .seeMore:focus-visible .label {
+    transition:
+      max-width 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+      opacity 0.2s ease-out 0.08s;
+  }
+}
+
+.seeMore:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

@@ -18,14 +18,14 @@
   border: 0;
   outline: 0;
   background: none;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--icon-action);
 }
 
 /* Option: Label/Lg/Regular */
 .lg input {
-  font: 400 16px/21px var(--font-body);
+  font: var(--type-label-lg-regular);
   letter-spacing: -0.16px;
 }
 

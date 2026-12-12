@@ -1,18 +1,24 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { ExpandShrinkButton } from '../components/ExpandShrinkButton';
 import { TintIcon } from '../components/Icon';
 import { Link } from '../components/Link';
+import { SeeMore } from '../components/SeeMore';
 import { MealTile } from '../components/MealCard';
 import { RECIPES } from '../data/recipes';
-import type { RecipeId } from '../data/types';
+import type { PlannedMeal, RecipeId } from '../data/types';
+import { shortLabel } from '../lib/dates';
 import { Book } from '../web/Bookshelf';
 import { spineText } from '../web/spineText';
+import type { MealDrag } from '../web/useMealDrag';
 import { useShelfLoop } from '../web/useShelfLoop';
 import { RECOMMENDED, squareImage } from '../web/webRecipes';
 import styles from './HomeRecipeList.module.css';
 
-/** Figma meal-card type=shelf-main-home: spine 23 wide, front 103. */
-const SPINE = 23;
-const FRONT = 103;
+/** Figma meal-card type=shelf-main-home: spine 23 wide, front 103. In the calendar (calendar-base →
+ *  recipe-list) the same shelf is scaled to a 72px front and 16px spines. */
+const SIZES = { lg: { spine: 23, front: 103 }, sm: { spine: 16, front: 72 } };
+const SM_SCALE = 72 / 103;
 
 /** The book's turn (Bookshelf.module.css --turn). */
 const TURN_MS = 350;
@@ -37,6 +43,14 @@ interface HomeRecipeListProps {
   onOpen: (recipeId: RecipeId) => void;
   /** The "See more" link at the end of the row. */
   onSeeMore?: () => void;
+  /** sm: the calendar's recipe-list (72px front, no arrow on See more). */
+  size?: 'lg' | 'sm';
+  /** Figma calendar-base state: close ends the shelf with the "more" link; open puts the
+   *  expand-shrink-button before it instead (no link), which turns every recipe out and back. */
+  state?: 'close' | 'open';
+  /** Dragging a recipe onto a day (useMealDrag), as on the web. */
+  drag?: MealDrag | null;
+  startDrag?: (from: null, plan: PlannedMeal) => (e: PointerEvent<HTMLElement>) => void;
 }
 
 /** Figma Home (mobile) → plan-container → recipe-list: the web home's recipe-list without the menu or
@@ -44,12 +58,23 @@ interface HomeRecipeListProps {
  *  the next one turns from its spine to face out. As on the web, the one under the pointer faces out in
  *  its hover state (dimmed, with its name) and the loop holds still while the pointer is on the row. A
  *  tap on a spine turns it out; a tap on the one facing out opens it. */
-export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
+export function HomeRecipeList({ onOpen, onSeeMore, size = 'lg', state = 'close', drag, startDrag }: HomeRecipeListProps) {
+  const { spine: SPINE, front: FRONT } = SIZES[size];
+  const scale = size === 'sm' ? SM_SCALE : 1;
   const [hovered, setHovered] = useState<number | null>(null);
   const [inRow, setInRow] = useState(false);
   const mouse = useRef(false);
-  const [rest, setRest] = useShelfLoop(BOOKS.length, 0, inRow);
-  const front = hovered ?? rest;
+  // The expand-shrink-button (open state): every recipe faces out, upright (web L1 · Home-expand).
+  const [expandedRaw, setExpanded] = useState(false);
+  const expanded = state === 'open' && expandedRaw;
+  useEffect(() => {
+    if (state === 'close') setExpanded(false);
+  }, [state]);
+  // The recipe being dragged stays out while it's dragged.
+  const [pressed, setPressed] = useState<number | null>(null);
+  const dragged = drag?.from === null ? pressed : null;
+  const [rest, setRest] = useShelfLoop(BOOKS.length, 0, inRow || expanded || !!drag);
+  const front = dragged ?? hovered ?? rest;
 
   // The row is wider than the phone: it slides so the recipe facing out stays in view. It aims at where
   // that recipe will be once the turn is over: the one turning back folds to a spine (with its lean
@@ -62,7 +87,7 @@ export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
     const row = rowRef.current;
     const books = row ? [...row.querySelectorAll<HTMLElement>('[data-book]')] : [];
     const card = books[rest];
-    if (!row || !card) return;
+    if (!row || !card || expanded) return;
     const px = (el: HTMLElement, prop: string) => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
     let left = card.offsetLeft - px(card, 'margin-left');
     const back = books[prev];
@@ -89,7 +114,7 @@ export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
       if (t < 1) frame = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(frame);
-  }, [rest]);
+  }, [rest, SPINE, FRONT, expanded]);
 
   const book = (i: number) => {
     const { plan } = BOOKS[i];
@@ -104,18 +129,26 @@ export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
         frontWidth={FRONT}
         color={plan.color}
         textColor={plan.light ? 'var(--neutral-300)' : undefined}
-        tilt={plan.tilt ?? 0}
+        tilt={expanded ? 0 : (plan.tilt ?? 0)}
         spine={spineText(plan.last, plan.meal)}
-        front={i === front}
+        front={expanded || i === front}
+        dragged={dragged === i}
         label={recipe.name}
-        onEnter={() => mouse.current && setHovered(i)}
+        onEnter={() => mouse.current && !drag && setHovered(i)}
         onLeave={() => setHovered((h) => (h === i ? null : h))}
-        onClick={() => (i === front ? onOpen(plan.recipeId) : setRest(i))}
+        onClick={() => (expanded || i === front ? onOpen(plan.recipeId) : setRest(i))}
+        onPointerDown={
+          startDrag &&
+          ((e) => {
+            setPressed(i);
+            startDrag(null, { recipeId: plan.recipeId, meal: plan.meal })(e);
+          })
+        }
       >
         <MealTile
           layout="square"
           rounded
-          state={hovered === i ? 'hover' : undefined}
+          state={hovered === i && !drag ? 'hover' : undefined}
           label={recipe.name}
           image={squareImage(plan.recipeId)}
         />
@@ -125,13 +158,13 @@ export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
 
   // Figma: enjoyed-meals-container, then a "container" (no gap) holding back-on-it-meals and go-to-meals,
   // each with its own gap and nested container.
-  const lists: ReactNode[] = RECOMMENDED.map(({ label, gap, inner }, li) => {
+  const lists: ReactNode[] = RECOMMENDED.map(({ label, gap, openGap, inner }, li) => {
     const mine = BOOKS.flatMap((b, i) => (b.list === li ? [i] : []));
     const nested = inner ? mine.slice(0, inner.count) : [];
     return (
-      <div key={label} className={styles.list} style={{ gap }}>
+      <div key={label} className={styles.list} style={{ gap: (expanded ? openGap : gap) * scale }}>
         {inner && (
-          <div className={styles.list} style={{ gap: inner.gap }}>
+          <div className={styles.list} style={{ gap: (expanded ? inner.openGap : inner.gap) * scale }}>
             {nested.map(book)}
           </div>
         )}
@@ -141,9 +174,9 @@ export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
   });
   const [first, ...others] = lists;
 
-  return (
+  const shelf = (
     <div
-      className={`${styles.row} hide-scrollbar`}
+      className={`${styles.row} ${size === 'sm' ? styles.sm : ''} hide-scrollbar`}
       ref={rowRef}
       // A mouse only: on a touch screen a tap turns a spine out, the next tap opens it.
       onPointerOverCapture={(e) => {
@@ -157,16 +190,68 @@ export function HomeRecipeList({ onOpen, onSeeMore }: HomeRecipeListProps) {
     >
       <div className={styles.recipes}>
         {first}
-        <div className={styles.list}>{others}</div>
-        {/* Figma see-more-link-container: 18px in, holding link-small outline-bottom with an upper-case
-            label and the arrow-up-circle right icon */}
-        <div className={styles.seeMore}>
-          <Link variant="outline-bottom" className={styles.seeMoreLink} onClick={onSeeMore}>
-            <span>See more</span>
-            <TintIcon name="arrowUpCircle16" size={16} />
-          </Link>
+        <div className={styles.list} style={{ gap: expanded ? 2 * scale : 0 }}>
+          {others}
         </div>
+        {/* Figma see-more-link-container: 18px in, holding link-small outline-bottom with an upper-case
+            label and the arrow-up-circle right icon. (The calendar's shelf has its own, outside the row.) */}
+        {state === 'close' && size === 'lg' && (
+          <div className={styles.seeMore}>
+            <Link variant="outline-bottom" className={styles.seeMoreLink} onClick={onSeeMore}>
+              <span>See more</span>
+              <TintIcon name="arrowUpCircle16" size={16} />
+            </Link>
+          </div>
+        )}
       </div>
     </div>
+  );
+
+  if (state === 'close' && size === 'lg') return shelf;
+  // Figma calendar-base state=close → recipe-list: the shelf, then see-more-link-container (58 wide,
+  // the see-more button at its right), 1.13 apart. The container sits outside the scrolling row, so
+  // it stays put while the recipes turn.
+  if (state === 'close')
+    return (
+      <div className={styles.closeRow}>
+        {shelf}
+        <div className={styles.seeMoreBox}>
+          <SeeMore muted onClick={onSeeMore} />
+        </div>
+      </div>
+    );
+  // Figma calendar-base state=open → recipe-list: expand-shrink-button-container (58 wide, the button
+  // at its left), then the shelf, 1.13 apart.
+  return (
+    <div className={styles.openRow}>
+      <div className={styles.expandBox}>
+        <ExpandShrinkButton
+          state={expanded ? 'shrink' : 'expand'}
+          label={expanded ? 'Show spines' : 'Show all recipes'}
+          onClick={() => setExpanded((e) => !e)}
+        />
+      </div>
+      {shelf}
+    </div>
+  );
+}
+
+/** The recipe following the pointer while it's dragged onto a day (as on the web): the card at the
+ *  size it had in the row, tilted, with the day it's over (or "Drag to add") in its chip. */
+export function RecipeDragGhost({ drag }: { drag: MealDrag | null }) {
+  if (!drag) return null;
+  return createPortal(
+    <div className={styles.ghost} style={{ left: drag.x, top: drag.y, width: drag.width }}>
+      <MealTile
+        rounded
+        state="action"
+        chip={drag.overDay ? shortLabel(drag.overDay) : 'Drag to add'}
+        layout="square"
+        label={RECIPES[drag.plan.recipeId].name}
+        image={squareImage(drag.plan.recipeId)}
+        className={styles.ghostTile}
+      />
+    </div>,
+    document.body,
   );
 }

@@ -56,7 +56,7 @@ export function RecipeScreen({ recipeId }: { recipeId: RecipeId }) {
             variant="default"
             className={styles.dateButton}
             aria-label="Edit dates"
-            onClick={() => dispatch({ type: 'navigate', screen: planMode ? 'choose' : 'edit' })}
+            onClick={() => dispatch({ type: 'navigate', screen: 'edit' })}
           >
             <Icon name="calendar" size={20} />
           </Button>

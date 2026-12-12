@@ -39,7 +39,7 @@
 /* Heading/H3, text/heading */
 .title {
   margin: 0;
-  font: 400 39px/44px var(--font-display);
+  font: var(--type-heading-h3);
   text-transform: capitalize;
   white-space: nowrap;
   color: var(--text-action);
@@ -190,7 +190,7 @@ button.create {
   align-self: stretch;
   height: 112px;
   overflow: hidden;
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 .hero img {
@@ -203,7 +203,7 @@ button.create {
 /* Heading/H3, #343231 */
 .groupTitle {
   margin: 0;
-  font: 400 39px/44px var(--font-display);
+  font: var(--type-heading-h3);
   text-transform: capitalize;
   white-space: nowrap;
   color: var(--text-default-secondary);
@@ -232,7 +232,7 @@ button.create {
 .members {
   display: inline-flex;
   align-items: center;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-action);
 }
@@ -265,7 +265,7 @@ button.create {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 400 10px/14px var(--font-body);
+  font: var(--type-label-xs-regular-upper);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-default-secondary);
@@ -278,7 +278,7 @@ button.create {
   left: 298px;
   width: 26px;
   height: 26px;
-  font: 700 10px/14px var(--font-body);
+  font: var(--type-label-xs-bold-upper);
   text-align: center;
   padding-top: 11.5px;
   color: var(--text-default-secondary);
@@ -305,7 +305,7 @@ button.create {
 .feed {
   min-height: 560px;
   padding: 36px var(--space-page) 160px;
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 /* tool-bar container: select + search 12px apart on the left, create-post on the right */
@@ -377,15 +377,15 @@ button.create {
 }
 
 .checkInHead span {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   text-transform: uppercase;
-  color: #343231;
+  color: var(--text-default-secondary);
 }
 
 /* subtitle: Body/Regular 14, Text/caption */
 .question {
   margin: 0;
-  font: 400 14px/18px var(--font-body);
+  font: var(--type-body-regular-14);
   color: var(--text-caption);
 }
 
@@ -424,6 +424,6 @@ button.create {
 /* goal-hint: Label/Sm/Medium, Text/Information */
 .goalHint {
   margin: 0;
-  font: 500 12px/15px var(--font-body);
+  font: var(--type-label-sm-medium);
   color: var(--text-information);
 }

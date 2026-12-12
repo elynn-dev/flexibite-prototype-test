@@ -37,7 +37,7 @@
 
 .section h3 {
   margin: 0;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-action);
 }

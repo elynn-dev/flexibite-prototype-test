@@ -1,21 +1,38 @@
 import { RECIPES } from './recipes';
-import type { PantryItem, RecipeId, UsedIngredient } from './types';
+import { isCountedUnit } from './ingredients';
+import type { PantryItem, RecipeId, StockLevel, UsedIngredient } from './types';
 
 /** Pantry and recipe names differ a little ("Eggs" / "Egg"): compare without case or a plural s. */
 const key = (name: string) => name.trim().toLowerCase().replace(/s$/, '');
 export const sameIngredient = (a: string, b: string) => key(a) === key(b);
 
-/** How much of an ingredient the pantry holds: -1 when it's marked Plenty. */
-export function pantryCount(pantry: PantryItem[], name: string): number {
+/** What the pantry holds of an ingredient: a count, or a level for a staple. */
+export type Stock = number | StockLevel;
+
+export const LEVEL_LABEL: Record<StockLevel, string> = { plenty: 'Plenty', low: 'Low', out: 'Out' };
+const LEVEL_RANK: Record<StockLevel, number> = { out: 0, low: 1, plenty: 2 };
+
+/** How much of an ingredient the pantry holds. A staple (kept by level, or measured by the spoon or cup when
+ *  it isn't in the pantry at all) gives its level; anything else its count. */
+export function pantryStock(pantry: PantryItem[], name: string, unit = ''): Stock {
   const items = pantry.filter((p) => sameIngredient(p.name, name));
-  if (items.some((p) => p.quantity < 0)) return -1;
+  const levels = items.flatMap((p) => (p.level ? [p.level] : []));
+  if (levels.length) return levels.reduce((a, b) => (LEVEL_RANK[b] > LEVEL_RANK[a] ? b : a));
+  if (!items.length && !isCountedUnit(unit)) return 'out';
   return items.reduce((sum, p) => sum + p.quantity, 0);
 }
 
-/** What eating a meal takes from the pantry: the recipe's ingredients the pantry has a count of (Plenty is left alone). */
+/** None left: a count of 0, or a staple that's Out. */
+export const isOut = (s: Stock) => s === 0 || s === 'out';
+
+/** What eating a meal takes from the pantry: the recipe's ingredients the pantry has a count of
+ *  (staples kept by level are left alone: nobody measures what's left in a honey jar). */
 export function mealUse(pantry: PantryItem[], recipeId: RecipeId, servings: number): UsedIngredient[] {
   return RECIPES[recipeId].ingredients
-    .filter((i) => pantryCount(pantry, i.name) > 0)
+    .filter((i) => {
+      const s = pantryStock(pantry, i.name, i.unit);
+      return typeof s === 'number' && s > 0;
+    })
     .map((i) => ({
       name: pantry.find((p) => sameIngredient(p.name, i.name))!.name,
       quantity: Math.round(i.amount * servings * 100) / 100,

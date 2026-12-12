@@ -30,7 +30,7 @@
 }
 
 .sm .quantity {
-  font: 500 10px/13px var(--font-body);
+  font: var(--type-label-xs-medium);
 }
 
 .lg {
@@ -45,7 +45,7 @@
 
 .lg .label {
   /* Label/Md/Regular */
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
 }
 
@@ -90,7 +90,7 @@
 
 /* Option upperLabel: Label/Lg/Regular | Uppercase (16/21, no tracking) */
 .lg.upperLabel .label {
-  font: 400 16px/21px var(--font-body);
+  font: var(--type-label-lg-regular);
   letter-spacing: 0;
   text-transform: uppercase;
 }

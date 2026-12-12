@@ -42,9 +42,9 @@
   justify-content: space-between;
   align-items: flex-start;
   box-sizing: border-box;
-  padding: 2px 4px;
+  padding: var(--spine-pad, 2px 4px);
   overflow: hidden;
-  font: 400 6px/10px var(--font-body);
+  font: var(--spine-font, 400 6px/10px var(--font-body));
   color: var(--spine-text, var(--text-body));
   white-space: nowrap;
   background: var(--spine, var(--secondary-warm-light));
@@ -54,7 +54,7 @@
 }
 
 .spineLg {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
 }
 
 .metaData {

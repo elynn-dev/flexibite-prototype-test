@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="diet-preferences">
+<path id="Knife" d="M8.77201 14.4899H6.67404C5.90159 14.4899 5.27539 13.8637 5.27539 13.0912V6.7973C5.27539 5.25239 6.52778 4 8.07269 4H8.77201V14.4899ZM8.77201 14.4899V21.25" stroke-width="1.2" stroke="#343231"/>
+<path id="Fork outline and handle" d="M12.75 3V7.93243C12.75 9.5669 14.075 10.8919 15.7095 10.8919M15.7095 10.8919C17.3439 10.8919 18.6689 9.5669 18.6689 7.93243V3M15.7095 10.8919V21.25" stroke-width="1.2" stroke-linejoin="round" stroke="#343231"/>
+<path id="Fork center tine" d="M15.7095 3V7.93243" stroke-width="1.2" stroke-linejoin="round" stroke="#343231"/>
+</g>
+</svg>

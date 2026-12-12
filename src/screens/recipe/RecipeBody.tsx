@@ -10,7 +10,7 @@ import { ServingSelect } from './ServingSelect';
 import { StepList } from './StepList';
 import styles from './RecipeBody.module.css';
 import { usePlanner } from '../../state/PlannerContext';
-import { pantryCount, sameIngredient } from '../../data/pantryUse';
+import { pantryStock, sameIngredient } from '../../data/pantryUse';
 import { INGREDIENT_CATALOG } from '../../data/ingredients';
 import { recipeCategory } from '../../data/history';
 import { recipePhoto } from '../../data/recipes';
@@ -53,14 +53,17 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
     const stored = pantry.find((p) => sameIngredient(p.name, openIng!));
     if (stored) return stored;
     const c = INGREDIENT_CATALOG.find((x) => sameIngredient(x.name, openIng!));
-    return c ? pantryItemFor(c, pantry, 'fridge') : null;
+    if (!c) return null;
+    // Not in the pantry yet: a staple opens at Out, as its card says, until the user says otherwise.
+    const item = pantryItemFor(c, pantry, 'fridge');
+    return item.level ? { ...item, level: 'out' as const } : item;
   };
   const stock = (ing: Recipe['ingredients'][number]) => (
     <IngredientStock
       key={ing.id}
       ingredient={ing}
       servings={servings}
-      inPantry={pantryCount(pantry, ing.name)}
+      inPantry={pantryStock(pantry, ing.name, ing.unit)}
       orientation={stockOrientation}
       onOpen={canOpen ? () => setOpenIng(ing.name) : undefined}
     />

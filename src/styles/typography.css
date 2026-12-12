@@ -1,20 +1,58 @@
-/* Text styles from Figma. Use these classes instead of setting font sizes by hand. */
-.heading-h1 { font: 400 52px/63px var(--font-display); }
-.heading-h2 { font: 400 48px/56px var(--font-display); }
-.heading-h4 { font: 400 36px/40px var(--font-display); letter-spacing: 0.36px; }
-.heading-h5 { font: 400 28px/32px var(--font-display); letter-spacing: 0.28px; }
-.heading-h6 { font: 400 21px/25px var(--font-display); letter-spacing: 0.42px; }
+/* Text styles from Figma ([Design system] Meal planner → Text styles).
+ * Each style is a --type-* font token (use it in CSS modules: font: var(--type-label-md-regular)) and a class
+ * of the same name for markup. Letter-spacing is Figma's percentage worked out at that size. */
+:root {
+  --type-heading-h1: 400 52px/63px var(--font-display);
+  --type-heading-h2: 400 48px/56px var(--font-display);
+  --type-heading-h3: 400 39px/44px var(--font-display);
+  --type-heading-h4: 400 36px/40px var(--font-display);
+  --type-heading-h5: 400 28px/32px var(--font-display);
+  --type-heading-h6: 400 21px/25px var(--font-display);
+  --type-heading-h7: 400 18px/22px var(--font-display);
+  --type-label-xlg-medium: 500 18px/24px var(--font-body);
+  --type-label-xlg-regular: 400 18px/24px var(--font-body);
+  --type-label-lg-medium: 500 16px/21px var(--font-body);
+  --type-label-lg-regular: 400 16px/21px var(--font-body);
+  --type-label-md-regular: 400 14px/16px var(--font-body);
+  --type-label-md-medium: 500 14px/16px var(--font-body);
+  --type-label-sm-regular: 400 12px/15px var(--font-body);
+  --type-label-sm-medium: 500 12px/15px var(--font-body);
+  --type-label-xs-regular: 400 10px/13px var(--font-body);
+  --type-label-xs-medium: 500 10px/13px var(--font-body);
+  --type-label-xs-regular-upper: 400 10px/14px var(--font-body);
+  --type-label-xs-bold-upper: 700 10px/14px var(--font-body);
+  --type-body-regular-22: 500 22px/24px var(--font-body);
+  --type-body-regular-16: 400 16px/20px var(--font-body);
+  --type-body-regular-14: 400 14px/18px var(--font-body);
+  --type-body-regular-14-display: 400 14px/18px var(--font-display);
+  --type-body-sm-regular: 400 12px/16px var(--font-body);
+}
 
-.label-lg-medium { font: 500 16px/21px var(--font-body); letter-spacing: -0.16px; }
-.label-md-regular { font: 400 14px/16px var(--font-body); letter-spacing: -0.14px; }
-.label-md-regular-upper { font: 400 14px/16px var(--font-body); letter-spacing: -0.14px; text-transform: uppercase; }
-.label-sm-regular { font: 400 12px/15px var(--font-body); }
-.label-sm-medium { font: 500 12px/15px var(--font-body); }
-.label-xs-regular { font: 400 10px/13px var(--font-body); }
-.label-xs-regular-upper { font: 400 10px/14px var(--font-body); text-transform: uppercase; }
-.label-xs-bold-upper { font: 700 10px/14px var(--font-body); text-transform: uppercase; }
-.body-sm-regular { font: 400 12px/16px var(--font-body); letter-spacing: 0.12px; }
-.label-lg-regular { font: 400 16px/21px var(--font-body); letter-spacing: -0.16px; }
-.label-md-medium { font: 500 14px/16px var(--font-body); letter-spacing: -0.14px; }
-.body-regular-14 { font: 400 14px/18px var(--font-body); }
-.body-regular-16 { font: 400 16px/20px var(--font-body); }
+.heading-h1 { font: var(--type-heading-h1); }
+.heading-h2 { font: var(--type-heading-h2); }
+.heading-h3 { font: var(--type-heading-h3); }
+.heading-h4 { font: var(--type-heading-h4); letter-spacing: 0.36px; }
+.heading-h5 { font: var(--type-heading-h5); letter-spacing: 0.28px; }
+.heading-h6 { font: var(--type-heading-h6); letter-spacing: 0.42px; }
+.heading-h7 { font: var(--type-heading-h7); letter-spacing: 0.36px; }
+.label-xlg-medium { font: var(--type-label-xlg-medium); letter-spacing: -0.18px; }
+.label-xlg-regular { font: var(--type-label-xlg-regular); letter-spacing: -0.18px; }
+.label-lg-medium { font: var(--type-label-lg-medium); letter-spacing: -0.16px; }
+.label-lg-regular { font: var(--type-label-lg-regular); letter-spacing: -0.16px; }
+.label-md-regular { font: var(--type-label-md-regular); letter-spacing: -0.14px; }
+.label-md-medium { font: var(--type-label-md-medium); letter-spacing: -0.14px; }
+.label-sm-regular { font: var(--type-label-sm-regular); }
+.label-sm-medium { font: var(--type-label-sm-medium); }
+.label-xs-regular { font: var(--type-label-xs-regular); }
+.label-xs-medium { font: var(--type-label-xs-medium); }
+.label-xs-regular-upper { font: var(--type-label-xs-regular-upper); text-transform: uppercase; }
+.label-xs-bold-upper { font: var(--type-label-xs-bold-upper); text-transform: uppercase; }
+.body-regular-22 { font: var(--type-body-regular-22); }
+.body-regular-16 { font: var(--type-body-regular-16); }
+.body-regular-14 { font: var(--type-body-regular-14); }
+.body-regular-14-display { font: var(--type-body-regular-14-display); letter-spacing: 0.28px; }
+.body-sm-regular { font: var(--type-body-sm-regular); letter-spacing: 0.12px; }
+.label-md-regular-upper { font: var(--type-label-md-regular); letter-spacing: -0.14px; text-transform: uppercase; }
+.label-lg-regular-upper { font: var(--type-label-lg-regular); letter-spacing: -0.16px; text-transform: uppercase; }
+.label-xlg-regular-upper { font: var(--type-label-xlg-regular); letter-spacing: -0.18px; text-transform: uppercase; }
+.label-sm-regular-upper { font: var(--type-label-sm-regular); text-transform: uppercase; }

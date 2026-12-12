@@ -1,79 +1,131 @@
-/* Figma: select 98 × 36 (32px option + 4px bottom padding). */
+/* Figma Components → select, type=no-outline (98 wide above each Edit card; Figma 16022:28594).
+   close: one .option, 4px above and below a 16px row (24 + a 0.6px Neutral/300 line): the container
+   (16px meal shape, label, 4 apart) at the left, the chevron at the right.
+   open: the options hang under it with no outline, the Button shadow, the last one rounded 8 below. */
 .select {
   position: relative;
   width: 100%;
-  padding-bottom: 4px;
 }
 
-.option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 32px;
-  padding: 0 8px 0 0;
-  border: 0;
-  border-bottom: 1px solid var(--border-default);
-  background: var(--surface-default-secondary);
-  cursor: pointer;
-}
-
-.label {
-  font: 400 10px/14px var(--font-body);
-  text-transform: uppercase;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--border-default);
-}
-
-.option:hover {
-  background: var(--surface-hover);
-}
-
-.option:hover .label {
-  color: var(--neutral-600);
-}
-
-.option:focus-visible,
-.item:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-.list {
-  position: absolute;
-  top: 32px;
-  left: 0;
-  right: 0;
-  z-index: 5;
-  box-shadow: var(--shadow-card);
-}
-
+.option,
 .item {
   display: flex;
   align-items: center;
   gap: 4px;
   width: 100%;
-  height: 32px;
-  padding: 0 8px 0 0;
-  border: 1px solid var(--border-default);
-  border-top: 0;
+  border: 0;
+  border-bottom: 0.6px solid var(--neutral-300);
   background: var(--surface-default-secondary);
+  color: var(--icon-action);
   cursor: pointer;
 }
 
-.item:first-child {
-  border-top: 1px solid var(--border-default);
+.option {
+  gap: 6px;
+  padding: 4px 0;
 }
 
+/* Fills the option, so the chevron sits at the right */
+.container {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The meal shape in a 16px box (the 12px shape centred, as in Figma's 16px circle / square / triangle) */
+.shape {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Figma circle / square / triangle at 16: the 12px shape centred in 16 (the marker's own box is 20) */
+.shape > span {
+  width: 16px;
+  height: 16px;
+}
+
+/* Label/Xs/Regular | Uppercase (label-xs-regular-upper), Border/default */
+.label {
+  color: var(--border-default);
+  white-space: nowrap;
+}
+
+.list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  /* As wide as the select, or wider when a label needs it (BREAKFAST) */
+  min-width: 100%;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 0 8px 8px;
+  box-shadow: var(--shadow-button-large);
+}
+
+/* The open list's options: 8 left, 12 right */
+.item {
+  padding: 4px 12px 4px 8px;
+}
+
+.item:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+/* .option State=hover / focus */
+.option:hover,
 .item:hover {
   background: var(--surface-hover);
 }
 
-.item:hover .label {
-  color: var(--neutral-600);
+.item[aria-selected='true'] {
+  background: var(--surface-hover);
 }
 
-.item[aria-selected='true'] {
-  background: var(--surface-pressed);
+.option:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+/* Same opening as the other selects: the options unfold downwards from the trigger */
+@media (prefers-reduced-motion: no-preference) {
+  .list {
+    animation: unfold 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  .item {
+    animation: item-in 0.26s ease-out backwards;
+  }
+
+  .item:nth-child(2) {
+    animation-delay: 0.03s;
+  }
+
+  .item:nth-child(n + 3) {
+    animation-delay: 0.06s;
+  }
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 -60px 100% -60px);
+  }
+  to {
+    clip-path: inset(0 -60px -60px -60px);
+  }
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }

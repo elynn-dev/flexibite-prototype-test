@@ -71,8 +71,8 @@ export interface PlannedMeal {
   used?: UsedIngredient[];
 }
 
-/** Figma "feeling" State, from the review slider: Didn't like it, Ok, Enjoyed it, Loved it. */
-export type Feeling = 'dislike' | 'default' | 'like' | 'love';
+/** Figma "rating-label" state, from the review slider's five stops (rate-1 … rate-5): Disliked, Meh, Okay, Good, Love it!. */
+export type Feeling = 'disliked' | 'meh' | 'okay' | 'good' | 'love';
 
 export interface PlanEntry extends PlannedMeal {
   day: DayKey;
@@ -90,10 +90,15 @@ export type PantryLocation = 'storage' | 'fridge' | 'freezer';
 /** The shelf an ingredient sits on; each shelf is one row of cards in the pantry. */
 export type PantryShelf = 'Top' | 'Middle' | 'Bottom';
 
+/** How much is left of a staple that isn't counted (honey, oil, salt, rice…). */
+export type StockLevel = 'plenty' | 'low' | 'out';
+
 export interface PantryItem {
   name: string;
-  /** -1 means "Plenty" (no count is kept). */
+  /** How many, for things that are counted. Unused (0) when level is set. */
   quantity: number;
+  /** Set for staples: no count is kept, only Plenty / Low / Out. */
+  level?: StockLevel;
   unit: string;
   image: string;
   location: PantryLocation;

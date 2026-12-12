@@ -86,7 +86,7 @@
 
 /* Label/Xs/Regular | Uppercase */
 .rowHint {
-  font: 400 10px/14px var(--font-body);
+  font: var(--type-label-xs-regular-upper);
   text-transform: uppercase;
   color: var(--neutral-500);
 }
@@ -244,7 +244,7 @@
   align-self: stretch;
   min-width: 0;
   margin: 0;
-  font: 400 39px/44px var(--font-display);
+  font: var(--type-heading-h3);
   text-transform: capitalize;
   color: #454545;
 }
@@ -272,7 +272,7 @@
   padding: 11px 12px;
   border-top: 1px solid var(--border-default);
   border-bottom: 1px solid var(--border-default);
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   white-space: nowrap;
 }
 
@@ -286,7 +286,7 @@
 
 .nutrientUnit {
   padding-right: 16px;
-  color: #1b1b1b;
+  color: var(--text-heading);
 }
 
 .nutrientRest {
@@ -296,7 +296,7 @@
 }
 
 .nutrientKcal {
-  color: #1b1b1b;
+  color: var(--text-heading);
 }
 
 .nutrientMacros {
@@ -322,7 +322,7 @@
 
 /* Label/Lg/Regular */
 .storedIn > span {
-  font: 400 16px/21px var(--font-body);
+  font: var(--type-label-lg-regular);
   letter-spacing: -0.16px;
   color: var(--text-default-secondary);
 }
@@ -334,6 +334,9 @@
 
 /* Figma .Input → counter: the 276px counter (it draws its own line) and the 42px delete button */
 .quantityRow {
+  /* Above the sheet's Save footer, so the level select's options open over it */
+  position: relative;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -343,15 +346,26 @@
   width: 276px;
 }
 
-/* "Plenty" sits where the counter would, on the same 42px line */
-.plentyLabel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* A staple's level select sits where the counter would, as tall as the 42px bin beside it */
+.level,
+.level > button,
+.level > [role='listbox'] > button {
+  width: 100%;
   height: 42px;
-  border-bottom: 1px solid var(--border-action);
-  font: 400 16px/21px var(--font-body);
-  color: var(--text-action);
+}
+
+/* Half the 42px height: a pill whose corners ease smoothly into the open select's */
+.level > button[aria-expanded='false'] {
+  border-radius: 21px;
+}
+
+.level > [role='listbox'] {
+  top: 42px;
+}
+
+/* Label/Sm/Regular | Uppercase (12/15) on the taller select, closed and open */
+.level span {
+  font: var(--type-label-sm-regular);
 }
 
 /* Create an Ingredient: the empty picture area (#CFB8AF) */

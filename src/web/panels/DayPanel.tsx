@@ -89,7 +89,7 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
               {meals.map((m) => {
                 const recipe = RECIPES[m.recipeId];
                 return (
-                  <div className={styles.meal} key={m.meal}>
+                  <div className={styles.meal} key={`${m.meal}|${m.recipeId}`}>
                     <MealTimeLabel meal={m.meal} size="sm" />
                     <MealCard name={recipe.name} image={recipe.thumb} onClick={() => onOpenRecipe(m.recipeId)} />
                   </div>

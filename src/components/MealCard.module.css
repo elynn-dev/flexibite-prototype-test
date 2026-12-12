@@ -25,7 +25,7 @@
   height: 74px;
   flex: none;
   overflow: hidden;
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 
@@ -57,8 +57,9 @@
   color: var(--text-action);
 }
 
-/* type=review, state=complete: the pressed look kept, the name in Label/Md with a 7px gap to the heart
-   (2px above, 6px below, as the Figma label-container). */
+/* type=review, state=complete: the pressed look kept (Surface/action-secondary, "Button pressed"); the name
+   (160 wide) then, centred in the rest with 20px spare on the right, the rating face and the reset-button,
+   both 20px, 6px apart. */
 .complete .inner,
 .complete:hover .inner {
   background: var(--surface-action-secondary);
@@ -69,16 +70,33 @@
   mix-blend-mode: normal;
 }
 
-.complete .name,
-.complete:hover .name,
-.complete:active .name {
-  gap: 7px;
-  padding: 2px 0 6px;
+.completeContent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 255px;
+}
+
+.completeContent .name,
+.complete:hover .completeContent .name,
+.complete:active .completeContent .name {
+  flex: none;
+  width: 160px;
   color: var(--text-dark-green);
 }
 
-.complete .name img {
-  flex: none;
+.completeRating {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-right: 20px;
+}
+
+.completeFace img {
+  width: 20px;
+  height: 20px;
 }
 
 /* review and complete are boxes, not buttons: the cover fills them and opens the recipe */
@@ -111,32 +129,68 @@
   display: flex;
 }
 
-/* type=review: the name (2px above, 6px below) and the slider are centred in the 74px beside the photo.
-   Hover is Figma state=hover; there's no pressed look, the slider is the control. */
+/* type=review: centred beside the photo, the Label/Md name, 4px under it the rating-container: the
+   rating-label row (centred, 20px spare on the right) and 8px under it the slider.
+   state=hover is Surface/hover-light; state=action (sliding) Surface/action-secondary without the shadow. */
 .review {
   position: relative;
 }
 
-.review:active .inner {
-  background: var(--surface-action-hover-light);
-  box-shadow: var(--shadow-meal-card);
+.review:hover .inner {
+  background: var(--surface-hover-light);
 }
 
-.review:hover .reviewLabel {
-  color: var(--text-action-hover);
+.review:active .inner,
+.review.sliding .inner {
+  background: var(--surface-action-secondary);
+  box-shadow: none;
 }
 
 .reviewContent {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 4px;
   width: 255px;
 }
 
 .reviewLabel {
-  padding: 2px 0 6px;
+  width: 160px;
   color: var(--text-dark-green);
-  white-space: nowrap;
+}
+
+.ratingContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 14px;
+  padding-right: 20px;
+}
+
+/* The card draws its rating-label smaller: a 14px face and Label/Xs (10px) text */
+.ratingLabel img {
+  width: 14px;
+  height: 14px;
+}
+
+.ratingLabel > span {
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.hoverRating,
+.review:hover .prompt {
+  display: none;
+}
+
+.review:hover .hoverRating {
+  display: inline-flex;
 }
 
 .card:focus-visible {
@@ -221,6 +275,13 @@
   height: 20px;
 }
 
+/* recommendation-icon-container: top right, 4px padding */
+.badgeRight {
+  top: 4px;
+  right: 4px;
+  left: auto;
+}
+
 .caption {
   position: absolute;
   top: 78px;
@@ -229,7 +290,7 @@
   z-index: 1;
   padding: 0 8px;
   text-align: center;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-on-action-hover);
   opacity: 0;
@@ -257,8 +318,9 @@
   right: 0;
   z-index: 1;
   text-align: center;
-  font: 400 16px/21px var(--font-body);
-  color: #fff;
+  font: var(--type-label-lg-regular);
+  letter-spacing: -0.16px;
+  color: var(--text-on-action);
 }
 
 /* type=detail: page fill, no shadow; the text sits over a 0.703px Neutral/500 line, 12px top / bottom,
@@ -285,13 +347,13 @@
 }
 
 .detailName {
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-action);
 }
 
 .detailDescription {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--text-default-secondary);
   opacity: 0.5;
 }
@@ -308,8 +370,8 @@
 
 /* type=shelf-main-home, layout=square: 103px, 4px corners; the name scales with the card (14 / 16 at 103px) */
 .rounded {
-  width: 103px;
-  height: 103px;
+  width: var(--tile-size, 103px);
+  height: var(--tile-size, 103px);
   border-radius: 3.88%;
   container-type: inline-size;
 }

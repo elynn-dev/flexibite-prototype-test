@@ -40,7 +40,7 @@
 /* Figma header → usage-container: data-display type=transparent; the name in Label/Sm/Regular (12 / 15),
    the amount used in Text/information */
 .usedLabel {
-  font: 400 12px/15px var(--font-body);
+  font: var(--type-label-sm-regular);
   letter-spacing: 0;
 }
 

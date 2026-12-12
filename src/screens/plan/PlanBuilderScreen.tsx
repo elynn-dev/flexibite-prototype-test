@@ -61,13 +61,16 @@ export function PlanBuilderScreen() {
   return (
     <section className={styles.screen} aria-label="Plan builder">
       <div className={styles.scroll}>
-        <OverlayHeader onClose={() => dispatch({ type: 'navigate', screen: 'home' })} />
+        <OverlayHeader
+          onBack={() => dispatch({ type: 'navigate', screen: 'edit' })}
+          onClose={() => dispatch({ type: 'navigate', screen: 'home' })}
+        />
         <div className={styles.chipRow}>
           <Button
             variant="default"
             className={styles.calendarButton}
             aria-label="Edit dates"
-            onClick={() => dispatch({ type: 'navigate', screen: 'choose' })}
+            onClick={() => dispatch({ type: 'navigate', screen: 'edit' })}
           >
             <Icon name="calendar" size={20} />
           </Button>

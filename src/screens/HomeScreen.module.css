@@ -35,16 +35,19 @@
 
 /* Empty day */
 .empty {
-  /* Figma Home: plan-container starts 28px under the calendar. */
-  padding-top: 28px;
+  /* Figma Home: plan-container 16px under the calendar (the recipe-list now sits in the calendar). */
+  padding-top: 16px;
 }
 
 /* Heading/H7 label on the design-system Link */
 .empty .createPlan {
-  height: 44px;
+  /* Figma make-a-plan-link (17109:39209): 44 tall, 16 left / 20 right inside a 1px line drawn outside
+     (so 46 over all), 5.25 gap, DM Serif Display 16/18, 2% letter spacing */
+  height: 46px;
   gap: 5.25px;
-  font: 400 18px/22px var(--font-display);
-  letter-spacing: 0.36px;
+  padding: 0 20px 0 16px;
+  font: 400 16px/18px var(--font-display);
+  letter-spacing: 0.32px;
 }
 
 /* Weekly view */

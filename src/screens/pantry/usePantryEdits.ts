@@ -50,7 +50,7 @@ export function usePantryEdits() {
       return 'added';
     }
     const changed =
-      before.quantity !== next.quantity || before.location !== next.location || before.unit !== next.unit || before.shelf !== next.shelf;
+      before.quantity !== next.quantity || before.level !== next.level || before.location !== next.location || before.unit !== next.unit || before.shelf !== next.shelf;
     if (!changed) return 'unchanged';
     showSnack('1 items updated');
     dispatch({

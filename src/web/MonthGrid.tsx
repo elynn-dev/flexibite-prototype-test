@@ -11,7 +11,7 @@ import { MealCell } from '../components/MealCell';
 import { MonthDay } from '../components/MonthDay';
 import { SelectOptions } from '../components/Select';
 import { RECIPES } from '../data/recipes';
-import { MEAL_LABEL, MEAL_TIMES, type DayKey, type MealTime, type RecipeId } from '../data/types';
+import { MEAL_LABEL, MEAL_TIMES, type DayKey, type Feeling, type MealTime, type RecipeId } from '../data/types';
 import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, calendarWeeks, longLabel, shortLabel, toKey } from '../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
@@ -112,28 +112,31 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onOpe
       dispatch({ type: 'showToast', toast: { kind: 'fail', text: `${MEAL_LABEL[plan.meal]} is already on ${shortLabel(to)}`, durationMs: 2200 } });
       return;
     }
-    dispatch({ type: 'movePlan', from, to, meal: plan.meal });
+    dispatch({ type: 'movePlan', from, to, meal: plan.meal, recipeId: plan.recipeId });
     onMoved?.(from, to, plan.recipeId);
     land();
-  }, (from, plan) => dispatch({ type: 'deletePlan', day: from, meal: plan.meal }));
+  }, (from, plan) => dispatch({ type: 'deletePlan', day: from, meal: plan.meal, recipeId: plan.recipeId }));
   const layout = iconOnly ? 'icon' : 'horizontal';
 
   /** A day's planned meals, with the ones being picked in their place. */
   const cellsOn = (day: DayKey) => {
     const planned = mealsOn(plans, day);
-    return MEAL_TIMES.flatMap<{ meal: MealTime; recipeId: RecipeId | null; done?: boolean }>((meal) =>
+    return MEAL_TIMES.flatMap<{ meal: MealTime; recipeId: RecipeId | null; done?: boolean; feeling?: Feeling }>((meal) =>
       picks.some((p) => p.day === day && p.meal === meal) ? { meal, recipeId: null } : planned.filter((m) => m.meal === meal),
     );
   };
   // Day: 6px top, 36px date (12px more under today's line), the meals 4px apart, 16px bottom, 1px line.
   const weeks = calendarWeeks();
-  const mealHeight = (day: DayKey) => (iconOnly ? 24 : day < TODAY ? 26.4 : 25);
+  // A past meal waiting for its rating is the 70px card-cell-review (rating-label and slider); everything else is 25.
+  const mealHeight = (day: DayKey, m: { recipeId: RecipeId | null; done?: boolean }) =>
+    iconOnly ? 24 : day < TODAY && m.recipeId && !m.done ? 70 : 25;
   const dayHeight = Math.max(
     110,
     ...weeks.flat().map((d) => {
       const day = toKey(d);
-      const n = cellsOn(day).length;
-      return 6 + 36 + (n ? n * mealHeight(day) + (n - 1) * 4 + (day === TODAY && !iconOnly ? 12 : 0) : 0) + 16 + 1;
+      const cells = cellsOn(day);
+      const n = cells.length;
+      return 6 + 36 + (n ? cells.reduce((h, m) => h + mealHeight(day, m), 0) + (n - 1) * 4 + (day === TODAY && !iconOnly ? 12 : 0) : 0) + 16 + 1;
     }),
   );
 
@@ -214,10 +217,10 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onOpe
                         if (!m.recipeId) return <MealCell key={m.meal} meal={m.meal} label={`${MEAL_LABEL[m.meal]}, picked`} layout="icon" />;
                         const { recipeId } = m;
                         const recipe = RECIPES[recipeId];
-                        const dragged = drag?.from === day && drag.plan.meal === m.meal;
+                        const dragged = drag?.from === day && drag.plan.meal === m.meal && drag.plan.recipeId === recipeId;
                         return (
                           <div
-                            key={m.meal}
+                            key={`${m.meal}|${recipeId}`}
                             className={`${styles.card} ${dragged ? styles.dragged : ''}`}
                             onPointerDown={startDrag(day, { meal: m.meal, recipeId })}
                             onDragStart={(e) => e.preventDefault()}
@@ -228,8 +231,10 @@ export function MonthGrid({ selectedDays, openMeal, onOpenDay, onOpenMeal, onOpe
                               image={recipe.wide.image}
                               crop={recipe.wide.crop}
                               layout={layout}
-                              done={m.done}
-                              onDone={day < TODAY ? () => dispatch({ type: 'toggleDone', day, meal: m.meal }) : undefined}
+                              review={day < TODAY ? (m.done ? 'done' : 'pending') : undefined}
+                              feeling={m.feeling}
+                              onReview={(feeling) => dispatch({ type: 'reviewMeal', day, meal: m.meal, recipeId: m.recipeId ?? undefined, feeling })}
+                              onReset={() => dispatch({ type: 'resetReview', day, meal: m.meal, recipeId: m.recipeId ?? undefined })}
                               open={dragged || (openMeal?.day === day && openMeal.recipeId === recipeId)}
                               onClick={() => onOpenMeal(day, recipeId)}
                             />

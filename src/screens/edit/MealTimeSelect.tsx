@@ -9,7 +9,7 @@ interface MealTimeSelectProps {
   onChange: (meal: MealTime) => void;
 }
 
-/** Figma "select" above each Edit mode card: meal shape, meal time and a chevron; opens a list to change it. */
+/** Figma "select" (type=no-outline) above each Edit card: meal shape, meal time and a chevron; opens a list to change it. */
 export function MealTimeSelect({ value, onChange }: MealTimeSelectProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -36,8 +36,13 @@ export function MealTimeSelect({ value, onChange }: MealTimeSelectProps) {
         aria-label={`Meal time: ${MEAL_LABEL[value]}`}
         onClick={() => setOpen((o) => !o)}
       >
-        <MealMarker meal={value} size="md" />
-        <span className={styles.label}>{MEAL_LABEL[value]}</span>
+        {/* Figma .option container: the 16px meal shape and the label, 4 apart; the chevron at the far right */}
+        <span className={styles.container}>
+          <span className={styles.shape}>
+            <MealMarker meal={value} size="md" />
+          </span>
+          <span className={`${styles.label} label-xs-regular-upper`}>{MEAL_LABEL[value]}</span>
+        </span>
         <Icon name={open ? 'chevronUp' : 'chevronDown'} size={16} />
       </button>
       {open && (
@@ -54,8 +59,10 @@ export function MealTimeSelect({ value, onChange }: MealTimeSelectProps) {
                 if (m !== value) onChange(m);
               }}
             >
-              <MealMarker meal={m} size="md" />
-              <span className={styles.label}>{MEAL_LABEL[m]}</span>
+              <span className={styles.shape}>
+                <MealMarker meal={m} size="md" />
+              </span>
+              <span className={`${styles.label} label-xs-regular-upper`}>{MEAL_LABEL[m]}</span>
             </button>
           ))}
         </div>

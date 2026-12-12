@@ -93,7 +93,7 @@ export function YearGrid({ onOpenMonth, onMonthly }: YearGridProps) {
                             {meals.length > 0 && (
                               <div className={styles.meals}>
                                 {meals.map((m) => (
-                                  <MealCellYearly key={m.meal} meal={m.meal} label={RECIPES[m.recipeId].name} />
+                                  <MealCellYearly key={`${m.meal}|${m.recipeId}`} meal={m.meal} label={RECIPES[m.recipeId].name} />
                                 ))}
                               </div>
                             )}

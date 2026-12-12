@@ -47,7 +47,7 @@
 /* Body/Regular 14: DM Serif Display 14/18, 0.28 tracking. 8px under the image. */
 .stockName {
   margin-top: 8px;
-  font: 400 14px/18px var(--font-display);
+  font: var(--type-body-regular-14-display);
   letter-spacing: 0.28px;
   /* room for a name on two lines */
   min-height: 36px;
@@ -63,21 +63,26 @@
   min-height: 16px;
   margin-top: 6px;
   margin-bottom: 12px;
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--neutral-600);
   white-space: nowrap;
 }
 
 .stockQty b {
-  font: 500 14px/16px var(--font-body);
+  font: var(--type-label-md-medium);
   letter-spacing: -0.14px;
   color: var(--text-action);
 }
 
 /* "Plenty": Label/Xs/Regular, black. */
 .stockQty .plenty {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--text-action);
+}
+
+/* A staple that has run out: Text/error, so it reads as something to buy */
+.stockQty .out {
+  color: var(--text-error);
 }
 
 .stockQty .highlight {
@@ -129,7 +134,7 @@
 .lg .stockName {
   margin-top: 12px;
   min-height: 50px;
-  font: 400 21px/25px var(--font-display);
+  font: var(--type-heading-h6);
   letter-spacing: 0.42px;
   color: var(--text-default-secondary);
 }
@@ -140,13 +145,13 @@
   min-height: 24px;
   margin-top: 8px;
   margin-bottom: 24px;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
   color: var(--text-caption);
 }
 
 .lg .stockQty b {
-  font: 500 16px/21px var(--font-body);
+  font: var(--type-label-lg-medium);
   letter-spacing: -0.16px;
   color: var(--text-default-secondary);
 }

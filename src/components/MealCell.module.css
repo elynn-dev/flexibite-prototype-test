@@ -113,27 +113,92 @@
   color: var(--text-disabled);
 }
 
-/* state=complete: 26.4px tall, Surface/action-hover-light, no shadow, 14.4px checkbox 6px from the end */
+/* type=card-cell-review, state=complete: 25px tall, Neutral/200, no shadow; the name, and at the end the
+   13px rating face and the 13px reset-button, 6px apart */
 .wrap {
   position: relative;
   display: block;
 }
 
 .cell.complete.complete .labelRow {
-  height: 26.4px;
-  padding-right: 26.4px;
-  background: var(--surface-action-hover-light);
+  gap: 4px;
+  background: var(--neutral-200);
   box-shadow: none;
 }
 
-.check {
+.complete .label {
+  margin-left: 0;
+}
+
+.completeRating {
+  margin-left: 2px;
+}
+
+.resetSpace {
+  flex: none;
+  width: 13px;
+  margin-left: 2px;
+}
+
+.reset {
   position: absolute;
   top: 6px;
   right: 6px;
   display: flex;
 }
 
-.check button {
+/* type=card-cell-review, state=default: Surface/default-secondary, the card shadow, 6px padding (12px under);
+   the name, the rating-label row and the small slider, 10px apart. Hover only swaps the prompt for the rating. */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 6px 12px;
+  background: var(--surface-default-secondary);
+  box-shadow: var(--shadow-meal-card);
+}
+
+.reviewName {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 13px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reviewName .label {
+  flex: 0 1 auto;
+  margin-left: 0;
+}
+
+.reviewName:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 13px;
+}
+
+.hoverRating,
+.review:hover .prompt {
+  display: none;
+}
+
+.review:hover .hoverRating {
+  display: inline-flex;
+}
+
+.reviewSlider {
   display: flex;
 }
 

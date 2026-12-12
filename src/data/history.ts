@@ -1,7 +1,7 @@
 import type { DayKey, Feeling, RecipeId } from './types';
 import type { PlannerState } from '../state/plannerReducer';
 import { RECIPES } from './recipes';
-import { pantryCount } from './pantryUse';
+import { isOut, pantryStock } from './pantryUse';
 import { TODAY, addDays, fromKey, toKey } from '../lib/dates';
 
 /** One eaten meal and how it went. */
@@ -14,23 +14,23 @@ export interface Eaten {
 /** Meals eaten before the plan starts (March), so Meal Ideas has a history to learn from. */
 export const PAST_MEALS: Eaten[] = [
   { day: '2026-03-02', recipeId: 'cucumber-sandwich', feeling: 'love' },
-  { day: '2026-03-04', recipeId: 'avocado-toast', feeling: 'like' },
-  { day: '2026-03-06', recipeId: 'tomato-soup', feeling: 'dislike' },
-  { day: '2026-03-09', recipeId: 'baked-chicken-salad', feeling: 'like' },
+  { day: '2026-03-04', recipeId: 'avocado-toast', feeling: 'good' },
+  { day: '2026-03-06', recipeId: 'tomato-soup', feeling: 'disliked' },
+  { day: '2026-03-09', recipeId: 'baked-chicken-salad', feeling: 'good' },
   { day: '2026-03-11', recipeId: 'avocado-toast', feeling: 'love' },
-  { day: '2026-03-13', recipeId: 'shakshuka', feeling: 'like' },
+  { day: '2026-03-13', recipeId: 'shakshuka', feeling: 'good' },
   { day: '2026-03-16', recipeId: 'granola-yogurt-bowl', feeling: 'love' },
-  { day: '2026-03-18', recipeId: 'avocado-toast', feeling: 'like' },
-  { day: '2026-03-20', recipeId: 'baked-chicken-salad', feeling: 'like' },
-  { day: '2026-03-23', recipeId: 'pesto-pasta', feeling: 'default' },
-  { day: '2026-03-25', recipeId: 'avocado-toast', feeling: 'like' },
+  { day: '2026-03-18', recipeId: 'avocado-toast', feeling: 'good' },
+  { day: '2026-03-20', recipeId: 'baked-chicken-salad', feeling: 'good' },
+  { day: '2026-03-23', recipeId: 'pesto-pasta', feeling: 'okay' },
+  { day: '2026-03-25', recipeId: 'avocado-toast', feeling: 'good' },
   { day: '2026-03-27', recipeId: 'baked-chicken-salad', feeling: 'love' },
 ];
 
-/** Everything eaten so far: the past meals plus the calendar's completed meals (unrated ones count as Figma's default, like). */
+/** Everything eaten so far: the past meals plus the calendar's completed meals (unrated ones count as enjoyed, Good, as before). */
 export function mealHistory(state: PlannerState): Eaten[] {
   const fromPlans = Object.entries(state.plans).flatMap(([day, meals]) =>
-    meals.filter((m) => m.done).map((m) => ({ day, recipeId: m.recipeId, feeling: m.feeling ?? 'like' })),
+    meals.filter((m) => m.done).map((m) => ({ day, recipeId: m.recipeId, feeling: m.feeling ?? 'good' })),
   );
   return [...PAST_MEALS, ...fromPlans].sort((a, b) => a.day.localeCompare(b.day));
 }
@@ -40,7 +40,7 @@ export type Availability = { kind: 'available' } | { kind: 'needs'; missing: num
 /** What the pantry covers: everything (Available), some (Needs n), or nothing (Unavailable). */
 export function availability(state: PlannerState, recipeId: RecipeId): Availability {
   const ings = RECIPES[recipeId].ingredients;
-  const missing = ings.filter((i) => pantryCount(state.pantry, i.name) === 0).length;
+  const missing = ings.filter((i) => isOut(pantryStock(state.pantry, i.name, i.unit))).length;
   if (missing === 0) return { kind: 'available' };
   if (missing === ings.length) return { kind: 'off' };
   return { kind: 'needs', missing };
@@ -57,8 +57,8 @@ const PER_SECTION = 3;
 const BACK_ON_IT_DAYS = 14;
 
 /**
- * Meal Ideas from the history. A recipe's latest rating counts; anything last rated "Didn't like it" is left out.
- * Go-to: eaten most often (twice or more). Enjoyed: latest rating Enjoyed it / Loved it, most recent first.
+ * Meal Ideas from the history. A recipe's latest rating counts; anything last rated Disliked is left out.
+ * Go-to: eaten most often (twice or more). Enjoyed: latest rating Good / Love it!, most recent first.
  * Back-on-it: enjoyed, but not eaten for two weeks, longest ago first.
  */
 export function mealIdeas(state: PlannerState, perSection = PER_SECTION): MealIdeas {
@@ -68,8 +68,8 @@ export function mealIdeas(state: PlannerState, perSection = PER_SECTION): MealId
     const s = stats.get(e.recipeId);
     stats.set(e.recipeId, { count: (s?.count ?? 0) + 1, last: e.day, feeling: e.feeling });
   }
-  const kept = [...stats.entries()].filter(([, s]) => s.feeling !== 'dislike');
-  const liked = kept.filter(([, s]) => s.feeling === 'like' || s.feeling === 'love');
+  const kept = [...stats.entries()].filter(([, s]) => s.feeling !== 'disliked');
+  const liked = kept.filter(([, s]) => s.feeling === 'good' || s.feeling === 'love');
   const cutoff = toKey(addDays(fromKey(TODAY), -BACK_ON_IT_DAYS));
 
   return {

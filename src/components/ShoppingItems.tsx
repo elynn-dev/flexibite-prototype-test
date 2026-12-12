@@ -2,7 +2,14 @@ import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { Button } from './Button';
 import { Checkbox, Stepper } from './Controls';
 import { Icon } from './Icon';
+import { Select } from './Select';
 import styles from './ShoppingItems.module.css';
+
+/** What you buy things by. Staples (honey, oil, rice…) come in a jar, bottle or bag, so they're counted here
+ *  even though the pantry only keeps their level. */
+const SHOP_UNITS = ['WHOLE', 'BUNCH', 'TRAY', 'LOAF', 'CAN', 'JAR', 'BOTTLE', 'BAG', 'PACK'];
+const unitOptions = (current: string) =>
+  [...SHOP_UNITS, ...(SHOP_UNITS.includes(current.toUpperCase()) ? [] : [current.toUpperCase()])].map((u) => ({ value: u, label: u }));
 
 /** Figma "shopping list": the heading, an item per product and the add button.
  *  layout: sheet (phone) or panel (web Shopping-cart). */
@@ -23,11 +30,16 @@ export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel'
             />
             <div className={styles.item}>
               <div className={styles.main}>
-                <span className={`${styles.name} label-lg-medium`}>{c.name}</span>
-                <span className={`${styles.unit} label-xs-regular-upper`}>
-                  {c.unit}
-                  <Icon name="chevronDown" size={16} />
-                </span>
+                {/* Figma label (Property 1=md): Label/Lg/Regular, Text/action */}
+                <span className={`${styles.name} label-lg-regular`}>{c.name}</span>
+                {/* Figma select (Property 1=close, type=outline) */}
+                <Select
+                  className={styles.unit}
+                  ariaLabel={`${c.name} unit`}
+                  value={c.unit.toUpperCase()}
+                  options={unitOptions(c.unit)}
+                  onChange={(unit) => dispatch({ type: 'changeCartUnit', index: i, unit })}
+                />
               </div>
               <div className={styles.quantity}>
                 <Stepper

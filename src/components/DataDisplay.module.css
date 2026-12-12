@@ -73,7 +73,7 @@
 
 /* title: Label/Md/Regular (outline, transparent) */
 .label {
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
 }
 
@@ -96,12 +96,12 @@
 }
 
 .quantity {
-  font: 500 14px/16px var(--font-body);
+  font: var(--type-label-md-medium);
   letter-spacing: -0.14px;
 }
 
 .unit {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--neutral-500);
 }
 
@@ -244,11 +244,11 @@
 }
 
 .optionQty {
-  font: 400 12px/15px var(--font-body);
+  font: var(--type-label-sm-regular);
 }
 
 .optionUnit {
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
 }
 
 /* stock-info-container: chip and the ×, 12px apart */
@@ -296,7 +296,7 @@
 }
 
 .picked .photo {
-  background: #fff;
+  background: var(--neutral-white);
 }
 
 .picked .stock {

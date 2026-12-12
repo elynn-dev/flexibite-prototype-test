@@ -1,0 +1,27 @@
+/* Figma "rating-label" size=lg: 16px face, 4px, Ubuntu Regular 12 in Text/Information */
+.rating {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-information);
+  white-space: nowrap;
+}
+
+.rating img {
+  flex: none;
+}
+
+.text {
+  font: var(--type-label-sm-regular);
+}
+
+/* size=sm: 13px face, 3.25px, 8.125px text */
+.sm {
+  gap: 3.25px;
+}
+
+.sm .text {
+  font-size: 8.125px;
+  line-height: 10.563px;
+}

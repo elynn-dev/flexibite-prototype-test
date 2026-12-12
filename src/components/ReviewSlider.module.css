@@ -1,72 +1,77 @@
-/* Figma ".slider": 255 × 37, a 242px line 27px down, an 18px knob centred on it, the feeling above. */
+/* Figma ".slider": a Neutral/200 track (fully rounded), the Neutral/300 active-track up to the handle,
+   five Surface/default dots and a Surface/default-secondary handle with a Border/default ring. */
 .slider {
   position: relative;
-  width: 255px;
-  height: 37px;
   flex: none;
-  border-radius: 30px;
+  height: var(--track);
+  border-radius: 100px;
+  background: var(--neutral-200);
   touch-action: none;
   cursor: pointer;
 }
 
+/* An easier target than the thin track */
+.slider::before {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
+}
+
+.lg {
+  width: 238px;
+}
+
+.sm {
+  width: 100%;
+}
+
 .slider:focus-visible {
   outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+  outline-offset: 6px;
 }
 
-.text {
+.active {
   position: absolute;
-  top: -2px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 16px;
-  color: var(--icon-default-secondary);
-  white-space: nowrap;
-  transition: left 0.3s ease-out;
-}
-
-.dragging .text {
-  transition: none;
-}
-
-.feeling {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  animation: feeling-in 0.2s ease-out;
-}
-
-/* A new feeling fades in where its status puts it. */
-@keyframes feeling-in {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-}
-
-.feeling img {
-  flex: none;
-}
-
-.track {
-  position: absolute;
+  top: 0;
   left: 0;
-  top: 26.4px;
-  width: 242px;
-  height: 1.2px;
-  background: #000;
+  height: 100%;
+  border-radius: 100px 2px 2px 100px;
+  background: var(--neutral-300);
+  transition: width 0.3s ease-out;
 }
 
-.knob {
+.dot {
   position: absolute;
-  top: 18px;
-  transition: left 0.3s ease-out;
+  top: calc((var(--track) - var(--dot)) / 2);
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--surface-default);
   pointer-events: none;
 }
 
-/* While dragging the knob sits right under the finger. */
-.dragging .knob {
+.handle {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--surface-default-secondary);
+  transform: translateY(-50%);
+  transition:
+    left 0.3s ease-out,
+    width 0.1s ease-out,
+    height 0.1s ease-out;
+  pointer-events: none;
+}
+
+.sm .handle {
+  border-width: 0.78px;
+}
+
+/* While dragging the handle sits right under the finger. */
+.dragging .handle,
+.dragging .active {
   transition: none;
 }
 
@@ -75,10 +80,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .knob,
-  .text,
-  .feeling {
+  .handle,
+  .active {
     transition: none;
-    animation: none;
   }
 }

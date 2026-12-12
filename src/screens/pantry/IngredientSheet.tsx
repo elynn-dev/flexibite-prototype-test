@@ -6,7 +6,8 @@ import { ListItem } from '../../components/ListItem';
 import { Select } from '../../components/Select';
 import { TextInput } from '../../components/TextInput';
 import { INGREDIENT_CATALOG, type CatalogIngredient } from '../../data/ingredients';
-import type { PantryItem, PantryLocation, PantryShelf } from '../../data/types';
+import { LEVEL_LABEL } from '../../data/pantryUse';
+import type { PantryItem, PantryLocation, PantryShelf, StockLevel } from '../../data/types';
 import styles from './Pantry.module.css';
 import { pantryItemFor } from './pantryData';
 
@@ -34,6 +35,7 @@ const LOCATIONS: { value: PantryLocation; label: string }[] = [
   { value: 'freezer', label: 'Freezer' },
 ];
 const SHELVES = (['Top', 'Middle', 'Bottom'] as PantryShelf[]).map((s) => ({ value: s, label: s }));
+const LEVELS = (['plenty', 'low', 'out'] as StockLevel[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }));
 
 interface IngredientSheetProps {
   /** The ingredient to edit, or null to add a new one (Figma "Create an Ingredient-1/-2"). */
@@ -105,7 +107,8 @@ interface IngredientFormProps {
 
 /** Figma "Default" ingredient page (phone sheet, web ingredient panel). */
 export function IngredientForm({ item, onSave, onDelete, mainClassName = styles.sheetMain, footer }: IngredientFormProps) {
-  const [plenty, setPlenty] = useState(item.quantity < 0);
+  // A staple keeps a level (Plenty / Low / Out) instead of a count; the unit menu can switch either way.
+  const [level, setLevel] = useState<StockLevel | null>(item.level ?? null);
   const [quantity, setQuantity] = useState(Math.max(item.quantity, 0));
   const [where, setWhere] = useState<PantryLocation>(item.location);
   const [shelf, setShelf] = useState<PantryShelf>(item.shelf ?? 'Top');
@@ -124,12 +127,12 @@ export function IngredientForm({ item, onSave, onDelete, mainClassName = styles.
             <Select
               className={styles.menu}
               ariaLabel="Unit"
-              value={plenty ? 'plenty' : 'unit'}
+              value={level ? 'level' : 'unit'}
               options={[
                 { value: 'unit', label: unit },
-                { value: 'plenty', label: 'Plenty' },
+                { value: 'level', label: 'Level' },
               ]}
-              onChange={(v) => setPlenty(v === 'plenty')}
+              onChange={(v) => setLevel(v === 'level' ? (level ?? 'plenty') : null)}
             />
           </div>
           {/* nutrition container: unit, kcal, then carbs / protein / fat spread to the right */}
@@ -165,8 +168,8 @@ export function IngredientForm({ item, onSave, onDelete, mainClassName = styles.
           </div>
           <div className={styles.quantityRow}>
             <div className={styles.quantity}>
-              {plenty ? (
-                <span className={styles.plentyLabel}>Plenty</span>
+              {level ? (
+                <Select className={`${styles.menu} ${styles.level}`} ariaLabel={`How much ${item.name} is left`} value={level} options={LEVELS} onChange={setLevel} />
               ) : (
                 <Stepper counter value={quantity} label={item.name} onChange={(d) => setQuantity((q) => Math.max(0, q + d))} />
               )}
@@ -181,7 +184,10 @@ export function IngredientForm({ item, onSave, onDelete, mainClassName = styles.
         <Button
           variant="default"
           size="lg"
-          onClick={() => onSave({ ...item, quantity: plenty ? -1 : quantity, unit: plenty ? '' : unit, location: where, shelf })}
+          onClick={() => {
+            const base = { ...item, unit, location: where, shelf };
+            onSave(level ? { ...base, level, quantity: 0 } : { ...base, level: undefined, quantity });
+          }}
         >
           Save
         </Button>,

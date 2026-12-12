@@ -1,4 +1,5 @@
-/* Figma Components → Dropdown → select (90×32) and .Option → .option. */
+/* Figma Components → Dropdown → select (90×32) and .Option → .option (15747:21507): a container
+   (quantity, label, 2 apart) at the left, the chevron at the right; padding 16 / 12. */
 .select {
   position: relative;
   min-width: 90px;
@@ -8,27 +9,38 @@
 .option {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   width: 100%;
   height: 32px;
-  padding: 0 8px 0 16px;
+  /* pl 16 / pr 12 include the 1px line (strokes sit inside) */
+  padding: 0 11px 0 15px;
   border: 1px solid var(--border-action);
   background: var(--surface-default-secondary);
   color: var(--icon-action);
+  border-radius: 500px;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .trigger {
-  justify-content: center;
-  /* Figma pl 12 / pr 8 include the 1px line (strokes sit inside) */
-  padding: 0 7px 0 11px;
+  /* Still a pill (half the 32px height), but a radius the open corners (8 / 0) can ease to: from 500px
+     the change only shows in the last moment, so it looks like a jump. */
+  border-radius: 16px;
   border-color: var(--border-default);
   color: var(--text-default-secondary);
 }
 
 .trigger[aria-expanded='true'] {
+  border-radius: 8px 8px 0 0;
   color: var(--icon-action);
+}
+
+/* Opening: the pill's corners ease into the open select's as the options unfold under it */
+.trigger {
+  transition:
+    border-radius 0.22s ease-out,
+    color 0.15s ease-out;
 }
 
 .option:hover:not(:disabled) {
@@ -49,14 +61,20 @@
   cursor: default;
 }
 
+.container {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
 /* Label/Sm/Regular */
 .quantity {
-  font: 400 12px/15px var(--font-body);
+  font: var(--type-label-sm-regular);
 }
 
 /* Label/Xs/Regular | Uppercase */
 .label {
-  font: 400 10px/14px var(--font-body);
+  font: var(--type-label-xs-regular-upper);
   text-transform: uppercase;
 }
 
@@ -71,6 +89,34 @@
   border-top: 0;
 }
 
+/* Figma select open: the options under the trigger are square, the last has 8px bottom corners.
+   A list on its own: 8px top on the first, 8px bottom on the last. */
+.list .option,
+.dropped .option {
+  border-radius: 0;
+}
+
+.list .option:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.list .option:last-child,
+.dropped .option:last-child {
+  border-radius: 0 0 8px 8px;
+}
+
+.list .option:only-child {
+  border-radius: 8px;
+}
+
+.dropped .option:first-child:not(:last-child) {
+  border-radius: 0;
+}
+
+.dropped .option:only-child {
+  border-radius: 0 0 8px 8px;
+}
+
 /* Under the closed option of a Select */
 .dropped {
   position: absolute;
@@ -80,7 +126,50 @@
   width: 100%;
 }
 
-/* SelectButton on its own sizes to its label */
+/* The options unfold downwards from the trigger (the sides and bottom keep room for the shadow) */
+@media (prefers-reduced-motion: no-preference) {
+  .dropped {
+    animation: unfold 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  .dropped .option {
+    animation: option-in 0.26s ease-out backwards;
+  }
+
+  .dropped .option:nth-child(2) {
+    animation-delay: 0.03s;
+  }
+
+  .dropped .option:nth-child(n + 3) {
+    animation-delay: 0.06s;
+  }
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 -40px 100% -40px);
+  }
+  to {
+    clip-path: inset(0 -40px -40px -40px);
+  }
+}
+
+@keyframes option-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* SelectButton on its own (Figma select-view, Property 1=close): a pill sized to its label,
+   16 left / 12 right (the 1px line sits inside), label #343231 (Text/Default-secondary), open or not */
 .standalone {
   width: auto;
+  padding: 0 11px 0 15px;
+  color: var(--text-default-secondary);
+}
+
+.standalone[aria-expanded='true'] {
+  border-radius: 500px;
+  color: var(--text-default-secondary);
 }

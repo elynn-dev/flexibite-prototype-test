@@ -21,14 +21,17 @@ export type Screen =
   | 'home'
   | 'recipe'
   | 'edit'
-  | 'choose' // Create a plan, step 1: pick dates and meal types
   | 'build' // step 2: pick a recipe
   | 'summary' // step 3: review and add
   | 'ideas'
   | 'explore'
   | 'pantry'
   | 'join'
-  | 'group';
+  | 'group'
+  | 'profile' // Profile – Your month
+  | 'profileSettings' // Profile (Preferences list)
+  | 'profileDiet' // Diet & preferences
+  | 'profileAllergies';
 
 /** Things that slide over the current screen. */
 export type Overlay = 'assistant' | 'cart' | null;
@@ -51,6 +54,17 @@ export interface JoinState {
   checked: [boolean, boolean];
   /** Today's check-in is complete. */
   done: boolean;
+}
+
+/** The user's profile (Figma Profile → Preferences). */
+export interface UserProfile {
+  name: string;
+  email: string;
+  householdSize: number;
+  diet: string;
+  dislikes: string[];
+  allergies: string[];
+  units: 'metric' | 'imperial';
 }
 
 export interface PlannerState {
@@ -80,6 +94,9 @@ export interface PlannerState {
   pantry: PantryItem[];
   usedIngredients: UsedIngredient[];
   join: JoinState;
+  profile: UserProfile;
+  /** Counts Reset presses: the screens remount, so open menus and other on-screen state start fresh. */
+  resets: number;
 }
 
 const EMPTY_DRAFT: PlanDraft = { dates: [], types: {}, recipeId: null, removedRows: [], removedNeeds: [] };
@@ -109,6 +126,17 @@ export const initialState: PlannerState = {
   pantry: INITIAL_PANTRY,
   usedIngredients: INITIAL_USED,
   join: { reminders: { easy: true, pantry: false, budget: false }, checked: [true, false], done: false },
+  // As in Figma Profile / Diet & preferences / Allergies
+  resets: 0,
+  profile: {
+    name: 'Karen.L',
+    email: 'name@Email.com',
+    householdSize: 2,
+    diet: 'Flexitarian',
+    dislikes: ['Liver'],
+    allergies: ['Peanuts'],
+    units: 'metric',
+  },
 };
 
 export type PlannerAction =
@@ -123,19 +151,20 @@ export type PlannerAction =
   | { type: 'toggleCalendarExpanded' }
   // Plans
   | { type: 'addPlans'; entries: PlanEntry[] }
-  | { type: 'removePlan'; day: DayKey; meal: MealTime }
+  // recipeId picks one meal when a day has two at the same meal time; without it, all at that time.
+  | { type: 'removePlan'; day: DayKey; meal: MealTime; recipeId?: RecipeId }
   | { type: 'clearDay'; day: DayKey }
   /** Move a meal to another day (web: dragging its card). */
-  | { type: 'movePlan'; from: DayKey; to: DayKey; meal: MealTime }
+  | { type: 'movePlan'; from: DayKey; to: DayKey; meal: MealTime; recipeId?: RecipeId }
   /** Tick a planned meal off, or back on. */
-  | { type: 'toggleDone'; day: DayKey; meal: MealTime }
+  | { type: 'toggleDone'; day: DayKey; meal: MealTime; recipeId?: RecipeId }
   /** Phone review slider let go: the meal is eaten, with how it went. */
-  | { type: 'reviewMeal'; day: DayKey; meal: MealTime; feeling: Feeling }
+  | { type: 'reviewMeal'; day: DayKey; meal: MealTime; recipeId?: RecipeId; feeling: Feeling }
   /** Complete card's reset-button: not reviewed yet, the slider comes back. */
-  | { type: 'resetReview'; day: DayKey; meal: MealTime }
+  | { type: 'resetReview'; day: DayKey; meal: MealTime; recipeId?: RecipeId }
   | { type: 'undoPlanChange' }
   /** Remove with a "Plan deleted" toast that can be undone. */
-  | { type: 'deletePlan'; day: DayKey; meal: MealTime }
+  | { type: 'deletePlan'; day: DayKey; meal: MealTime; recipeId?: RecipeId }
   | { type: 'undoDelete' }
   | { type: 'removeRecipeFromDay'; day: DayKey; recipeId: RecipeId }
   // Recipe
@@ -150,10 +179,13 @@ export type PlannerAction =
   // Grocery list
   | { type: 'toggleCartItem'; index: number }
   | { type: 'changeCartQuantity'; index: number; delta: number }
+  | { type: 'changeCartUnit'; index: number; unit: string }
   | { type: 'removeCheckedCartItems' }
   // Pantry & Join in
   | { type: 'setPantry'; pantry: PantryItem[]; used?: UsedIngredient[] }
   | { type: 'updateJoin'; join: Partial<JoinState> }
+  // Profile
+  | { type: 'updateProfile'; profile: Partial<UserProfile> }
   // Toast
   | { type: 'showToast'; toast: Toast }
   | { type: 'clearToast' }
@@ -223,11 +255,17 @@ function withoutMeal(plans: PlannerState['plans'], day: DayKey, keep: (p: Planne
   return next;
 }
 
-/** Add entries, replacing any meal already planned at the same day and time. */
+/** The plan an action means: its meal time, and its recipe when given (a day can have two dinners). */
+function isPlan(p: PlannedMeal, meal: MealTime, recipeId?: RecipeId) {
+  return p.meal === meal && (!recipeId || p.recipeId === recipeId);
+}
+
+/** Add entries. A day can have several meals at the same time (two different dinners); the same
+ *  recipe at the same time is only kept once. */
 function withEntries(plans: PlannerState['plans'], entries: PlanEntry[]) {
   const next = { ...plans };
   for (const { day, meal, recipeId } of entries) {
-    next[day] = [...(next[day] ?? []).filter((p) => p.meal !== meal), { meal, recipeId }];
+    next[day] = [...(next[day] ?? []).filter((p) => !isPlan(p, meal, recipeId)), { meal, recipeId }];
   }
   return next;
 }
@@ -282,13 +320,13 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return { ...state, plans: withEntries(state.plans, action.entries) };
 
     case 'removePlan':
-      return { ...state, plans: withoutMeal(state.plans, action.day, (p) => p.meal !== action.meal) };
+      return { ...state, plans: withoutMeal(state.plans, action.day, (p) => !isPlan(p, action.meal, action.recipeId)) };
 
     case 'clearDay':
       return { ...state, plans: withoutMeal(state.plans, action.day, () => false) };
 
     case 'movePlan': {
-      const plan = state.plans[action.from]?.find((p) => p.meal === action.meal);
+      const plan = state.plans[action.from]?.find((p) => isPlan(p, action.meal, action.recipeId));
       if (!plan) return state;
       return {
         ...state,
@@ -299,12 +337,12 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
     case 'toggleDone':
       return {
         ...state,
-        plans: { ...state.plans, [action.day]: (state.plans[action.day] ?? []).map((p) => (p.meal === action.meal ? { ...p, done: !p.done } : p)) },
+        plans: { ...state.plans, [action.day]: (state.plans[action.day] ?? []).map((p) => (isPlan(p, action.meal, action.recipeId) ? { ...p, done: !p.done } : p)) },
       };
 
     case 'reviewMeal': {
       // Eating it puts its ingredients on the pantry's "used" row, waiting to be applied.
-      const plan = (state.plans[action.day] ?? []).find((p) => p.meal === action.meal);
+      const plan = (state.plans[action.day] ?? []).find((p) => isPlan(p, action.meal, action.recipeId));
       if (!plan) return state;
       const used = plan.done ? (plan.used ?? []) : mealUse(state.pantry, plan.recipeId, state.servings[plan.recipeId] ?? 1);
       return {
@@ -313,21 +351,21 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         plans: {
           ...state.plans,
           [action.day]: (state.plans[action.day] ?? []).map((p) =>
-            p.meal === action.meal ? { ...p, done: true, feeling: action.feeling, used } : p,
+            p === plan ? { ...p, done: true, feeling: action.feeling, used } : p,
           ),
         },
       };
     }
 
     case 'resetReview': {
-      const plan = (state.plans[action.day] ?? []).find((p) => p.meal === action.meal);
+      const plan = (state.plans[action.day] ?? []).find((p) => isPlan(p, action.meal, action.recipeId));
       return {
         ...state,
         usedIngredients: removeUsed(state.usedIngredients, plan?.used ?? []),
         plans: {
           ...state.plans,
           [action.day]: (state.plans[action.day] ?? []).map((p) =>
-            p.meal === action.meal ? { meal: p.meal, recipeId: p.recipeId } : p,
+            p === plan ? { meal: p.meal, recipeId: p.recipeId } : p,
           ),
         },
       };
@@ -337,11 +375,11 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return state.planChange ? { ...state, ...state.planChange.before, planChange: null, toast: null, lastDeleted: null } : state;
 
     case 'deletePlan': {
-      const removed = (state.plans[action.day] ?? []).find((p) => p.meal === action.meal);
+      const removed = (state.plans[action.day] ?? []).find((p) => isPlan(p, action.meal, action.recipeId));
       if (!removed) return state;
       return {
         ...state,
-        plans: withoutMeal(state.plans, action.day, (p) => p.meal !== action.meal),
+        plans: withoutMeal(state.plans, action.day, (p) => p !== removed),
         lastDeleted: { day: action.day, meal: removed },
         toast: { kind: 'ok', text: 'Plan deleted', undo: true },
       };
@@ -402,7 +440,16 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
     }
 
     case 'startDraft':
-      return { ...state, draft: { ...EMPTY_DRAFT, dates: action.day ? [action.day] : [] }, screen: 'choose', overlay: null, toast: null, lastDeleted: null };
+      return {
+        ...state,
+        draft: { ...EMPTY_DRAFT, dates: action.day ? [action.day] : [] },
+        // Planning happens on Edit plans (shelf drag, or RECIPE on an empty day).
+        screen: 'edit',
+        selectedDay: action.day ?? state.selectedDay,
+        overlay: null,
+        toast: null,
+        lastDeleted: null,
+      };
 
     case 'updateDraft':
       return { ...state, draft: { ...state.draft, ...action.draft } };
@@ -437,6 +484,9 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         cart: state.cart.map((c, i) => (i === action.index ? { ...c, quantity: Math.max(0, c.quantity + action.delta) } : c)),
       };
 
+    case 'changeCartUnit':
+      return { ...state, cart: state.cart.map((c, i) => (i === action.index ? { ...c, unit: action.unit } : c)) };
+
     case 'removeCheckedCartItems':
       return { ...state, cart: state.cart.filter((c) => !c.checked) };
 
@@ -446,6 +496,9 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
     case 'updateJoin':
       return { ...state, join: { ...state.join, ...action.join } };
 
+    case 'updateProfile':
+      return { ...state, profile: { ...state.profile, ...action.profile } };
+
     case 'showToast':
       // On the web a hint or error takes the plan snack bar's place.
       return { ...state, toast: action.toast, planChange: action.toast.kind === 'ok' ? state.planChange : null };
@@ -454,6 +507,6 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return { ...state, toast: null, lastDeleted: null, planChange: null };
 
     case 'reset':
-      return { ...initialState, plans: action.plans ?? initialState.plans };
+      return { ...initialState, plans: action.plans ?? initialState.plans, resets: state.resets + 1 };
   }
 }

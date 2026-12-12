@@ -53,8 +53,10 @@ export function Select<T>({ value, placeholder, options, onChange, ariaLabel, cl
         aria-label={ariaLabel}
         onClick={() => setOpen((o) => !o)}
       >
-        {current.quantity != null && <span className={styles.quantity}>{current.quantity}</span>}
-        <span className={styles.label}>{current.label}</span>
+        <span className={styles.container}>
+          {current.quantity != null && <span className={styles.quantity}>{current.quantity}</span>}
+          <span className={styles.label}>{current.label}</span>
+        </span>
         <Icon name={open ? 'chevronUp' : 'chevronDown'} size={16} />
       </button>
       {open && (
@@ -97,8 +99,10 @@ export function SelectOptions<T>({
           className={styles.option}
           onClick={() => onChange(o.value)}
         >
-          {o.quantity != null && <span className={styles.quantity}>{o.quantity}</span>}
-          <span className={styles.label}>{o.label}</span>
+          <span className={styles.container}>
+            {o.quantity != null && <span className={styles.quantity}>{o.quantity}</span>}
+            <span className={styles.label}>{o.label}</span>
+          </span>
         </button>
       ))}
     </div>

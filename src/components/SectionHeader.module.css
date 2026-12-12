@@ -16,7 +16,7 @@
 
 /* Heading/H6 */
 .sm .label {
-  font: 400 21px/25px var(--font-display);
+  font: var(--type-heading-h6);
   letter-spacing: 0.42px;
 }
 
@@ -27,25 +27,25 @@
 }
 
 .lg .label {
-  font: 400 28px/32px var(--font-display);
+  font: var(--type-heading-h5);
   letter-spacing: 0.28px;
   text-transform: capitalize;
 }
 
 /* titleStyle overrides */
 .h5 .label {
-  font: 400 28px/32px var(--font-display);
+  font: var(--type-heading-h5);
   letter-spacing: 0.28px;
   text-transform: capitalize;
 }
 
 .label-md-medium .label {
-  font: 500 14px/16px var(--font-body);
+  font: var(--type-label-md-medium);
   letter-spacing: -0.14px;
 }
 
 .label-xlg-medium .label {
-  font: 500 18px/24px var(--font-body);
+  font: var(--type-label-xlg-medium);
   letter-spacing: -0.18px;
   text-transform: none;
 }

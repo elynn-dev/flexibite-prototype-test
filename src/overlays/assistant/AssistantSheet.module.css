@@ -127,7 +127,8 @@
 .heading {
   /* Figma content-list: 48px between blocks */
   margin: 48px 0 0;
-  font: 400 21px/25px var(--font-display);
+  font: var(--type-heading-h6);
+  letter-spacing: 0.42px;
   color: var(--text-action);
 }
 
@@ -202,7 +203,8 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  font: 500 16px/21px var(--font-body);
+  font: var(--type-label-lg-medium);
+  letter-spacing: -0.16px;
   color: var(--neutral-500);
   cursor: pointer;
 }
@@ -250,7 +252,8 @@
   gap: 6px;
   height: 21px;
   margin-top: 48px;
-  font: 500 16px/21px var(--font-body);
+  font: var(--type-label-lg-medium);
+  letter-spacing: -0.16px;
   color: var(--text-default-secondary);
 }
 
@@ -294,13 +297,14 @@
 }
 
 .mealText > b {
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
   color: var(--text-action);
 }
 
 .mealText > small {
   margin-top: 5px;
-  font: 400 10px/13px var(--font-body);
+  font: var(--type-label-xs-regular);
   color: var(--text-default-secondary);
 }
 
@@ -317,7 +321,7 @@
   border-radius: 22px;
   background: var(--surface-page);
   color: var(--text-action);
-  font: 400 10px/14px var(--font-body);
+  font: var(--type-label-xs-regular-upper);
   text-transform: uppercase;
 }
 
@@ -398,7 +402,8 @@
 
 .messageLabel {
   margin-bottom: 8px;
-  font: 400 14px/16px var(--font-body);
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
   color: var(--text-action);
 }
 

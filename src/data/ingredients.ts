@@ -28,6 +28,11 @@ export function usedPhoto(name: string): string | undefined {
   return ingredientPhoto(id) ?? ingredientPhoto(id.replace(/s$/, ''));
 }
 
+/** Units of things you can count (eggs, apples, a can of pineapple). Anything measured by the spoon or cup
+ *  (honey, oil, salt, rice…) is a staple instead: the pantry keeps a level, not a count. */
+const COUNTED_UNITS = ['', 'whole', 'bunch', 'tray', 'can', 'loaf', 'half', 'pieces'];
+export const isCountedUnit = (unit: string) => COUNTED_UNITS.includes(unit.trim().toLowerCase());
+
 export interface CatalogIngredient {
   name: string;
   image: string;
@@ -36,7 +41,7 @@ export interface CatalogIngredient {
 
 /** Everything that can be added to the pantry, A–Z: one entry per photo in Figma's Ingredients section. */
 const CATALOG: [id: string, name: string, unit: string][] = [
-  ['almond', 'Almond', 'whole'],
+  ['almond', 'Almond', 'cup'],
   ['apple', 'Apple', 'whole'],
   ['avocado', 'Avocado', 'whole'],
   ['banana', 'Banana', 'bunch'],
@@ -56,7 +61,7 @@ const CATALOG: [id: string, name: string, unit: string][] = [
   ['egg', 'Egg', 'whole'],
   ['eggplant', 'Eggplant', 'whole'],
   ['gochujang', 'Gochujang', 'tbs'],
-  ['greek-yogurt', 'Greek Yogurt', 'whole'],
+  ['greek-yogurt', 'Greek Yogurt', 'cup'],
   ['honey', 'Honey', 'tbs'],
   ['kale', 'Kale', 'cup'],
   ['lemon', 'Lemon', 'whole'],

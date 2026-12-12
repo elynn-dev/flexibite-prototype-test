@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
-import { icons } from '../assets/icons';
+import { useState, type ReactNode } from 'react';
 import type { Feeling, ImageCrop } from '../data/types';
 import { Chip } from './Chip';
 import { CroppedImage } from './CroppedImage';
 import { IconButton } from './IconButton';
+import { RatingLabel } from './RatingLabel';
 import { ReviewSlider } from './ReviewSlider';
 import styles from './MealCard.module.css';
 
@@ -19,28 +19,22 @@ interface MealCardProps {
   type?: 'default' | 'detail';
   /** detail: the Label/Xs/Regular line under the name. */
   description?: string;
-  /** Figma type=review, state=complete: an eaten meal, pressed grey with a Label/Md name and a like heart. */
+  /** Figma type=review, state=complete: an eaten meal, pressed grey with a Label/Md name, its rating face and the reset-button. */
   complete?: boolean;
-  /** Figma type=review, state=default: a past meal not checked yet, with the feeling slider under the name. */
+  /** Figma type=review, state=default: a past meal not rated yet, with the five-stop slider under the name. */
   review?: boolean;
-  /** review: the slider was let go on a feeling. */
+  /** review: the slider was let go on a rating. */
   onReview?: (feeling: Feeling) => void;
-  /** complete: the "feeling" icon swapped in beside the name (Figma's default is like). */
+  /** complete: the rating-label face beside the name (Figma's default is okay). */
   feeling?: Feeling;
   /** complete: the reset-button after the feeling (Figma icon-button with the reset icon): review it again. */
   onReset?: () => void;
 }
 
-/** Figma "feeling" State icons; love is a double heart, 40 × 20, so 32 wide at the card's 16px. */
-const FEELING_ICON: Record<Feeling, { src: string; width: number }> = {
-  dislike: { src: icons.feelingDislike, width: 16 },
-  default: { src: icons.feelingDefault, width: 16 },
-  like: { src: icons.feelingLike, width: 16 },
-  love: { src: icons.feelingLove, width: 32 },
-};
-
 /** Figma "meal-card" (horizontal): 74px photo + recipe name. */
-export function MealCard({ name, image, crop, onClick, disabled, type = 'default', description, complete, review, onReview, feeling = 'like', onReset }: MealCardProps) {
+export function MealCard({ name, image, crop, onClick, disabled, type = 'default', description, complete, review, onReview, feeling = 'okay', onReset }: MealCardProps) {
+  /** Figma state=action: the rating under the handle while sliding. */
+  const [sliding, setSliding] = useState<Feeling | null>(null);
   if (type === 'detail') {
     return (
       <button type="button" className={`${styles.card} ${styles.detail}`} onClick={onClick} disabled={disabled} aria-label={name}>
@@ -60,15 +54,37 @@ export function MealCard({ name, image, crop, onClick, disabled, type = 'default
   }
   if (review) {
     return (
-      <div className={`${styles.card} ${styles.review}`}>
+      <div className={`${styles.card} ${styles.review} ${sliding ? styles.sliding : ''}`}>
         <span className={styles.inner}>
           <span className={styles.photo}>
             <CroppedImage src={image} crop={crop} />
           </span>
           <span className={styles.reviewContent}>
             <span className={`${styles.reviewLabel} label-md-regular`}>{name}</span>
-            <span className={styles.above}>
-              <ReviewSlider name={name} onPick={onReview} />
+            <span className={styles.ratingContainer}>
+              {/* rating-label: the prompt; on hover (state=hover) the rating under the handle, Okay to start,
+                  and while sliding (state=action) the one it's on. */}
+              <span className={styles.ratingRow}>
+                {sliding ? (
+                  <RatingLabel feeling={sliding} text className={styles.ratingLabel} />
+                ) : (
+                  <>
+                    <RatingLabel className={`${styles.ratingLabel} ${styles.prompt}`} />
+                    <RatingLabel feeling="okay" text className={`${styles.ratingLabel} ${styles.hoverRating}`} />
+                  </>
+                )}
+              </span>
+              <span className={styles.above}>
+                <ReviewSlider
+                  name={name}
+                  onSlide={setSliding}
+                  // Cleared in the same update that turns the card complete, so a later reset starts without it.
+                  onPick={(f) => {
+                    setSliding(null);
+                    onReview?.(f);
+                  }}
+                />
+              </span>
             </span>
           </span>
         </span>
@@ -84,10 +100,13 @@ export function MealCard({ name, image, crop, onClick, disabled, type = 'default
           <span className={styles.photo}>
             <CroppedImage src={image} crop={crop} />
           </span>
-          <span className={`${styles.name} label-md-regular`}>
-            {name}
-            <img src={FEELING_ICON[feeling].src} alt="" width={FEELING_ICON[feeling].width} height={16} />
-            {onReset && <IconButton className={styles.above} icon="reset" size={16} label={`Review ${name} again`} onClick={onReset} />}
+          <span className={styles.completeContent}>
+            <span className={`${styles.name} label-md-regular`}>{name}</span>
+            {/* reset-button-container: the rating face and the reset-button, 6px apart, centred in the rest */}
+            <span className={styles.completeRating}>
+              <RatingLabel feeling={feeling} className={styles.completeFace} />
+              {onReset && <IconButton className={styles.above} icon="reset" size={20} label={`Review ${name} again`} onClick={onReset} />}
+            </span>
           </span>
         </span>
         <button type="button" className={styles.cover} onClick={onClick} disabled={disabled} aria-label={`${name}, eaten`} />
@@ -114,6 +133,8 @@ interface MealTileProps {
   onClick?: () => void;
   /** Small icon in the top-left corner (e.g. heart). */
   badge?: ReactNode;
+  /** Figma recommendation-icon-container: the badge in the top-right corner, 4px in. */
+  badgeRight?: boolean;
   /** Shown on hover over the photo. Can contain line breaks. */
   caption?: ReactNode;
   /** Darkened "MORE" tile at the end of a row. */
@@ -134,7 +155,7 @@ interface MealTileProps {
 }
 
 /** Figma "meal-card" (vertical 124 × 164, or square) photo tile. */
-export function MealTile({ label, image, crop, onClick, badge, caption, more, layout = 'vertical', size = 'sm', rounded, chip, state, noCaption, className }: MealTileProps) {
+export function MealTile({ label, image, crop, onClick, badge, badgeRight, caption, more, layout = 'vertical', size = 'sm', rounded, chip, state, noCaption, className }: MealTileProps) {
   const cls = [styles.tile, layout === 'square' && styles.square, layout === 'square' && size === 'lg' && styles.squareLg, more && styles.more, rounded && styles.rounded, state && styles[state], className]
     .filter(Boolean)
     .join(' ');
@@ -142,7 +163,7 @@ export function MealTile({ label, image, crop, onClick, badge, caption, more, la
     <button type="button" className={cls} onClick={onClick} aria-label={label}>
       <CroppedImage src={image} crop={crop} />
       {chip && <Chip type="info" label={chip} className={styles.chip} />}
-      {badge && <span className={styles.badge}>{badge}</span>}
+      {badge && <span className={`${styles.badge} ${badgeRight ? styles.badgeRight : ''}`}>{badge}</span>}
       {more ? <span className={styles.moreText}>MORE</span> : !noCaption && <span className={styles.caption}>{caption ?? label}</span>}
     </button>
   );

@@ -1,79 +1,27 @@
 .screen {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   overflow: hidden;
   background: var(--surface-page);
 }
 
+/* Figma calendar-edit: the calendar, toast and edit-part scroll under the header; the footer stays put */
 .body {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  height: calc(var(--frame-height) - 96px);
-  padding: 0 var(--space-page);
+  padding: 0 var(--space-page) 24px;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
-/* Heading: ‹ Apr 8 › */
-.heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 80px;
+.body::-webkit-scrollbar {
+  display: none;
 }
 
-.monthDay {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-dark-green);
-}
-
-.chev {
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.next img {
-  transform: scaleX(-1);
-}
-
-/* Month grid with dashed day cells */
-.dates {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 16px;
-}
-
-.weekdays {
-  display: flex;
-  justify-content: space-between;
-  height: 24px;
-  align-items: center;
-}
-
-.weekdays span {
-  width: 36px;
-  text-align: center;
-  font: 400 10px/13px var(--font-body);
-  color: var(--text-heading);
-}
-
-.weeks {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.week {
-  display: flex;
-  justify-content: space-between;
-}
-
-.card:focus-visible,
-.chev:focus-visible {
+.card:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
@@ -183,16 +131,14 @@
 .divider {
   width: 1px;
   height: 20px;
-  background: #e7c5bb;
+  background: var(--accent-orange-100);
 }
 
-/* Meal cards of the selected day */
+/* Meal cards of the selected day (Figma edit-part: date, then the meal-card-list) */
 .editPart {
-  flex: 1;
-  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 12px;
   /* Figma calendar-edit: 16px under the toast, then a 10px gap */
   margin-top: 26px;
   /* edit-part is 342px wide in Figma */
@@ -201,22 +147,33 @@
   border-top: 1px solid var(--neutral-400);
 }
 
-.cards {
-  display: flex;
-  gap: 24px;
-  min-height: 134px;
+.date {
+  color: var(--text-heading);
 }
 
-.empty {
-  padding: 24px 0;
-  font-size: 14px;
-  color: #7a7873;
+/* Figma meal-card-list: 98px cards 24 apart, three to a row (3 × 98 + 2 × 24 = 342); a day with
+   more meals (two dinners, say) wraps onto the next row */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  min-height: 126px;
+}
+
+/* Figma edit-2: link-small outline-all with the search icon, padding 16 / 24 */
+.findRecipe {
+  align-self: flex-start;
+  padding: 0 23px 0 15px;
+  font-size: 10px;
+  line-height: 14px;
+  text-transform: uppercase;
 }
 
 .slot {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  /* Figma meal-card-contianer: the 24.6px select, 8 above the 98px card */
+  gap: 8px;
   flex: none;
   width: 98px;
 }
@@ -273,13 +230,14 @@
   opacity: 0 !important;
 }
 
-/* Footer: keep switch, bin, Done */
+/* Figma edit-footer: keep switch (when shown), bin, Done */
 .footer {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  margin-top: auto;
-  padding-bottom: 36px;
+  padding: 12px var(--space-page) 24px;
+  background: var(--surface-page);
 }
 
 .keep {
@@ -288,15 +246,15 @@
   justify-content: space-between;
 }
 
+/* Label/Md/Medium */
 .keepTitle {
-  font: 500 14px/16px var(--font-body);
-  color: #343131;
+  color: var(--text-default-secondary);
 }
 
+/* Label/Xs/Regular, Text/caption */
 .keepHint {
   margin-top: 2px;
-  font: 400 12px/15px var(--font-body);
-  color: #7a7873;
+  color: var(--text-caption);
 }
 
 .foot {
@@ -318,17 +276,6 @@
 
 .done {
   width: 58px;
-  height: 42px;
-  padding: 12px;
-  border: 0;
-  background: var(--surface-default);
-  color: var(--text-on-action);
-  font: 400 14px/16px var(--font-body);
-  cursor: pointer;
-}
-
-.done:hover {
-  background: var(--neutral-600);
 }
 
 /* The card that follows the pointer while dragging */
