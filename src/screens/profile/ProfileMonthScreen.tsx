@@ -46,16 +46,11 @@ export function ProfileMonthScreen() {
           </button>
         </div>
 
-        {/* your-month → section-heading: month (Heading/H3) and "See past" */}
-        <div className={styles.monthHeading}>
-          <span className={styles.month}>
-            <span>Apr</span>
-            <Icon name="chevronDownSm" size={16} />
-          </span>
-          <button type="button" className={styles.chipButton}>
-            <Chip type="outline" label="See past" />
-          </button>
-        </div>
+        {/* your-month → date-picker: the month as a menu button in an outlined pill */}
+        <button type="button" className={styles.datePicker} aria-label="Month: April">
+          <span className="label-md-medium">April</span>
+          <Icon name="chevronDown18" size={18} />
+        </button>
 
         <div className={styles.sections}>
           <Section eyebrow="Coming back" statement={<>You picked things back up<br /><em>twice</em> this month.</>}>

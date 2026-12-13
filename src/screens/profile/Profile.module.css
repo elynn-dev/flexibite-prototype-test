@@ -61,28 +61,30 @@
 }
 
 /* section-heading: a Neutral/300 line on top, 16 above the month, 48 under it */
-.monthHeading {
+/* date-picker: outlined pill (border/default-secondary, radius 50) holding the menu button
+   (8 left, 4 right, 10 top and bottom; label and 18px icon 8 apart) */
+.datePicker {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px 0 48px;
-  border-top: 1px solid var(--neutral-300);
+  gap: 8px;
+  padding: 9px 11px 9px 15px; /* less 1 for the border, which Figma draws inside */
+  border: 1px solid var(--border-default-secondary);
+  border-radius: 50px;
+  background: var(--surface-default-secondary);
+  color: var(--text-default-secondary);
+  cursor: pointer;
 }
 
-/* month (instance at Heading/H3, 42 tall) */
-.month {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 42px;
-  font: var(--type-heading-h3);
-  color: var(--text-dark-green);
+.datePicker:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 .sections {
   display: flex;
   flex-direction: column;
   gap: 36px;
+  padding-top: 24px;
 }
 
 .section {
@@ -341,13 +343,7 @@
 /* The select sits 12 in from its container */
 /* The select sits 12 in from its container and hugs its value */
 .prefSelect {
-  min-width: 0;
   margin: 0 12px;
-}
-
-.prefSelect > button {
-  width: auto;
-  padding: 0 11px 0 15px;
 }
 
 .arrowButton {

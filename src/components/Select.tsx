@@ -18,13 +18,15 @@ interface SelectProps<T> {
   onChange: (value: T) => void;
   ariaLabel: string;
   className?: string;
+  /** Size to the widest option instead of the 90px minimum (the list matches the button). */
+  fit?: boolean;
 }
 
 /**
  * Design-system select (Figma: Components → Dropdown → select, with ".option" rows).
  * Closed: one option with a chevron. Open: the options drop below with the Figma shadow.
  */
-export function Select<T>({ value, placeholder, options, onChange, ariaLabel, className }: SelectProps<T>) {
+export function Select<T>({ value, placeholder, options, onChange, ariaLabel, className, fit }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -43,7 +45,7 @@ export function Select<T>({ value, placeholder, options, onChange, ariaLabel, cl
   }, [open]);
 
   return (
-    <div className={`${styles.select} ${className ?? ''}`} ref={ref}>
+    <div className={`${styles.select} ${fit ? styles.fit : ''} ${className ?? ''}`} ref={ref}>
       <button
         ref={triggerRef}
         type="button"
@@ -54,8 +56,18 @@ export function Select<T>({ value, placeholder, options, onChange, ariaLabel, cl
         onClick={() => setOpen((o) => !o)}
       >
         <span className={styles.container}>
-          {current.quantity != null && <span className={styles.quantity}>{current.quantity}</span>}
-          <span className={styles.label}>{current.label}</span>
+          <span className={styles.current}>
+            {current.quantity != null && <span className={styles.quantity}>{current.quantity}</span>}
+            <span className={styles.label}>{current.label}</span>
+          </span>
+          {/* fit: every option laid in the same spot, unseen, so the button is as wide as the widest */}
+          {fit &&
+            options.map((o, i) => (
+              <span key={i} className={styles.sizer} aria-hidden="true">
+                {o.quantity != null && <span className={styles.quantity}>{o.quantity}</span>}
+                <span className={styles.label}>{o.label}</span>
+              </span>
+            ))}
         </span>
         <Icon name={open ? 'chevronUp' : 'chevronDown'} size={16} />
       </button>

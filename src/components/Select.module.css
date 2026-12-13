@@ -173,3 +173,34 @@
   border-radius: 500px;
   color: var(--text-default-secondary);
 }
+
+/* fit: no 90px minimum; the current label and every option share one grid cell, so the
+   button (and the list under it) is as wide as the widest option */
+.fit,
+.fit .list {
+  min-width: 0;
+}
+
+.fit {
+  width: max-content;
+}
+
+.fit .trigger .container {
+  display: grid;
+  justify-items: start;
+}
+
+.fit .trigger .container > * {
+  grid-area: 1 / 1;
+}
+
+.current,
+.sizer {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sizer {
+  visibility: hidden;
+}

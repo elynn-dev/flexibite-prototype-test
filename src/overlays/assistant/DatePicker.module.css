@@ -85,33 +85,9 @@
   outline-offset: -2px;
 }
 
+/* Figma select (open) on its own: Breakfast / Lunch / Dinner, 94 wide, beside the picked day */
 .menu {
   position: absolute;
   z-index: 3;
   width: 94px;
-  box-shadow: var(--shadow-button);
-}
-
-.menu button {
-  display: block;
-  width: 94px;
-  height: 32px;
-  padding: 0 15px;
-  border: 1px solid var(--border-default);
-  background: var(--surface-page);
-  color: var(--text-action);
-  font: var(--type-label-xs-regular);
-  text-align: left;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.menu button + button {
-  border-top: 0;
-}
-
-.menu button:hover {
-  background: var(--surface-hover);
-  border-color: var(--neutral-600);
-  color: var(--neutral-600);
 }

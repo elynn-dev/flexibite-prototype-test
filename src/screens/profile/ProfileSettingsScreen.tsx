@@ -53,6 +53,7 @@ export function ProfileSettingsScreen() {
           iconButton={
             <Select
               className={styles.prefSelect}
+              fit
               ariaLabel="Household size"
               value={profile.householdSize}
               options={HOUSEHOLD}
@@ -79,6 +80,7 @@ export function ProfileSettingsScreen() {
           iconButton={
             <Select
               className={styles.prefSelect}
+              fit
               ariaLabel="Measurement units"
               value={profile.units}
               options={UNITS}

@@ -48,3 +48,17 @@ img {
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Phone: no desk padding around the frame, and the page itself never scrolls. */
+@media (max-width: 500px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    padding: 0;
+  }
+}

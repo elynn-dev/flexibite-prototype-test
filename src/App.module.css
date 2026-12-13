@@ -28,3 +28,16 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* On a phone, the frame fills the screen so the tab bar stays at the bottom
+   instead of sitting 852px down a page that scrolls. */
+@media (max-width: 500px) {
+  .frame {
+    max-width: none;
+    height: 100dvh;
+  }
+
+  .help {
+    display: none;
+  }
+}

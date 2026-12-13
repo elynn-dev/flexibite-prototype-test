@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { SelectOptions } from '../../components/Select';
 import { MEAL_LABEL, MEAL_TIMES, type DayKey, type MealTime } from '../../data/types';
 import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, calendarWeeks, longLabel, toKey } from '../../lib/dates';
 import styles from './DatePicker.module.css';
@@ -63,12 +64,13 @@ export function DatePicker({ onPick, onClose }: { onPick: (day: DayKey, meal: Me
           </div>
         ))}
         {chosen && menuPos && (
-          <div className={styles.menu} role="menu" style={menuPos}>
-            {MEAL_TIMES.map((m) => (
-              <button key={m} type="button" role="menuitem" onClick={() => onPick(chosen, m)}>
-                {MEAL_LABEL[m]}
-              </button>
-            ))}
+          <div className={styles.menu} style={menuPos}>
+            <SelectOptions<MealTime>
+              value={null}
+              options={MEAL_TIMES.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
+              ariaLabel="Meal time"
+              onChange={(m) => onPick(chosen, m)}
+            />
           </div>
         )}
       </div>
