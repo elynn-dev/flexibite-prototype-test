@@ -4,13 +4,18 @@ import { Checkbox, CheckboxMark } from '../../components/Controls';
 import { ListItem } from '../../components/ListItem';
 import { MealTimeLabel } from '../../components/MealTime';
 import { RECIPES } from '../../data/recipes';
+import { MONTH_SHORT, TODAY, fromKey, seedDay } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import styles from './Join.module.css';
 
 const GOAL = 3;
 /** The week's check-in days: two done already, then today. */
-const PAST_DAYS = ['Apr.01', 'Apr.03'];
-const TODAY_CHIP = 'Apr.07';
+const chip = (key: string) => {
+  const d = fromKey(key);
+  return `${MONTH_SHORT[d.getMonth()]}.${String(d.getDate()).padStart(2, '0')}`;
+};
+const PAST_DAYS = ['2026-04-01', '2026-04-03'].map((d) => chip(seedDay(d)));
+const TODAY_CHIP = chip(TODAY);
 
 /** "Did you cook at home today?" dialog (Figma Check in-1 / Check in-2). Tap outside to close.
  *  The week's days are chips over the meals; Done turns on once the goal is reached. */

@@ -4,15 +4,34 @@ export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thurs
 export const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 export const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** The prototype shows April 2026, starting on the Sunday before April 1. */
-export const CALENDAR_MONTH = 3; // April (0-based)
-export const CALENDAR_START = new Date(2026, 2, 29);
-export const CALENDAR_WEEKS = 5;
-/** Today in the prototype: Tuesday, April 7 on the phone. The web page sets its own day (web.html):
- *  April 8, as Figma's web calendar underlines it. */
-export const TODAY: DayKey = document.documentElement.dataset.today ?? '2026-04-07';
-
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/** The day the seed data (plans, past meals) was written around: Tuesday, April 7, 2026. */
+const SEED_TODAY = '2026-04-07';
+
+/** Today. The phone uses the real date; the web page sets its own fixed day (web.html: April 8,
+ *  as Figma's web calendar underlines it). */
+const FIXED_TODAY = document.documentElement.dataset.today;
+const now = new Date();
+export const TODAY: DayKey =
+  FIXED_TODAY ?? `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+/** Moves a seed date by as many days as today is from SEED_TODAY, so the seed plans and history sit
+ *  around today the way they sat around April 7. With a fixed day (web) nothing moves. */
+export function seedDay(key: DayKey): DayKey {
+  if (FIXED_TODAY) return key;
+  return fromDayNumber(dayNumber(key) + dayNumber(TODAY) - dayNumber(SEED_TODAY));
+}
+
+/** The calendar shows today's month, starting on the Sunday on or before the 1st. */
+const todayDate = new Date(Number(TODAY.slice(0, 4)), Number(TODAY.slice(5, 7)) - 1, Number(TODAY.slice(8, 10)));
+export const CALENDAR_MONTH = todayDate.getMonth(); // 0-based
+const firstOfMonth = new Date(todayDate.getFullYear(), CALENDAR_MONTH, 1);
+export const CALENDAR_START = new Date(firstOfMonth.getFullYear(), CALENDAR_MONTH, 1 - firstOfMonth.getDay());
+/** As many weeks as the month needs (5, or 6 when it starts late in the week). */
+export const CALENDAR_WEEKS = Math.ceil(
+  (firstOfMonth.getDay() + new Date(todayDate.getFullYear(), CALENDAR_MONTH + 1, 0).getDate()) / 7,
+);
 
 export function toKey(d: Date): DayKey {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -43,6 +62,27 @@ export function calendarWeeks(weeks = CALENDAR_WEEKS): Date[][] {
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, i) => addDays(CALENDAR_START, w * 7 + i)),
   );
+}
+
+/** The weeks (Sunday to Saturday) of the month that `key` is in: as many as the month needs. */
+export function monthWeeks(key: DayKey): Date[][] {
+  const d = fromKey(key);
+  const first = new Date(d.getFullYear(), d.getMonth(), 1);
+  const start = addDays(first, -first.getDay());
+  const count = Math.ceil((first.getDay() + new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()) / 7);
+  return Array.from({ length: count }, (_, w) => Array.from({ length: 7 }, (_, i) => addDays(start, w * 7 + i)));
+}
+
+/** The week (Sunday to Saturday) that `key` is in. */
+export function weekOf(key: DayKey): Date[] {
+  const d = fromKey(key);
+  return Array.from({ length: 7 }, (_, i) => addDays(d, i - d.getDay()));
+}
+
+/** The 1st of the month `n` months after the one `key` is in (n can be negative). */
+export function monthStart(key: DayKey, n = 0): DayKey {
+  const d = fromKey(key);
+  return toKey(new Date(d.getFullYear(), d.getMonth() + n, 1));
 }
 
 /** Every day in the 5-week grid, as keys. */

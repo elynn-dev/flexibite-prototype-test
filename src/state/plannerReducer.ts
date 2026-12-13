@@ -147,6 +147,8 @@ export type PlannerAction =
   | { type: 'setOverlay'; overlay: Overlay }
   // Home calendar
   | { type: 'selectDay'; day: DayKey }
+  /** Month arrows: show another month (its 1st, or today in this month), nothing highlighted. */
+  | { type: 'showMonth'; day: DayKey }
   | { type: 'toggleWeeklyView' }
   | { type: 'toggleCalendarExpanded' }
   // Plans
@@ -309,6 +311,9 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
 
     case 'selectDay':
       return { ...state, selectedDay: action.day, userSelectedDay: true };
+
+    case 'showMonth':
+      return { ...state, selectedDay: action.day, userSelectedDay: false };
 
     case 'toggleWeeklyView':
       return { ...state, weeklyView: !state.weeklyView, calendarExpanded: false };

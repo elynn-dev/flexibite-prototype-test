@@ -12,7 +12,7 @@ import { MainTabBar } from '../components/TabBar';
 import { ToastMessage } from '../components/ToastMessage';
 import { RECIPES, hasRecipePage } from '../data/recipes';
 import type { DayKey, PlannedMeal } from '../data/types';
-import { TODAY, calendarWeeks, toKey, weekIndexOf, weeklyHeader } from '../lib/dates';
+import { TODAY, toKey, weekOf, weeklyHeader } from '../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
 import { useMealDrag } from '../web/useMealDrag';
@@ -72,6 +72,7 @@ export function HomeScreen() {
             onSelectDay={selectDay}
             onToggleExpanded={() => dispatch({ type: 'toggleCalendarExpanded' })}
             onToggleWeeklyView={() => dispatch({ type: 'toggleWeeklyView' })}
+            onShowMonth={(day) => dispatch({ type: 'showMonth', day })}
             dragOverDay={drag?.overDay}
             recipeList={
               !state.weeklyView && meals.length === 0 ? (
@@ -161,7 +162,7 @@ interface WeeklyColumnsProps {
 
 /** Weekly view: one column per day of the selected week, with tall meal tiles. */
 function WeeklyColumns({ selectedDay, plans, onOpen, onDelete, onEdit }: WeeklyColumnsProps) {
-  const week = calendarWeeks()[weekIndexOf(selectedDay)];
+  const week = weekOf(selectedDay);
   return (
     <div className={`${styles.weekRow} hide-scrollbar`}>
       {week.map((d) => {

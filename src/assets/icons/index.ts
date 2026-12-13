@@ -44,6 +44,8 @@ import checkboxSquareOn from './checkbox-square-on.svg';
 import chevronDownDark from './chevron-down-dark.svg';
 import chevronDownSm from './chevron-down-sm.svg';
 import chevronDown18 from './chevron-down-18.svg';
+import chevronLeftSm from './chevron-left-sm.svg';
+import chevronRightSm from './chevron-right-sm.svg';
 import chevronDownXs from './chevron-down-xs.svg';
 import chevronDown from './chevron-down.svg';
 import chevronLeft from './chevron-left.svg';
@@ -161,6 +163,8 @@ export const icons = {
   chevronDownDark,
   chevronDownSm,
   chevronDown18,
+  chevronLeftSm,
+  chevronRightSm,
   chevronDownXs,
   chevronDown,
   chevronLeft,

@@ -8,7 +8,7 @@ import './web.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <PlannerProvider plans={WEB_PLANS}>
+    <PlannerProvider plans={WEB_PLANS} storageKey="flexibite-web">
       <WebApp />
     </PlannerProvider>
   </StrictMode>,

@@ -1,3 +1,4 @@
+import { suits } from '../../data/avoid';
 import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { OverlayHeader } from '../../components/Controls';
@@ -28,7 +29,7 @@ const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken
 
 /** Create a plan, step 2 (Figma "Choosing dates-10/11"): search for and pick a recipe. */
 export function PlanBuilderScreen() {
-  const { draft } = usePlanner();
+  const { draft, profile } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [query, setQuery] = useState('');
 
@@ -52,7 +53,8 @@ export function PlanBuilderScreen() {
   const q = query.toLowerCase();
   const match = (c: Choice) => !q || c.name.toLowerCase().includes(q);
   const recent = RECENT.filter(match);
-  const goTo = GO_TO.filter(match);
+  // Nothing the user is allergic to or dislikes
+  const goTo = GO_TO.filter((c) => match(c) && (!c.recipeId || suits(profile, c.recipeId)));
 
   const item = (c: Choice) => (
     <ListItem key={c.name} label={c.name} image={c.image} link={{ label: 'Add to plan', onClick: () => c.recipeId && choose(c.recipeId) }} />
