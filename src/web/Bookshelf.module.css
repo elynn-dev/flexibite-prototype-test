@@ -11,8 +11,11 @@
   margin-left: var(--room-l, var(--lean, 0px));
   margin-right: var(--room-r, var(--lean, 0px));
   perspective: 400px;
-  touch-action: none;
+  /* A swipe scrolls the open shelf (and the page); dragging a book on touch starts with a press-and-hold */
+  touch-action: pan-x pan-y;
   user-select: none;
+  /* No image menu when a finger holds a book to drag it */
+  -webkit-touch-callout: none;
   cursor: grab;
   transform: rotate(var(--tilt, 0deg));
   /* While it turns, the photo stays inside the room the book has made so far, so it never covers the
