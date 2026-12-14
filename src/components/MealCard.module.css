@@ -59,7 +59,7 @@
 
 /* type=review, state=complete: the pressed look kept (Surface/action-secondary, "Button pressed"); the name
    (160 wide) then, centred in the rest with 20px spare on the right, the rating face and the reset-button,
-   both 20px, 6px apart. */
+   the face (rating-label, resized to 20px, stroke still 1.2) and the 20px reset-button, 6px apart. */
 .complete .inner,
 .complete:hover .inner {
   background: var(--surface-action-secondary);
@@ -92,11 +92,6 @@
   justify-content: center;
   gap: 6px;
   padding-right: 20px;
-}
-
-.completeFace img {
-  width: 20px;
-  height: 20px;
 }
 
 /* review and complete are boxes, not buttons: the cover fills them and opens the recipe */

@@ -11,6 +11,9 @@
   left: 72px;
   right: 24px;
   bottom: 170px;
+  /* Never taller than the screen above it: the list scrolls inside (ShoppingItems) */
+  max-height: calc(100% - 170px - 56px);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 19px;

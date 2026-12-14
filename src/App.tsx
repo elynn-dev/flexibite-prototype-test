@@ -5,6 +5,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { EditScreen } from './screens/edit/EditScreen';
 import { PlanBuilderScreen } from './screens/plan/PlanBuilderScreen';
 import { PlanSummaryScreen } from './screens/plan/PlanSummaryScreen';
+import { ShopReviewScreen } from './screens/plan/ShopReviewScreen';
 import { RecipeScreen } from './screens/recipe/RecipeScreen';
 import { ExploreScreen } from './screens/ideas/ExploreScreen';
 import { MealIdeasScreen } from './screens/ideas/MealIdeasScreen';
@@ -31,6 +32,8 @@ function renderScreen(screen: Screen, recipeId: ReturnType<typeof usePlanner>['o
       return <PlanBuilderScreen />;
     case 'summary':
       return <PlanSummaryScreen />;
+    case 'shop':
+      return <ShopReviewScreen />;
     case 'ideas':
       return <MealIdeasScreen />;
     case 'explore':
@@ -68,7 +71,7 @@ export default function App() {
       <div className={styles.help}>
         <span>
           Tap Create a plan to plan a meal with the assistant. On a day with meals, tap the black +, then the pencil, and
-          drag a card onto a day. Tap a meal to open its recipe.
+          hold and drag a card onto a day. Tap a meal to open its recipe.
         </span>
         <button type="button" onClick={() => dispatch({ type: 'reset' })}>
           Reset

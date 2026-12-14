@@ -44,9 +44,12 @@ export function GroceryBasket({ count, bump, onOpen }: GroceryBasketProps) {
       >
         <Icon name="basket" size={20} />
       </button>
-      <span className={`${styles.count} ${bumping ? styles.bump : ''}`} aria-hidden="true">
-        {count}
-      </span>
+      {/* Figma basket state=default (empty) has no count */}
+      {count > 0 && (
+        <span className={`${styles.count} ${bumping ? styles.bump : ''}`} aria-hidden="true">
+          {count}
+        </span>
+      )}
     </div>
   );
 }

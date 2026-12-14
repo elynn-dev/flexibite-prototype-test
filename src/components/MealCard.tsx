@@ -104,7 +104,7 @@ export function MealCard({ name, image, crop, onClick, disabled, type = 'default
             <span className={`${styles.name} label-md-regular`}>{name}</span>
             {/* reset-button-container: the rating face and the reset-button, 6px apart, centred in the rest */}
             <span className={styles.completeRating}>
-              <RatingLabel feeling={feeling} className={styles.completeFace} />
+              <RatingLabel feeling={feeling} face20 />
               {onReset && <IconButton className={styles.above} icon="reset" size={20} label={`Review ${name} again`} onClick={onReset} />}
             </span>
           </span>

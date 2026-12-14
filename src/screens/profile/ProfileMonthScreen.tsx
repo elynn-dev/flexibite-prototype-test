@@ -1,30 +1,47 @@
-import type { ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import avatar from '../../assets/profile/avatar.png';
-import break1 from '../../assets/profile/break.svg';
-import break2 from '../../assets/profile/break1.svg';
 import cameBack from '../../assets/profile/came-back.svg';
 import cookedFirst from '../../assets/profile/cooked-on.svg';
 import cooked from '../../assets/profile/cooked.svg';
-import cooking1 from '../../assets/profile/cooking.svg';
-import cooking2 from '../../assets/profile/cooking1.svg';
 import { Chip } from '../../components/Chip';
 import { OverlayHeader } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
 import { Link } from '../../components/Link';
 import { MealTile } from '../../components/MealCard';
+import { Select } from '../../components/Select';
+import { mealHistory } from '../../data/history';
 import { RECIPES } from '../../data/recipes';
+import type { DayKey, RecipeId } from '../../data/types';
+import { MONTH_LONG, TODAY, fromKey, monthStart } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
-import { COLLECTION, COMEBACK, RHYTHM, TIMELINE } from './yourMonth';
+import { monthsWithHistory, timesWord, yourMonth } from './yourMonth';
 import styles from './Profile.module.css';
 
 /** Figma "Profile – Your month": who you are, then April the way it went — coming back after
  *  breaks, the dishes cooked, the comeback meal and the usual cooking days. */
 export function ProfileMonthScreen() {
-  const { profile } = usePlanner();
+  const state = usePlanner();
+  const { profile } = state;
   const dispatch = usePlannerDispatch();
   const go = (screen: 'profileSettings') => dispatch({ type: 'navigate', screen });
-  const openRecipe = (recipeId: (typeof COLLECTION)[number]['recipeId']) =>
-    dispatch({ type: 'openRecipe', recipeId, returnTo: 'profile' });
+  const openRecipe = (recipeId: RecipeId) => dispatch({ type: 'openRecipe', recipeId, returnTo: 'profile' });
+
+  const history = useMemo(() => mealHistory(state), [state]);
+  const months = useMemo(() => monthsWithHistory(history), [history]);
+  // Opens on last month (a whole month to look back on); the current month fills in as you cook.
+  const [month, setMonth] = useState<DayKey>(() => (months.includes(monthStart(TODAY, -1)) ? monthStart(TODAY, -1) : months[0]));
+  const planned = useMemo(
+    () => Object.entries(state.plans).flatMap(([day, meals]) => meals.map((p) => ({ day, done: !!p.done }))),
+    [state.plans],
+  );
+  const m = useMemo(() => yourMonth(history, month, planned), [history, month, planned]);
+  const thisYear = fromKey(TODAY).getFullYear();
+  const monthLabel = (key: DayKey) => {
+    const d = fromKey(key);
+    return d.getFullYear() === thisYear ? MONTH_LONG[d.getMonth()] : `${MONTH_LONG[d.getMonth()]} ${d.getFullYear()}`;
+  };
+  const usual = m.rhythm.filter((d) => d.usual).sort((a, b) => b.weeks - a.weeks);
+  const tl = m.timeline;
 
   return (
     <section className={styles.screen} aria-label="Your month">
@@ -46,93 +63,223 @@ export function ProfileMonthScreen() {
           </button>
         </div>
 
-        {/* your-month → date-picker: the month as a menu button in an outlined pill */}
-        <button type="button" className={styles.datePicker} aria-label="Month: April">
-          <span className="label-md-medium">April</span>
-          <Icon name="chevronDown18" size={18} />
-        </button>
+        {/* Figma select (fit): the month, its options the months with meals, newest first */}
+        <Select
+          className={styles.monthSelect}
+          fit
+          ariaLabel="Month"
+          value={month}
+          options={months.map((k) => ({ value: k, label: monthLabel(k) }))}
+          onChange={setMonth}
+        />
 
         <div className={styles.sections}>
-          <Section eyebrow="Coming back" statement={<>You picked things back up<br /><em>twice</em> this month.</>}>
-            <div className={styles.timeline} aria-label="Cooked on Apr 2, 5, 9, 12, 16, 26 and 30. Came back on Apr 2 and Apr 26.">
-              <img src={break1} alt="" className={styles.line} style={{ left: 8, width: 11 }} />
-              <img src={cooking1} alt="" className={styles.line} style={{ left: 19, width: 159 }} />
-              <img src={break2} alt="" className={styles.line} style={{ left: 178, width: 114 }} />
-              <img src={cooking2} alt="" className={styles.line} style={{ left: 265, width: 33 }} />
-              {TIMELINE.cameBack.map((c) => (
-                <img key={c.label} src={cameBack} alt="" className={styles.ring} style={{ left: c.x }} />
+          <Section
+            eyebrow="Coming back"
+            statement={
+              m.comebacks ? (
+                <>
+                  You picked things back up
+                  <br />
+                  <em>{timesWord(m.comebacks)}</em> this month.
+                </>
+              ) : m.meals ? (
+                <>
+                  No breaks to come back from
+                  <br />
+                  this month.
+                </>
+              ) : (
+                <>
+                  Nothing cooked yet
+                  <br />
+                  this month.
+                </>
+              )
+            }
+          >
+            <div
+              className={styles.timeline}
+              aria-label={
+                m.meals
+                  ? `Cooked on ${tl.cooked.map((c) => c.label).join(', ')}.` +
+                    (m.comebacks
+                      ? ` Came back on ${tl.cooked
+                          .filter((c) => c.back)
+                          .map((c) => c.label)
+                          .join(' and ')}.`
+                      : '')
+                  : 'Nothing cooked yet.'
+              }
+            >
+              {tl.lines.map((l, i) => (
+                <span
+                  key={i}
+                  className={`${styles.line} ${l.cooking ? styles.cookingLine : styles.breakLine}`}
+                  style={{
+                    left: tl.x(l.from),
+                    width: tl.x(l.to) - tl.x(l.from),
+                  }}
+                />
               ))}
-              {TIMELINE.cooked.map((c) => (
-                <img key={c.x} src={c.first ? cookedFirst : cooked} alt="" className={styles.dot} style={{ left: c.x }} />
+              {tl.cooked
+                .filter((c) => c.back)
+                .map((c) => (
+                  <img key={`r${c.day}`} src={cameBack} alt="" className={styles.ring} style={{ left: tl.x(c.day) - 7.5 }} />
+                ))}
+              {tl.cooked.map((c) => (
+                <img
+                  key={c.day}
+                  src={c.back ? cookedFirst : cooked}
+                  alt=""
+                  className={styles.dot}
+                  style={{ left: tl.x(c.day) - 3.5 }}
+                />
               ))}
-              <span className={`${styles.tick} label-xs-regular`} style={{ left: 0 }}>{TIMELINE.start}</span>
-              <span className={`${styles.tick} label-xs-regular`} style={{ left: 268 }}>{TIMELINE.end}</span>
-              {TIMELINE.cameBack.map((c) => (
-                <span key={c.label} className={`${styles.tick} ${styles.back} label-xs-regular`} style={{ left: c.labelX }}>
-                  {c.label}
-                </span>
-              ))}
+              <span className={`${styles.tick} label-xs-regular`} style={{ left: 0 }}>
+                {tl.start}
+              </span>
+              <span className={`${styles.tick} label-xs-regular`} style={{ right: 345 - tl.endX }}>
+                {tl.end}
+              </span>
+              {tl.cooked
+                .filter((c) => c.back)
+                .map((c) => (
+                  <span
+                    key={`l${c.day}`}
+                    className={`${styles.tick} ${styles.back} ${tl.x(c.day) < 40 ? '' : styles.centred} label-xs-regular`}
+                    style={{
+                      left: tl.x(c.day) < 40 ? tl.x(c.day) + 4.5 : tl.x(c.day),
+                    }}
+                  >
+                    {c.label}
+                  </span>
+                ))}
             </div>
             <p className={`${styles.caption} label-sm-regular`}>Breaks are part of it. What counts is that you came back.</p>
           </Section>
 
           <Section
-            eyebrow="April collection"
-            statement={<><span className={styles.accent}>8</span> meals, <span className={styles.accent}>7</span> different dishes.</>}
+            eyebrow={`${m.name} collection`}
+            statement={
+              <>
+                <span className={styles.accent}>{m.meals}</span> {m.meals === 1 ? 'meal' : 'meals'},{' '}
+                <span className={styles.accent}>{m.dishes}</span> different {m.dishes === 1 ? 'dish' : 'dishes'}.
+              </>
+            }
           >
-            <div className={styles.gallery}>
-              {COLLECTION.map((c) => (
-                <div className={styles.piece} key={c.recipeId}>
-                  <MealTile
-                    layout="square"
-                    label={c.name}
-                    image={RECIPES[c.recipeId].thumb}
-                    className={styles.tile}
-                    badgeRight
-                    badge={c.times ? <span className={styles.times}>{c.times}</span> : undefined}
-                    onClick={() => openRecipe(c.recipeId)}
-                  />
-                  <span className={`${styles.pieceName} label-sm-regular`}>{c.name}</span>
-                  <span className={`${styles.caption} label-xs-regular`}>{c.date}</span>
-                </div>
-              ))}
-            </div>
+            {m.collection.length > 0 && (
+              <div className={styles.gallery}>
+                {m.collection.map((c) => (
+                  <div className={styles.piece} key={c.recipeId}>
+                    <MealTile
+                      layout="square"
+                      noCaption
+                      label={c.name}
+                      image={RECIPES[c.recipeId].thumb}
+                      className={styles.tile}
+                      badgeRight
+                      badge={c.times > 1 ? <span className={styles.times}>{c.times}</span> : undefined}
+                      onClick={() => openRecipe(c.recipeId)}
+                    />
+                    <span className={`${styles.pieceName} label-sm-regular`}>{c.name}</span>
+                    <span className={`${styles.caption} label-xs-regular`}>{c.date}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </Section>
 
-          <Section eyebrow="Your comeback meal" statement={<>Helped you get back<br />on track <em>twice.</em></>}>
-            <div className={styles.feature}>
-              <MealTile
-                layout="square"
-                label={COMEBACK.name}
-                image={RECIPES[COMEBACK.recipeId].thumb}
-                className={styles.tile}
-                badgeRight
-                badge={<Icon name="arrowUpCircle20" size={20} />}
-                onClick={() => openRecipe(COMEBACK.recipeId)}
-              />
-              <div className={styles.placard}>
-                <div className={styles.placardText}>
-                  <span className="label-lg-regular">{COMEBACK.name}</span>
-                  <span className={`${styles.info} label-xs-regular`}>Last time · {COMEBACK.last}</span>
+          <Section
+            eyebrow="Your comeback meal"
+            statement={
+              m.comeback ? (
+                <>
+                  Helped you get back
+                  <br />
+                  on track <em>{timesWord(m.comeback.times)}.</em>
+                </>
+              ) : (
+                // No data: no comeback this month
+                <>
+                  No comeback meal
+                  <br />
+                  this month.
+                </>
+              )
+            }
+          >
+            {m.comeback ? (
+              <div className={styles.feature}>
+                <MealTile
+                  layout="square"
+                  noCaption
+                  label={m.comeback.name}
+                  image={RECIPES[m.comeback.recipeId].thumb}
+                  className={styles.tile}
+                  badgeRight
+                  badge={<Icon name="arrowUpCircle20" size={20} />}
+                  onClick={() => openRecipe(m.comeback!.recipeId)}
+                />
+                <div className={styles.placard}>
+                  <div className={styles.placardText}>
+                    <span className="label-lg-regular">{m.comeback.name}</span>
+                    <span className={`${styles.info} label-xs-regular`}>Last time · {m.comeback.last}</span>
+                  </div>
+                  <Link variant="default" className={styles.cta} onClick={() => openRecipe(m.comeback!.recipeId)}>
+                    Plan it again
+                  </Link>
                 </div>
-                <Link variant="default" className={styles.cta} onClick={() => openRecipe(COMEBACK.recipeId)}>
-                  Plan it again
-                </Link>
               </div>
-            </div>
+            ) : (
+              // Zero state, like Your rhythm's: an empty slot where the meal goes, no name, the link off
+              <div className={styles.feature}>
+                <span className={styles.emptyTile} aria-hidden="true" />
+                <div className={styles.placard}>
+                  <div className={styles.placardText}>
+                    <span className={`${styles.caption} label-lg-regular`}>No data</span>
+                  </div>
+                  <Link variant="default" className={styles.cta} disabled>
+                    Plan it again
+                  </Link>
+                </div>
+              </div>
+            )}
           </Section>
 
           <Section
             eyebrow="Your rhythm"
-            statement={<>You usually cook on <em>Thursdays</em> and <em>Sundays.</em></>}
+            statement={
+              m.rhythmReady ? (
+                <>
+                  You usually cook on{' '}
+                  {usual.map((d, i) => (
+                    <span key={d.name}>
+                      {i > 0 && (i === usual.length - 1 ? ' and ' : ', ')}
+                      <em>{d.name}s</em>
+                    </span>
+                  ))}
+                  <em>.</em>
+                </>
+              ) : (
+                // Empty state: not enough weeks yet, so no days, and nothing to make a recurring plan from
+                <>
+                  Your usual days show
+                  <br />
+                  after <em>4 weeks</em> of cooking.
+                </>
+              )
+            }
           >
             <div className={styles.rhythm}>
               <div className={styles.rhythmTop}>
                 <div className={styles.week}>
-                  {RHYTHM.map((d, i) => (
-                    <div className={styles.day} key={i}>
-                      <span className={`${styles.caption} label-xs-regular`}>{d.day}</span>
-                      <span className={`${styles.slot} ${d.usual ? styles.usual : ''} label-xs-regular`}>{d.usual}</span>
+                  {m.rhythm.map((d) => (
+                    <div className={styles.day} key={d.name}>
+                      <span className={`${styles.caption} label-xs-regular`}>{d.letter}</span>
+                      <span className={`${styles.slot} ${m.rhythmReady && d.usual ? styles.usual : ''} label-xs-regular`}>
+                        {m.rhythmReady && d.usual ? `${d.weeks}/${m.cookedWeeks}` : ''}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -145,6 +292,7 @@ export function ProfileMonthScreen() {
                 <Link
                   variant="default"
                   className={styles.cta}
+                  disabled={!m.rhythmReady}
                   onClick={() => {
                     dispatch({ type: 'startDraft' });
                   }}

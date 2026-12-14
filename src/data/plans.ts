@@ -1,5 +1,5 @@
-import { seedDay } from '../lib/dates';
-import type { DayKey, PlannedMeal } from './types';
+import { FIXED_DAY, TODAY, addDays, fromKey, seedDay, toKey } from '../lib/dates';
+import type { DayKey, Feeling, MealTime, PlannedMeal, RecipeId } from './types';
 
 /** The meals planned on the calendar, the same on the phone and the web (Figma "L1 · Home").
  *  Written around April 7; on the phone seedDay moves them so they sit the same way around today. */
@@ -20,6 +20,58 @@ const SEED: Record<DayKey, PlannedMeal[]> = {
   '2026-04-23': [{ meal: 'breakfast', recipeId: 'french-toast' }],
 };
 
-export const PLANS: Record<DayKey, PlannedMeal[]> = Object.fromEntries(
-  Object.entries(SEED).map(([day, meals]) => [seedDay(day), meals]),
-);
+/**
+ * The phone's last three months on the calendar, as someone would really cook: a routine (Sunday breakfast,
+ * Tuesday and Thursday dinner, Saturday lunch), each week planned on its Sunday. Four weeks with no cooking
+ * (one planned but not cooked); after each, a new plan and a comeback meal. Some meals were planned but
+ * never marked done (slips): they don't count as cooked. Weeks back from this week; weekday 0 = Sunday.
+ * In Meal Ideas this gives four of each: Go-to (granola, pesto, chicken salad, avocado: cooked 3–4 times),
+ * Back-on-it (cucumber sandwich, butter chicken, roasted veggie salad, skewers) and Enjoyed (once, liked).
+ */
+const PAST: [weeksBack: number, weekday: number, MealTime, RecipeId, Feeling | 'not done'][] = [
+  [12, 0, 'breakfast', 'granola-yogurt-bowl', 'good'],
+  [12, 2, 'dinner', 'pesto-pasta', 'good'],
+  [12, 4, 'dinner', 'baked-chicken-salad', 'good'],
+  [12, 6, 'lunch', 'avocado-toast', 'love'],
+  // Planned, then a busy week: nothing cooked (a break)
+  [11, 0, 'breakfast', 'granola-yogurt-bowl', 'not done'],
+  [11, 2, 'dinner', 'baked-chicken-salad', 'not done'],
+  [10, 0, 'lunch', 'cucumber-sandwich', 'love'], // comeback
+  [10, 2, 'dinner', 'pineapple-fried-rice', 'good'],
+  [10, 4, 'dinner', 'pesto-pasta', 'okay'],
+  [9, 0, 'breakfast', 'french-toast', 'love'],
+  [9, 4, 'dinner', 'tomato-soup', 'disliked'],
+  // Week 8: nothing planned
+  [7, 0, 'breakfast', 'granola-yogurt-bowl', 'not done'],
+  [7, 2, 'dinner', 'butter-chicken-curry', 'love'], // comeback
+  [7, 4, 'dinner', 'baked-chicken-salad', 'good'],
+  [7, 6, 'lunch', 'avocado-toast', 'good'],
+  [6, 0, 'breakfast', 'granola-yogurt-bowl', 'good'],
+  [6, 2, 'dinner', 'bibimbap', 'good'],
+  [6, 4, 'dinner', 'pesto-pasta', 'not done'],
+  [5, 0, 'breakfast', 'shakshuka', 'love'],
+  [5, 2, 'dinner', 'baked-chicken-salad', 'good'],
+  [5, 6, 'lunch', 'avocado-toast', 'good'],
+  // Week 4: nothing planned
+  [3, 0, 'lunch', 'roasted-veggi-salad', 'good'], // comeback
+  [3, 2, 'dinner', 'pesto-pasta', 'good'],
+  [3, 4, 'dinner', 'baked-chicken-salad', 'not done'],
+  // Week 2: away, nothing planned
+  [1, 2, 'dinner', 'grilled-skewers', 'good'], // comeback
+];
+
+function pastPlans(): Record<DayKey, PlannedMeal[]> {
+  const out: Record<DayKey, PlannedMeal[]> = {};
+  const sunday = addDays(fromKey(TODAY), -fromKey(TODAY).getDay());
+  for (const [weeksBack, weekday, meal, recipeId, how] of PAST) {
+    const plannedOn = toKey(addDays(sunday, -7 * weeksBack));
+    const day = toKey(addDays(sunday, -7 * weeksBack + weekday));
+    (out[day] ??= []).push(how === 'not done' ? { meal, recipeId, plannedOn } : { meal, recipeId, plannedOn, done: true, feeling: how });
+  }
+  return out;
+}
+
+export const PLANS: Record<DayKey, PlannedMeal[]> = {
+  ...(FIXED_DAY ? {} : pastPlans()),
+  ...Object.fromEntries(Object.entries(SEED).map(([day, meals]) => [seedDay(day), meals])),
+};

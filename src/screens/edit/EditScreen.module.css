@@ -38,109 +38,13 @@
   }
 }
 
-/* Toast */
-.toastSlot {
-  display: flex;
-  justify-content: center;
-  min-height: 26px;
-  margin-top: 12px;
-}
-
-.right {
-  justify-content: flex-end;
-}
-
-.toast {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 26px;
-  padding: 6px 12px;
-  border-radius: 30px;
-  white-space: nowrap;
-}
-
-.hint {
-  background: var(--toast-info-bg);
-  color: var(--toast-info-fg);
-}
-
-.ok {
-  background: var(--toast-ok-bg);
-  color: var(--toast-ok-fg);
-}
-
-.fail {
-  background: var(--toast-fail-bg);
-  color: var(--toast-fail-fg);
-}
-
-.undo {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  margin: -3px 0;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  cursor: pointer;
-}
-
-.undo:hover {
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.sugg {
-  gap: 12px;
-  height: 28px;
-  padding: 0 4px 0 10px;
-  border-radius: 14px;
-  background: #f8e7e3;
-  color: var(--text-action);
-}
-
-.suggText,
-.suggActions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.suggActions {
-  gap: 4px;
-}
-
-.suggActions button {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  cursor: pointer;
-}
-
-.suggActions button:hover {
-  background: rgba(183, 79, 48, 0.12);
-}
-
-.divider {
-  width: 1px;
-  height: 20px;
-  background: var(--accent-orange-100);
-}
-
 /* Meal cards of the selected day (Figma edit-part: date, then the meal-card-list) */
 .editPart {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* Figma calendar-edit: 16px under the toast, then a 10px gap */
-  margin-top: 26px;
+  /* Figma calendar-edit: the calendar's 16px under the toast, then a 10px gap */
+  margin-top: 10px;
   /* edit-part is 342px wide in Figma */
   width: 342px;
   padding-top: 24px;
@@ -275,7 +179,9 @@
 }
 
 .done {
-  width: 58px;
+  width: auto;
+  min-width: 58px;
+  white-space: nowrap;
 }
 
 /* The card that follows the pointer while dragging */

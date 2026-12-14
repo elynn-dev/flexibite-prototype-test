@@ -3,6 +3,9 @@ import type { DayKey, MealTime } from '../data/types';
 import { MONTH_SHORT, TODAY, WEEKDAY_LETTERS, fromKey, longLabel, monthStart, monthWeeks, toKey, weekOf } from '../lib/dates';
 import { DateCell } from './DateCell';
 import { Icon } from './Icon';
+import { MonthDayEdit } from './MonthDay';
+import { Chip } from './Chip';
+import { useSwipe } from '../lib/useSwipe';
 import styles from './Calendar.module.css';
 
 interface CalendarProps {
@@ -33,6 +36,12 @@ interface CalendarProps {
   cellClassName?: (day: DayKey) => string | undefined;
   /** Month arrows (Home): show another month. Without it the heading is just the month. */
   onShowMonth?: (day: DayKey) => void;
+  /** Figma calendar-base toast: 12 under the dates, above the disclosure arrow. */
+  toast?: ReactNode;
+  /** Edit plans' suggestion sits on the right. */
+  toastAlign?: 'center' | 'end';
+  /** Swipe the week row (closed calendar): the next / previous week. */
+  onSwipeWeek?: (dir: 1 | -1) => void;
 }
 
 /** Figma "calendar-base": month heading, the recipe-list (while no plan is added), weekday letters,
@@ -43,42 +52,48 @@ export function Calendar(props: CalendarProps) {
   // The calendar shows the month of the selected day; the collapsed view, its week.
   const month = fromKey(selectedDay).getMonth();
   const visible = expanded ? monthWeeks(selectedDay) : [weekOf(selectedDay)];
-  // Back to an earlier month only after moving past this one (none before today's month).
-  const canGoBack = monthStart(selectedDay) > monthStart(TODAY);
   const showMonth = (n: number) => {
     const first = monthStart(selectedDay, n);
     props.onShowMonth?.(first === monthStart(TODAY) ? TODAY : first);
   };
   const isSelected = props.isSelected ?? ((day: DayKey) => showSelection && day === selectedDay);
+  const weekSwipe = useSwipe((dir) => props.onSwipeWeek?.(dir), !!props.onSwipeWeek && !expanded);
 
   return (
     <div className={[styles.calendar, expanded && styles.expanded, inline && styles.inline].filter(Boolean).join(' ')}>
       <div className={styles.heading}>
-        {/* Figma month: the month (Heading/H2) and chevron-right-sm, 6 apart; chevron-left-sm in front
-            once a later month is showing */}
-        <div className={`${styles.month} heading-h2`}>
-          {props.onShowMonth && canGoBack && (
-            <button type="button" className={styles.monthArrow} aria-label="Previous month" onClick={() => showMonth(-1)}>
-              <Icon name="chevronLeftSm" size={16} />
-            </button>
-          )}
-          <span>{MONTH_SHORT[month]}</span>
-          {props.onShowMonth && (
-            <button type="button" className={styles.monthArrow} aria-label="Next month" onClick={() => showMonth(1)}>
-              <Icon name="chevronRightSm" size={16} />
-            </button>
-          )}
-        </div>
+        {/* Figma month-day mode=edit: the month alone when closed (its chevrons come out on hover), with
+            them out when open (state=action); back to past months too, where the meals already cooked are */}
+        {props.onShowMonth ? (
+          <MonthDayEdit
+            month={MONTH_SHORT[month]}
+            state={expanded ? 'action' : 'default'}
+            onPrevious={() => showMonth(-1)}
+            onNext={() => showMonth(1)}
+          />
+        ) : (
+          <div className={`${styles.month} heading-h2`}>
+            <span>{MONTH_SHORT[month]}</span>
+          </div>
+        )}
         {!inline && (
-          <button
-            type="button"
-            className={styles.viewToggle}
-            aria-label={weeklyView ? 'Show the daily calendar' : 'Show the weekly calendar'}
-            aria-pressed={weeklyView}
-            onClick={props.onToggleWeeklyView}
-          >
-            <Icon name={weeklyView ? 'viewToggleWeekly' : 'viewToggle'} size={32} />
-          </button>
+          <div className={styles.headingEnd}>
+            {/* Figma tool-container: the Today chip, while another day (or month) is showing */}
+            {props.onShowMonth && selectedDay !== TODAY && (
+              <button type="button" className={styles.todayButton} onClick={() => props.onShowMonth?.(TODAY)}>
+                <Chip type="outline" label="Today" />
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.viewToggle}
+              aria-label={weeklyView ? 'Show the daily calendar' : 'Show the weekly calendar'}
+              aria-pressed={weeklyView}
+              onClick={props.onToggleWeeklyView}
+            >
+              <Icon name={weeklyView ? 'viewToggleWeekly' : 'viewToggle'} size={30} />
+            </button>
+          </div>
         )}
       </div>
 
@@ -91,7 +106,7 @@ export function Calendar(props: CalendarProps) {
             </span>
           ))}
         </div>
-        <div className={styles.weeks}>
+        <div className={styles.weeks} {...weekSwipe}>
           {visible.map((week) => (
             <div className={styles.week} key={toKey(week[0])}>
               {week.map((d) => {
@@ -119,6 +134,10 @@ export function Calendar(props: CalendarProps) {
           ))}
         </div>
       </div>
+
+      {props.toast && (
+        <div className={`${styles.toast} ${props.toastAlign === 'end' ? styles.toastEnd : ''}`}>{props.toast}</div>
+      )}
 
       {!inline && (
         <button

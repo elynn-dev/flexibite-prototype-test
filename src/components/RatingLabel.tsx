@@ -9,12 +9,14 @@ interface RatingLabelProps {
   size?: 'lg' | 'sm';
   /** The text after the face (on while rating; off in the card's state=complete). */
   text?: boolean;
+  /** Figma meal-card state=complete resizes the face to 20px (the stroke stays 1.2). */
+  face20?: boolean;
   /** The card's overrides of the label (the phone review card draws it smaller). */
   className?: string;
 }
 
 /** Figma "rating-label": a face-icon in Icon/Information, then the rating in Text/Information. */
-export function RatingLabel({ feeling, size = 'lg', text, className }: RatingLabelProps) {
+export function RatingLabel({ feeling, size = 'lg', text, face20, className }: RatingLabelProps) {
   const cls = `${styles.rating} ${size === 'sm' ? styles.sm : ''} ${className ?? ''}`;
   if (!feeling)
     return (
@@ -23,10 +25,10 @@ export function RatingLabel({ feeling, size = 'lg', text, className }: RatingLab
       </span>
     );
   const r = ratingOf(feeling);
-  const px = size === 'lg' ? 16 : 13;
+  const px = face20 ? 20 : size === 'lg' ? 16 : 13;
   return (
     <span className={cls} role="img" aria-label={r.label}>
-      <img src={r.icon} alt="" width={px} height={px} />
+      <img src={face20 ? r.icon20 : size === 'lg' ? r.icon : r.iconSm} alt="" width={px} height={px} />
       {text && <span className={styles.text}>{r.label}</span>}
     </span>
   );

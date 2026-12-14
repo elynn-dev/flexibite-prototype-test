@@ -1,16 +1,20 @@
 import { useEffect } from 'react';
-import type { Toast } from '../data/types';
-import { Icon } from './Icon';
+import type { Toast as AppToast } from '../data/types';
+import { Toast } from './Toast';
 import styles from './ToastMessage.module.css';
 
 interface ToastMessageProps {
-  toast: Toast | null;
+  toast: AppToast | null;
   onDismiss: () => void;
   onUndo?: () => void;
+  /** Inside a slot that already places it (Calendar's toast): no own slot. */
+  bare?: boolean;
 }
 
-/** Figma "toast": a small rounded status pill (hint = purple, ok = green, fail = red). */
-export function ToastMessage({ toast, onDismiss, onUndo }: ToastMessageProps) {
+const VARIANT = { hint: 'hint', ok: 'succeed', fail: 'failed' } as const;
+
+/** Shows a timed app toast (hint, ok, fail) with the Figma "toast" component. */
+export function ToastMessage({ toast, onDismiss, onUndo, bare }: ToastMessageProps) {
   useEffect(() => {
     if (!toast?.durationMs) return;
     const t = setTimeout(onDismiss, toast.durationMs);
@@ -19,16 +23,6 @@ export function ToastMessage({ toast, onDismiss, onUndo }: ToastMessageProps) {
 
   if (!toast) return null;
 
-  return (
-    <div className={styles.slot}>
-      <div className={`${styles.toast} ${styles[toast.kind]} label-xs-bold-upper`} role="status">
-        <span>{toast.text}</span>
-        {toast.undo && onUndo && (
-          <button type="button" className={styles.undo} aria-label="Undo delete" onClick={onUndo}>
-            <Icon name="undo" size={20} />
-          </button>
-        )}
-      </div>
-    </div>
-  );
+  const pill = <Toast variant={VARIANT[toast.kind]} label={toast.text} onUndo={toast.undo ? onUndo : undefined} />;
+  return bare ? pill : <div className={styles.slot}>{pill}</div>;
 }

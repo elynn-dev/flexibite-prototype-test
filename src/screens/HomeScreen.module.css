@@ -5,6 +5,8 @@
 }
 
 .scroll {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   overflow-y: auto;
   padding-bottom: 240px;
@@ -16,6 +18,40 @@
 
 .plans {
   padding: 0 var(--space-page);
+  /* The day area: swipe or drag sideways for the next / previous day (vertical moves still scroll) */
+  flex: 1 0 auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* The day slides in from the side it came from */
+.fromRight {
+  animation: fromRight 0.25s ease-out;
+}
+
+.fromLeft {
+  animation: fromLeft 0.25s ease-out;
+}
+
+@keyframes fromRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes fromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fromRight,
+  .fromLeft {
+    animation: none;
+  }
 }
 
 /* Figma daily-column: the meals 20px apart, 16px under the calendar */
@@ -109,3 +145,4 @@
   margin: 14px 0 16px;
   padding: 0 var(--space-page);
 }
+

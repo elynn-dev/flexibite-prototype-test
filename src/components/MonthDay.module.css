@@ -40,3 +40,83 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/* mode=edit (15979:19334): the month, then the chevrons 8 apart from it */
+.edit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  /* state=default in the calendar: Text/dark-green (Figma calendar-base) */
+  color: var(--text-dark-green);
+}
+
+.editMonth {
+  white-space: nowrap;
+}
+
+/* chevron-container: as tall as the month, 12px top padding (so the chevrons sit 6px below its middle,
+   in line with the calendar's tools), the two chevrons 10 apart */
+.editChevrons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: stretch;
+  padding-top: 12px;
+}
+
+/* chevron-left-sm / chevron-right-sm: 16px (Neutral/600 in the icon), with a 32 x 32 tap area that
+   doesn't move the layout */
+.editArrow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.editArrow::before {
+  content: '';
+  position: absolute;
+  inset: -8px -5px;
+}
+
+/* state=action */
+.edit[data-state='action'] {
+  color: var(--text-action);
+}
+
+/* state=hover: Text/hover */
+.edit:hover {
+  color: var(--text-hover);
+}
+
+/* pressed: state=action */
+.edit:active {
+  color: var(--text-action);
+}
+
+/* state=focus: a 2px Border/focus ring around the month and its chevrons */
+.edit:has(.editArrow:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 12px -10px 6px -17px;
+  border: 2px solid var(--border-focus);
+  border-radius: 300px;
+  pointer-events: none;
+}
+
+.editArrow:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edit {
+    transition: color 0.2s ease-out;
+  }
+}

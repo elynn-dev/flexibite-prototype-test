@@ -1,9 +1,11 @@
-/* Shared by Plan builder and Plan summary. */
+/* Plan builder (the summary uses the shared YouMayNeed). */
 .screen {
   position: relative;
   height: 100%;
   overflow: hidden;
   background: var(--surface-page);
+  /* lets the recipe list size itself to the screen's height */
+  container-type: size;
 }
 
 .scroll {
@@ -12,8 +14,7 @@
   padding-bottom: 150px;
 }
 
-.dateChip button,
-.needChip button {
+.dateChip button {
   width: 20px;
   height: 20px;
   margin-left: auto;
@@ -24,8 +25,7 @@
 }
 
 
-.dateChip button img,
-.needChip button img {
+.dateChip button img {
   width: 20px;
   height: 20px;
 }
@@ -72,135 +72,8 @@
 /* Search dropdown sits 12px under the chips, page padding at the sides. */
 .searchArea {
   margin: 12px var(--space-page) 0;
+  /* The recipe list runs down to 48px above the bottom of the screen (its top sits 225px down) */
+  --dropdown-max-height: calc(100cqh - 273px);
 }
 
-/* ---- Summary (Figma Choosing dates-9) ---- */
-.summaryList {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 36px var(--space-page) 0;
-}
 
-.summaryItem {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.summaryDate {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font: var(--type-label-md-regular);
-  letter-spacing: -0.14px;
-  color: var(--text-default-secondary);
-}
-
-/* planned-meal: 48px picture, 11px gap, name over a thin line, 24px close */
-.summaryRow {
-  display: flex;
-  align-items: center;
-  gap: 11.24px;
-  height: 48px;
-}
-
-.summaryPicture {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  overflow: hidden;
-  background: var(--neutral-white);
-}
-
-.summaryPicture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.summaryText {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 48px;
-  padding: 8px 0;
-  border-bottom: 0.703px solid var(--neutral-500);
-  font: var(--type-label-md-regular);
-  letter-spacing: -0.14px;
-  color: var(--text-dark-green);
-}
-
-.summaryText button {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-/* add-to-plan container: 52px between the checklist and the button, 24px from the bottom */
-.bottom {
-  position: absolute;
-  left: var(--space-page);
-  right: var(--space-page);
-  bottom: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 52px;
-}
-
-.needs {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 12px 0;
-}
-
-.needChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  /* 12px in Figma, less the 1px line drawn inside */
-  padding: 11px 0 12px;
-  border-top: 1px solid var(--text-action);
-}
-
-/* Figma data-display, type=outline */
-.needChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 16px;
-  border: 1px solid var(--border-action);
-  border-radius: 30px;
-  background: var(--surface-default-secondary);
-  font: var(--type-label-md-regular);
-  letter-spacing: -0.14px;
-  color: var(--text-action);
-}
-
-.needQty {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.needChip em {
-  font: var(--type-label-md-medium);
-  letter-spacing: -0.14px;
-  font-style: normal;
-  color: var(--red-200);
-}
-
-.needChip small {
-  font: var(--type-label-xs-regular);
-  color: var(--neutral-500);
-}
-
-.needChip button {
-  margin-left: 0;
-}

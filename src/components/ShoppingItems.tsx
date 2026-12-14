@@ -3,13 +3,17 @@ import { Button } from './Button';
 import { Checkbox, Stepper } from './Controls';
 import { Icon } from './Icon';
 import { Select } from './Select';
+import { buyUnit, buyUnits } from '../data/shopUnits';
 import styles from './ShoppingItems.module.css';
 
-/** What you buy things by. Staples (honey, oil, rice…) come in a jar, bottle or bag, so they're counted here
- *  even though the pantry only keeps their level. */
-const SHOP_UNITS = ['WHOLE', 'BUNCH', 'TRAY', 'LOAF', 'CAN', 'JAR', 'BOTTLE', 'BAG', 'PACK'];
-const unitOptions = (current: string) =>
-  [...SHOP_UNITS, ...(SHOP_UNITS.includes(current.toUpperCase()) ? [] : [current.toUpperCase()])].map((u) => ({ value: u, label: u }));
+/** The unit dropdown offers only the ways this item is sold (shopUnits), plus its current unit if that's
+ *  another one. A line without a unit shows how the item is usually bought. */
+const shopUnit = (c: { name: string; unit: string }) => (c.unit || buyUnit(c.name)).toUpperCase();
+const unitOptions = (name: string, current: string) =>
+  [...buyUnits(name), ...(buyUnits(name).includes(current) ? [] : [current])].map((u) => ({
+    value: u,
+    label: u,
+  }));
 
 /** Figma "shopping list": the heading, an item per product and the add button.
  *  layout: sheet (phone) or panel (web Shopping-cart). */
@@ -19,43 +23,46 @@ export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel'
   return (
     <div className={`${styles.section} ${layout === 'panel' ? styles.wide : ''}`}>
       <h2 className={layout === 'panel' ? 'heading-h5' : 'heading-h6'}>Shopping list</h2>
-      <div className={styles.rows}>
-        {cart.map((c, i) => (
-          <div className={`${styles.row} ${c.checked ? '' : styles.off}`} key={c.name}>
-            <Checkbox
-              className={styles.check}
-              checked={c.checked}
-              label={c.name}
-              onChange={() => dispatch({ type: 'toggleCartItem', index: i })}
-            />
-            <div className={styles.item}>
-              <div className={styles.main}>
-                {/* Figma label (Property 1=md): Label/Lg/Regular, Text/action */}
-                <span className={`${styles.name} label-lg-regular`}>{c.name}</span>
-                {/* Figma select (Property 1=close, type=outline) */}
-                <Select
-                  className={styles.unit}
-                  ariaLabel={`${c.name} unit`}
-                  value={c.unit.toUpperCase()}
-                  options={unitOptions(c.unit)}
-                  onChange={(unit) => dispatch({ type: 'changeCartUnit', index: i, unit })}
-                />
-              </div>
-              <div className={styles.quantity}>
-                <Stepper
-                  value={c.quantity}
-                  label={c.name}
-                  onChange={(delta) => dispatch({ type: 'changeCartQuantity', index: i, delta })}
-                />
+      {/* The items and the add button scroll when the list is taller than the sheet */}
+      <div className={styles.scroll}>
+        <div className={styles.rows}>
+          {cart.map((c, i) => (
+            <div className={`${styles.row} ${c.checked ? '' : styles.off}`} key={c.name}>
+              <Checkbox
+                className={styles.check}
+                checked={c.checked}
+                label={c.name}
+                onChange={() => dispatch({ type: 'toggleCartItem', index: i })}
+              />
+              <div className={styles.item}>
+                <div className={styles.main}>
+                  {/* Figma label (Property 1=md): Label/Lg/Regular, Text/action */}
+                  <span className={`${styles.name} label-lg-regular`}>{c.name}</span>
+                  {/* Figma select (Property 1=close, type=outline) */}
+                  <Select
+                    className={styles.unit}
+                    ariaLabel={`${c.name} unit`}
+                    value={shopUnit(c)}
+                    options={unitOptions(c.name, shopUnit(c))}
+                    onChange={(unit) => dispatch({ type: 'changeCartUnit', index: i, unit })}
+                  />
+                </div>
+                <div className={styles.quantity}>
+                  <Stepper
+                    value={c.quantity}
+                    label={c.name}
+                    onChange={(delta) => dispatch({ type: 'changeCartQuantity', index: i, delta })}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
-      <div className={styles.add}>
-        <Button variant="outline" aria-label="Add item" className={styles.square}>
-          <Icon name="plusBlack" size={18} />
-        </Button>
+          ))}
+        </div>
+        <div className={styles.add}>
+          <Button variant="outline" aria-label="Add item" className={styles.square}>
+            <Icon name="plusBlack" size={18} />
+          </Button>
+        </div>
       </div>
     </div>
   );

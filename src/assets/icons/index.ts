@@ -53,8 +53,12 @@ import chevronRight from './chevron-right.svg';
 import chevronUp from './chevron-up.svg';
 import closeAgent from './close-agent.svg';
 import closeBlack from './close-black.svg';
+import closeGrey from './close-grey.svg';
+import nextUp from './next-up.svg';
 import close16 from './close-16.svg';
 import closeSm from './close-sm.svg';
+import close20 from './close-20.svg';
+import checkRound from './check-round.svg';
 import closeWhite from './close-white.svg';
 import closeXs from './close-xs.svg';
 import close from './close.svg';
@@ -74,6 +78,16 @@ import faceSad from './face-sad.svg';
 import faceMeh from './face-meh.svg';
 import faceSmile from './face-smile.svg';
 import faceHappy from './face-happy.svg';
+import faceAngrySm from './face-angry-sm.svg';
+import faceSadSm from './face-sad-sm.svg';
+import faceMehSm from './face-meh-sm.svg';
+import faceSmileSm from './face-smile-sm.svg';
+import faceHappySm from './face-happy-sm.svg';
+import faceAngry20 from './face-angry-20.svg';
+import faceSad20 from './face-sad-20.svg';
+import faceMeh20 from './face-meh-20.svg';
+import faceSmile20 from './face-smile-20.svg';
+import faceHappy20 from './face-happy-20.svg';
 import heartCount from './heart-count.svg';
 import heartOutline from './heart-outline.svg';
 import heartSm from './heart-sm.svg';
@@ -172,8 +186,12 @@ export const icons = {
   chevronUp,
   closeAgent,
   closeBlack,
+  closeGrey,
+  nextUp,
   close16,
   closeSm,
+  close20,
+  checkRound,
   closeWhite,
   closeXs,
   close,
@@ -193,6 +211,16 @@ export const icons = {
   faceMeh,
   faceSmile,
   faceHappy,
+  faceAngrySm,
+  faceSadSm,
+  faceMehSm,
+  faceSmileSm,
+  faceHappySm,
+  faceAngry20,
+  faceSad20,
+  faceMeh20,
+  faceSmile20,
+  faceHappy20,
   heartCount,
   heartOutline,
   heartSm,

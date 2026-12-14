@@ -32,6 +32,15 @@
   padding-bottom: 16px;
 }
 
+/* Open with a toast: calendar-container's 16px bottom padding goes under the toast instead */
+.expanded .dates:has(+ .toast) {
+  padding-bottom: 0;
+}
+
+.expanded .toast {
+  padding-bottom: 16px;
+}
+
 .heading {
   display: flex;
   align-items: center;
@@ -46,29 +55,48 @@
   color: var(--text-dark-green);
 }
 
-/* chevron-left-sm / chevron-right-sm: 16px, with a 32px tap area that doesn't move the layout */
-.monthArrow {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  margin: -8px;
-  padding: 8px;
-  box-sizing: content-box;
+/* Figma tool-container: the Today chip (while another day shows) and the view toggle, 8 apart, 56 tall
+   with 12px top padding, so they line up with the month's chevrons */
+.headingEnd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 56px;
+  padding-top: 12px;
+  box-sizing: border-box;
+}
+
+.todayButton {
+  flex: none;
+  padding: 0;
   border: 0;
+  border-radius: 33px;
   background: none;
   cursor: pointer;
 }
 
-.monthArrow:focus-visible {
+.todayButton > span[class*='outline'] {
+  border-color: var(--neutral-600);
+  color: var(--neutral-600);
+}
+
+.todayButton:hover > span[class*='outline'] {
+  background: var(--surface-action-hover-light);
+}
+
+.todayButton:focus-visible {
   outline: 2px solid var(--border-focus);
-  outline-offset: -6px;
+  outline-offset: 2px;
+}
+
+.weeks {
+  touch-action: pan-y;
 }
 
 .viewToggle {
-  width: 32px;
-  height: 32px;
-  margin-top: 24px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   background: none;
@@ -113,6 +141,21 @@
 .disclosure:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
+}
+
+/* Figma calendar-base toast: centred, 20 under the dates when closed, 12 when open */
+.toast {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.expanded .toast {
+  margin-top: 12px;
+}
+
+.toastEnd {
+  justify-content: flex-end;
 }
 
 .disclosure {

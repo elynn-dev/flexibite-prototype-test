@@ -1,0 +1,168 @@
+/* Figma "You may need" (9623:8981) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface-page);
+}
+
+/* planned-meal-list: scrolls between the header and the pinned bottom */
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 36px var(--space-page) 24px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--type-label-sm-regular);
+  color: var(--text-default-secondary);
+}
+
+/* planned-meal: 48px picture, 12px gap, name over a thin line, 16px arrow button */
+.row {
+  display: flex;
+  gap: 12px;
+  height: 48px;
+  background: var(--surface-default-secondary);
+}
+
+.picture {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--neutral-white);
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 0.703px solid var(--neutral-500);
+  font: var(--type-body-regular-14);
+  color: var(--text-dark-green);
+}
+
+.open {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 2.667px;
+  background: none;
+  cursor: pointer;
+}
+
+/* add-to-plan-container: pinned; 52px between the checklist and the buttons, 24px from the bottom */
+.bottom {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+  padding: 0 var(--space-page) 24px;
+}
+
+.needs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+/* checklist-item-container: up to three rows show, more scroll */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-height: 144px;
+  overflow-y: auto;
+  padding: 11px 0 12px;
+  border-top: 1px solid var(--text-action);
+}
+
+/* data-display, type=outline */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--border-action);
+  border-radius: 30px;
+  background: var(--surface-default-secondary);
+  font: var(--type-label-sm-regular);
+  color: var(--text-action);
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chip em {
+  font: var(--type-label-md-medium);
+  letter-spacing: -0.14px;
+  font-style: normal;
+  color: var(--red-200);
+}
+
+.chip small {
+  font: var(--type-label-xs-regular);
+  color: var(--neutral-500);
+}
+
+.chip button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* button-container: right-aligned, 24px apart; each button hugs its text (24px sides, 52px tall) */
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+}
+
+.action {
+  flex: none;
+  width: auto;
+  padding: 0 24px;
+}
+
+/* the 1.2px stroke sits inside the 24px */
+.outline {
+  padding: 0 22.8px;
+}

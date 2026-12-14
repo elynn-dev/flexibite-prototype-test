@@ -1,4 +1,4 @@
-/* Figma see-more: link-small outline-all (radius 500, 1px Border/default, Surface/default-secondary) */
+/* Figma see-more (17123:64031): link-small, radius 500, Neutral/200, 0.4px Border/disabled */
 .seeMore {
   position: relative;
   display: inline-flex;
@@ -6,43 +6,32 @@
   flex: none;
   align-items: center;
   justify-content: center;
+  width: 32px;
   height: 32px;
-  /* state=default: 1 + 7 + the 16px arrow + 7 + 1 = 32 */
-  padding: 0 7px;
-  border: 1px solid var(--border-default);
+  padding: 0;
+  border: 0.4px solid var(--border-disabled);
   border-radius: 500px;
-  background: var(--surface-default-secondary);
+  background: var(--neutral-200);
   color: var(--text-default-secondary);
   overflow: hidden;
   cursor: pointer;
 }
 
 /* The arrow and the label share the middle: one is folded to 0 wide while the other shows, so the
-   pill grows from the circle (to the left, its box holds the right edge) instead of swapping at once. */
+   pill grows from the circle instead of swapping at once. */
 .icon,
 .label {
   flex: none;
   overflow: hidden;
 }
 
+/* right-icon: arrow-right 16, Neutral/500 */
 .icon {
   max-width: 16px;
-  color: var(--icon-default-secondary);
-}
-
-/* Calendar shelf (Figma Home): a quiet grey circle until hovered */
-.muted {
-  /* 32 wide: the 0.4px line draws as 0.5 on a 2× screen, so 0.5 + 7.5 + the 16px arrow + 7.5 + 0.5 */
-  padding: 0 7.5px;
-  border: 0.4px solid var(--border-disabled);
-  background: var(--neutral-200);
-}
-
-.muted .icon {
   color: var(--neutral-500);
 }
 
-/* Label/Xs/Regular | Uppercase */
+/* Label/Xs/Regular | Uppercase, Text/default-secondary */
 .label {
   max-width: 0;
   opacity: 0;
@@ -51,13 +40,10 @@
   white-space: nowrap;
 }
 
-/* state=hover: "See more", 12px padding (11 + the 1px border), no icon */
+/* state=hover: 72 × 32, "See more", no icon */
 .seeMore:hover,
 .seeMore:focus-visible {
-  /* 72 wide: 12 + the 48px label + 12 */
-  padding: 0 11px;
-  border: 1px solid var(--border-default);
-  background: var(--surface-default-secondary);
+  width: 72px;
 }
 
 .seeMore:hover .icon,
@@ -72,27 +58,15 @@
   opacity: 1;
 }
 
+/* Figma: smart animate, ease-out, 0.3s (both ways) */
 @media (prefers-reduced-motion: no-preference) {
-  .seeMore {
-    transition:
-      padding 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
-      background-color 0.2s ease-out,
-      border-color 0.2s ease-out;
-  }
-
+  .seeMore,
   .icon,
   .label {
     transition:
-      max-width 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
-      opacity 0.18s ease-out;
-  }
-
-  /* Opening: the arrow fades first, the label fades in once there's room. */
-  .seeMore:hover .label,
-  .seeMore:focus-visible .label {
-    transition:
-      max-width 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
-      opacity 0.2s ease-out 0.08s;
+      width 0.3s ease-out,
+      max-width 0.3s ease-out,
+      opacity 0.3s ease-out;
   }
 }
 

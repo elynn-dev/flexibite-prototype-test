@@ -12,10 +12,11 @@ import { CroppedImage } from '../../components/CroppedImage';
 import { Calendar } from '../../components/Calendar';
 import { Switch, OverlayHeader } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
+import { Toast } from '../../components/Toast';
 import { Link } from '../../components/Link';
 import { RECIPES, hasRecipePage } from '../../data/recipes';
-import { MEAL_LABEL, type DayKey, type MealTime, type PlannedMeal, type PlanEntry } from '../../data/types';
-import { chipLabel, shortLabel } from '../../lib/dates';
+import { MEAL_LABEL, type DayKey, type MealTime, type PlannedMeal, type PlanEntry, type RecipeId } from '../../data/types';
+import { TODAY, chipLabel, shortLabel } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { mealsOn } from '../../state/plannerReducer';
 import { useMealDrag } from '../../web/useMealDrag';
@@ -27,12 +28,13 @@ import styles from './EditScreen.module.css';
 type EditToast =
   | { kind: 'hint' | 'ok' | 'fail'; text: string }
   | { kind: 'deleted'; text: string }
-  | { kind: 'sugg'; text: string };
+  | { kind: 'sugg'; pattern: string; ends: string };
 
 /** A card on the selected day: its meal time and recipe (a day can have two dinners). */
 type PlanKey = string;
 const keyOf = (p: { meal: MealTime; recipeId: string }): PlanKey => `${p.meal}|${p.recipeId}`;
 const mealOf = (key: PlanKey) => key.split('|')[0] as MealTime;
+const recipeOf = (key: PlanKey) => key.split('|')[1] as RecipeId;
 
 interface Drag {
   meal: PlanKey;
@@ -42,7 +44,7 @@ interface Drag {
   nearBin: boolean;
 }
 
-const HINT: EditToast = { kind: 'hint', text: 'Drag a recipe onto a day' };
+const HINT: EditToast = { kind: 'hint', text: 'Hold and drag a recipe onto a day' };
 
 /**
  * Edit plans (Figma edit-1 … edit-3, drag-1 … drag-6): plan and edit on one screen. The calendar is
@@ -51,9 +53,10 @@ const HINT: EditToast = { kind: 'hint', text: 'Drag a recipe onto a day' };
  * them onto days, given another meal time, or deleted.
  */
 export function EditScreen() {
-  const { plans, selectedDay } = usePlanner();
-  // The plans when Edit opened, to tell which days changed on Done.
-  const [startPlans] = useState(plans);
+  const state = usePlanner();
+  const { plans, selectedDay, editBase, toast: arrivedToast } = state;
+  // The plans when Edit opened (kept through the recipe search), to tell which days changed on Done.
+  const [startPlans] = useState(editBase ?? plans);
   const dispatch = usePlannerDispatch();
   const meals = mealsOn(plans, selectedDay);
   const planOf = (key: PlanKey) => meals.find((p) => keyOf(p) === key);
@@ -74,7 +77,7 @@ export function EditScreen() {
   // What the toast goes back to after a short message.
   const restingToast = useCallback(
     (s: Suggestion | null, p: PlanKey | null): EditToast =>
-      s ? { kind: 'sugg', text: `${s.lead} · 4 weeks` } : p ? pickToast(mealOf(p)) : HINT,
+      s ? { kind: 'sugg', pattern: s.lead, ends: '· 4 weeks' } : p ? pickToast(mealOf(p)) : HINT,
     [],
   );
   const latest = useRef({ suggestion, picked });
@@ -89,6 +92,15 @@ export function EditScreen() {
     [restingToast],
   );
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Back from the recipe search with a meal added: say so here, then the usual hint.
+  const arrived = useRef(arrivedToast);
+  useEffect(() => {
+    const t = arrived.current;
+    if (t?.kind !== 'ok') return;
+    setToast({ kind: 'ok', text: t.text }, t.durationMs ?? 1400);
+    dispatch({ type: 'clearToast' });
+  }, [setToast, dispatch]);
 
   const select = (day: DayKey) => dispatch({ type: 'selectDay', day });
 
@@ -189,7 +201,7 @@ export function EditScreen() {
     }
     dispatch({ type: 'addPlans', entries });
     setAdded(entries);
-    setToast({ kind: 'sugg', text: `${entries.length} more ${entries.length === 1 ? 'day' : 'days'} · 4 weeks` });
+    setToast({ kind: 'sugg', pattern: `${entries.length} more ${entries.length === 1 ? 'day' : 'days'}`, ends: '· 4 weeks' });
   };
 
   const dismissSuggestion = () => {
@@ -206,7 +218,15 @@ export function EditScreen() {
   };
 
   // --- Dragging -------------------------------------------------------------
-  const start = useRef<{ x: number; y: number; meal: PlanKey; id: number } | null>(null);
+  // Tap a card: open its recipe. Hold it (touch/pen, 300ms) or drag it (mouse) to move it.
+  const start = useRef<{ x: number; y: number; meal: PlanKey; id: number; mouse: boolean; held: boolean } | null>(null);
+  const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+
+  const openRecipe = (meal: PlanKey) => {
+    const recipeId = recipeOf(meal);
+    if (hasRecipePage(recipeId)) dispatch({ type: 'openRecipe', recipeId, returnTo: 'edit' });
+  };
 
   const hitTest = (x: number, y: number): Pick<Drag, 'overDay' | 'nearBin'> => {
     const r = binRef.current?.getBoundingClientRect();
@@ -218,7 +238,17 @@ export function EditScreen() {
 
   const onPointerDown = (meal: PlanKey) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY, meal, id: e.pointerId };
+    const mouse = e.pointerType === 'mouse';
+    start.current = { x: e.clientX, y: e.clientY, meal, id: e.pointerId, mouse, held: false };
+    clearTimeout(holdTimer.current);
+    if (!mouse) {
+      holdTimer.current = setTimeout(() => {
+        if (start.current?.meal !== meal) return;
+        start.current.held = true;
+        navigator.vibrate?.(10);
+        setToast({ kind: 'hint', text: 'Drop it on a day' });
+      }, 300);
+    }
     try {
       // Keep receiving moves while the pointer leaves the card. Can fail if the pointer is already gone.
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -231,6 +261,12 @@ export function EditScreen() {
     const s = start.current;
     if (!s) return;
     if (!drag && Math.hypot(e.clientX - s.x, e.clientY - s.y) <= 6) return;
+    // Moved before the hold finished: not a tap and not a drag.
+    if (!drag && !s.mouse && !s.held) {
+      clearTimeout(holdTimer.current);
+      start.current = null;
+      return;
+    }
     if (!drag) {
       setPicked(null);
       setToast({ kind: 'hint', text: 'Drop it on a day' });
@@ -241,9 +277,12 @@ export function EditScreen() {
   const onPointerUp = (cancelled: boolean) => () => {
     const s = start.current;
     start.current = null;
+    clearTimeout(holdTimer.current);
     if (!s) return;
     if (!drag) {
-      if (!cancelled) togglePick(s.meal);
+      // A long press let go without moving: nothing to open, back to the hint.
+      if (s.held) setToast(restingToast(suggestion, picked));
+      else if (!cancelled) openRecipe(s.meal);
       return;
     }
     const d = drag;
@@ -254,7 +293,7 @@ export function EditScreen() {
     else setToast(restingToast(suggestion, null));
   };
 
-  // Keyboard: Enter/Space on a card picks it (pointer events don't fire for keyboard clicks).
+  // Keyboard: Enter/Space on a card picks it, then a day places it (pointer events don't fire for keyboard clicks).
   const onCardKeyClick = (meal: PlanKey) => (e: ReactMouseEvent) => {
     if (e.detail === 0) togglePick(meal);
   };
@@ -273,9 +312,25 @@ export function EditScreen() {
   // Figma edit-1 vs edit-2/3: "Keep on current day" only for a day that had meals when Edit opened.
   const showKeep = mealsOn(startPlans, selectedDay).length > 0;
 
+  // Meals that are new from today on (a moved meal isn't: the recipe isn't planned more often).
+  const newMeals: PlanEntry[] = [];
+  const extra = new Map<RecipeId, number>();
+  const countFrom = (ps: typeof plans, id: RecipeId) =>
+    Object.entries(ps).reduce((n, [d, ms]) => n + (d >= TODAY ? ms.filter((q) => q.recipeId === id).length : 0), 0);
+  for (const day of Object.keys(plans).sort()) {
+    if (day < TODAY) continue;
+    for (const p of plans[day]) {
+      if (mealsOn(startPlans, day).some((q) => q.meal === p.meal && q.recipeId === p.recipeId)) continue;
+      if (!extra.has(p.recipeId)) extra.set(p.recipeId, countFrom(plans, p.recipeId) - countFrom(startPlans, p.recipeId));
+      const left = extra.get(p.recipeId) ?? 0;
+      if (left <= 0) continue;
+      extra.set(p.recipeId, left - 1);
+      newMeals.push({ ...p, day });
+    }
+  }
+
   const finish = () => {
     const days = changedDays;
-    dispatch({ type: 'navigate', screen: 'home' });
     // Figma calendar-base: "Plans added!" when Edit only added meals, "Changes saved!" when any meal
     // was moved, changed or deleted.
     const onlyAdded = days.every((day) =>
@@ -284,15 +339,22 @@ export function EditScreen() {
       ),
     );
     const text = onlyAdded ? 'Plans added!' : 'Changes saved!';
+    if (newMeals.length) {
+      dispatch({ type: 'reviewNeeds', entries: newMeals, days, text, back: { screen: 'edit' } });
+      return;
+    }
+    dispatch({ type: 'navigate', screen: 'home' });
     dispatch({ type: 'showToast', toast: { kind: 'ok', text, durationMs: 2200, days } });
   };
 
   return (
     <section className={styles.screen} aria-label="Edit plans">
-      <OverlayHeader onClose={() => dispatch({ type: 'goHome' })} />
+      <OverlayHeader onClose={() => dispatch({ type: 'cancelEdit' })} />
       <div className={styles.body}>
         {/* Figma calendar-edit → calendar-base: state=open, recipe-list on, disclosure button off */}
         <Calendar
+          toast={<ToastView toast={toast} onUndo={undoDelete} onAccept={acceptSuggestion} onDismiss={dismissSuggestion} />}
+          toastAlign={toast.kind === 'sugg' ? 'end' : 'center'}
           inline
           editMode
           selectedDay={selectedDay}
@@ -305,6 +367,7 @@ export function EditScreen() {
           onSelectDay={onDayClick}
           onToggleExpanded={() => {}}
           onToggleWeeklyView={() => {}}
+          onShowMonth={(day) => dispatch({ type: 'showMonth', day })}
           recipeList={
             <HomeRecipeList
               size="sm"
@@ -316,14 +379,6 @@ export function EditScreen() {
           }
         />
 
-        <div className={`${styles.toastSlot} ${toast.kind === 'sugg' ? styles.right : ''}`}>
-          <ToastView
-            toast={toast}
-            onUndo={undoDelete}
-            onAccept={acceptSuggestion}
-            onDismiss={dismissSuggestion}
-          />
-        </div>
 
         <div className={styles.editPart}>
           <div className={`${styles.date} label-sm-regular`}>{chipLabel(selectedDay)}</div>
@@ -346,7 +401,7 @@ export function EditScreen() {
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                    aria-label={`${MEAL_LABEL[p.meal]} recipe. Drag onto a day, or press to pick it and then choose a day.`}
+                    aria-label={`${MEAL_LABEL[p.meal]}: ${RECIPES[p.recipeId].name}. Tap to open the recipe, hold and drag onto a day to move it.`}
                     aria-pressed={picked === keyOf(p)}
                     onPointerDown={onPointerDown(keyOf(p))}
                     onPointerMove={onPointerMove}
@@ -388,7 +443,7 @@ export function EditScreen() {
           </Button>
           {/* Figma edit-2: Done is disabled until something changed */}
           <Button variant="default" className={styles.done} disabled={!changedDays.length} onClick={finish}>
-            Done
+            {newMeals.length ? 'See what to buy' : 'Done'}
           </Button>
         </div>
       </div>
@@ -415,6 +470,7 @@ function pickToast(meal: MealTime): EditToast {
   return { kind: 'hint', text: `Tap a day to place the ${MEAL_LABEL[meal].toLowerCase()} recipe` };
 }
 
+/** Edit plans' toast state shown with the Figma "toast" component. */
 function ToastView({
   toast,
   onUndo,
@@ -427,32 +483,8 @@ function ToastView({
   onDismiss: () => void;
 }) {
   if (toast.kind === 'sugg') {
-    return (
-      <div className={`${styles.toast} ${styles.sugg} label-xs-bold-upper`} role="status">
-        <span className={styles.suggText}>
-          <Icon name="sparkle" size={12} />
-          {toast.text}
-        </span>
-        <span className={styles.suggActions}>
-          <button type="button" aria-label="Accept" onClick={onAccept}>
-            <Icon name="checkOrange" size={20} />
-          </button>
-          <span className={styles.divider} />
-          <button type="button" aria-label="Dismiss" onClick={onDismiss}>
-            <Icon name="closeBlack" size={20} />
-          </button>
-        </span>
-      </div>
-    );
+    return <Toast variant="suggestion" pattern={toast.pattern} ends={toast.ends} onAccept={onAccept} onDismiss={onDismiss} />;
   }
-  return (
-    <div className={`${styles.toast} ${styles[toast.kind === 'deleted' ? 'ok' : toast.kind]} label-xs-bold-upper`} role="status">
-      <span>{toast.text}</span>
-      {toast.kind === 'deleted' && (
-        <button type="button" className={styles.undo} aria-label="Undo delete" onClick={onUndo}>
-          <Icon name="undo" size={20} />
-        </button>
-      )}
-    </div>
-  );
+  if (toast.kind === 'deleted') return <Toast variant="succeed" label={toast.text} onUndo={onUndo} />;
+  return <Toast variant={toast.kind === 'ok' ? 'succeed' : toast.kind === 'fail' ? 'failed' : 'hint'} label={toast.text} />;
 }

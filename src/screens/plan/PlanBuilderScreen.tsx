@@ -1,4 +1,3 @@
-import { suits } from '../../data/avoid';
 import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { OverlayHeader } from '../../components/Controls';
@@ -6,6 +5,8 @@ import { Icon } from '../../components/Icon';
 import { MealMarker } from '../../components/MealTime';
 import { ListItem } from '../../components/ListItem';
 import { SearchDropdown } from '../../components/SearchDropdown';
+import { suits } from '../../data/avoid';
+import { recentMeals } from '../../data/history';
 import { RECIPES } from '../../data/recipes';
 import type { DayKey, MealTime, RecipeId } from '../../data/types';
 import { chipLabel } from '../../lib/dates';
@@ -20,16 +21,12 @@ interface Choice {
   recipeId: RecipeId | null;
 }
 
-const RECENT: Choice[] = [{ name: 'Tomato soup', image: RECIPES['tomato-soup'].thumb, recipeId: null }];
-const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken-salad'] as RecipeId[]).map((id) => ({
-  name: RECIPES[id].name,
-  image: RECIPES[id].thumb,
-  recipeId: id,
-}));
+const choice = (id: RecipeId): Choice => ({ name: RECIPES[id].name, image: RECIPES[id].thumb, recipeId: id });
 
 /** Create a plan, step 2 (Figma "Choosing dates-10/11"): search for and pick a recipe. */
 export function PlanBuilderScreen() {
-  const { draft, profile } = usePlanner();
+  const planner = usePlanner();
+  const { draft } = planner;
   const dispatch = usePlannerDispatch();
   const [query, setQuery] = useState('');
 
@@ -52,9 +49,14 @@ export function PlanBuilderScreen() {
 
   const q = query.toLowerCase();
   const match = (c: Choice) => !q || c.name.toLowerCase().includes(q);
-  const recent = RECENT.filter(match);
-  // Nothing the user is allergic to or dislikes
-  const goTo = GO_TO.filter((c) => match(c) && (!c.recipeId || suits(profile, c.recipeId)));
+  // Recent: the three latest cooked (nothing disliked or clashing with the profile). A–Z: every recipe that
+  // suits the profile, by name, so anything can be found without searching.
+  const recent = recentMeals(planner, 3).map(choice).filter(match);
+  const all = (Object.keys(RECIPES) as RecipeId[])
+    .filter((id) => suits(planner.profile, id))
+    .map(choice)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .filter(match);
 
   const item = (c: Choice) => (
     <ListItem key={c.name} label={c.name} image={c.image} link={{ label: 'Add to plan', onClick: () => c.recipeId && choose(c.recipeId) }} />
@@ -101,7 +103,7 @@ export function PlanBuilderScreen() {
           ariaLabel="Search recipes"
           sections={[
             { title: 'Recent', items: recent.map(item) },
-            { title: 'Go-to meal', items: goTo.map(item) },
+            { title: 'A–Z', items: all.map(item) },
           ]}
         />
       </div>

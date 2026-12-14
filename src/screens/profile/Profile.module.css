@@ -60,24 +60,11 @@
   color: var(--text-default-secondary);
 }
 
-/* section-heading: a Neutral/300 line on top, 16 above the month, 48 under it */
-/* date-picker: outlined pill (border/default-secondary, radius 50) holding the menu button
-   (8 left, 4 right, 10 top and bottom; label and 18px icon 8 apart) */
-.datePicker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 11px 9px 15px; /* less 1 for the border, which Figma draws inside */
-  border: 1px solid var(--border-default-secondary);
-  border-radius: 50px;
-  background: var(--surface-default-secondary);
-  color: var(--text-default-secondary);
-  cursor: pointer;
-}
-
-.datePicker:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+/* Figma select (fit) for the month: 48 under the personal details, 24 above the sections; its options drop
+   over the page */
+.monthSelect {
+  align-self: flex-start;
+  z-index: 5;
 }
 
 .sections {
@@ -140,6 +127,15 @@
   height: 1px;
 }
 
+/* cooking: solid Text/Default-secondary; break: dashes of 3 every 6, Neutral/300 */
+.cookingLine {
+  background: var(--text-default-secondary);
+}
+
+.breakLine {
+  background: repeating-linear-gradient(to right, var(--neutral-300) 0 3px, transparent 3px 6px);
+}
+
 .ring {
   position: absolute;
   top: 16.5px;
@@ -164,6 +160,11 @@
 .tick.back {
   top: 36px;
   color: var(--orange-150);
+}
+
+/* A come-back date centred under its dot (the one near the start sits just after the ring, as in Figma) */
+.tick.centred {
+  transform: translateX(-50%);
 }
 
 /* collection → gallery: 98px pieces wrapping 12 apart */
@@ -217,6 +218,15 @@
   align-items: flex-end;
   gap: 16px;
   padding: 24px 12px;
+}
+
+/* Zero state: the 98px meal-card's place, an empty slot as in Your rhythm (Neutral/300 line, 4px corners) */
+.emptyTile {
+  flex: none;
+  width: 98px;
+  height: 98px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 4px;
 }
 
 .placard {

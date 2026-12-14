@@ -2,11 +2,11 @@ import { useCallback, useState } from 'react';
 import { Button } from '../../components/Button';
 import { OverlayHeader } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
-import { MealTimeLabel } from '../../components/MealTime';
+import { SelectedDate } from '../../components/SelectedDate';
 import { ToastMessage } from '../../components/ToastMessage';
 import { RECIPES } from '../../data/recipes';
 import type { DayKey, MealTime, RecipeId } from '../../data/types';
-import { chipLabel, longLabel } from '../../lib/dates';
+import { TODAY } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { daysWithRecipe, draftTypes } from '../../state/plannerReducer';
 import { RecipeBody } from './RecipeBody';
@@ -14,7 +14,7 @@ import styles from './RecipeScreen.module.css';
 
 /** Recipe page (Figma drag-0-1). */
 export function RecipeScreen({ recipeId }: { recipeId: RecipeId }) {
-  const { plans, servings: savedServings, toast, recipeMode, draft } = usePlanner();
+  const { plans, servings: savedServings, toast, recipeMode, recipeReturnTo, draft, editBase } = usePlanner();
   const dispatch = usePlannerDispatch();
   const dismissToast = useCallback(() => dispatch({ type: 'clearToast' }), [dispatch]);
   const recipe = RECIPES[recipeId];
@@ -23,12 +23,22 @@ export function RecipeScreen({ recipeId }: { recipeId: RecipeId }) {
 
   const [servings, setServings] = useState(savedServings[recipeId] ?? 1);
   const [note, setNote] = useState('');
-  // "Done" stays disabled until something on the page changes.
+  // Something on the page changed: Done saves it.
   const [dirty, setDirty] = useState(false);
 
   const chips: { day: DayKey; meal: MealTime }[] = planMode
     ? [...draft.dates].sort().map((day) => ({ day, meal: draftTypes(draft, day)[0] }))
-    : daysWithRecipe(plans, recipeId).map((day) => ({ day, meal: plans[day].find((p) => p.recipeId === recipeId)!.meal }));
+    : // Only what's still coming: from today on and not cooked yet (past meals are history, not plans to edit).
+      daysWithRecipe(plans, recipeId).flatMap((day) => {
+        const plan = plans[day].find((p) => p.recipeId === recipeId && !p.done);
+        return day >= TODAY && plan ? [{ day, meal: plan.meal }] : [];
+      });
+
+  // New = being planned now: the Create-a-plan dates, or (opened from Edit plans) a meal that wasn't on the
+  // plan when Edit plans opened. Everything else was already planned.
+  const fromEdit = recipeReturnTo === 'edit' && !!editBase;
+  const isNew = (day: DayKey, meal: MealTime) =>
+    planMode || (fromEdit && !(editBase?.[day] ?? []).some((p) => p.recipeId === recipeId && p.meal === meal));
 
   const removeChip = (day: DayKey) => {
     if (planMode) {
@@ -37,6 +47,32 @@ export function RecipeScreen({ recipeId }: { recipeId: RecipeId }) {
     }
     dispatch({ type: 'removeRecipeFromDay', day, recipeId });
     setDirty(true);
+  };
+
+  // Done: save any change, then "You may need" for this recipe's upcoming meals (from the You-may-need page
+  // itself, or with nothing coming up, it just goes back).
+  const done = () => {
+    if (planMode) {
+      dispatch({ type: 'saveRecipe', recipeId, servings });
+      return;
+    }
+    if (dirty) dispatch({ type: 'saveRecipe', recipeId, servings });
+    else dispatch({ type: 'closeRecipe' });
+    // Back to the page it came from when that page already handles shopping: You may need, or Edit plans
+    // (its "See what to buy" lists only the meals added there).
+    if (recipeReturnTo === 'shop' || recipeReturnTo === 'edit') return;
+    const entries = chips.flatMap(({ day }) => {
+      const plan = plans[day].find((p) => p.recipeId === recipeId && !p.done);
+      return plan ? [{ ...plan, day }] : [];
+    });
+    if (!entries.length) return;
+    dispatch({
+      type: 'reviewNeeds',
+      entries,
+      days: dirty ? entries.map((e) => e.day) : [],
+      text: dirty ? 'Changes saved!' : undefined,
+      back: { screen: 'recipe', recipeId, returnTo: recipeReturnTo },
+    });
   };
 
   const showNotBuilt = (what: string) => () =>
@@ -61,13 +97,9 @@ export function RecipeScreen({ recipeId }: { recipeId: RecipeId }) {
             <Icon name="calendar" size={20} />
           </Button>
           <div className={`${styles.dateChips} hide-scrollbar`}>
-            {chips.map(({ day, meal }) => (
-              <div className={styles.dateChip} key={day}>
-                <MealTimeLabel meal={meal} text={chipLabel(day)} className={styles.chipLabel} />
-                <button type="button" aria-label={`Remove ${longLabel(day)}`} onClick={() => removeChip(day)}>
-                  <Icon name="closeSm" size={20} />
-                </button>
-              </div>
+            {/* The dates being planned now come first, then the ones already planned (each by date). */}
+            {[...chips.filter((c) => isNew(c.day, c.meal)), ...chips.filter((c) => !isNew(c.day, c.meal))].map(({ day, meal }) => (
+              <SelectedDate key={day} day={day} meal={meal} state={isNew(day, meal) ? 'new' : 'planned'} onRemove={() => removeChip(day)} />
             ))}
           </div>
         </div>
@@ -98,8 +130,7 @@ export function RecipeScreen({ recipeId }: { recipeId: RecipeId }) {
         <Button
           variant="default"
           size="lg"
-          disabled={!planMode && !dirty}
-          onClick={() => dispatch({ type: 'saveRecipe', recipeId, servings })}
+          onClick={done}
         >
           {planMode ? 'Save' : 'Done'}
         </Button>

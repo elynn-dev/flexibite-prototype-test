@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ExpandShrinkButton } from '../components/ExpandShrinkButton';
 import { TintIcon } from '../components/Icon';
 import { Link } from '../components/Link';
 import { SeeMore } from '../components/SeeMore';
 import { MealTile } from '../components/MealCard';
+import { lastCooked, mealIdeas } from '../data/history';
 import { RECIPES } from '../data/recipes';
 import type { PlannedMeal, RecipeId } from '../data/types';
 import { shortLabel } from '../lib/dates';
@@ -12,7 +13,9 @@ import { Book } from '../web/Bookshelf';
 import { spineText } from '../web/spineText';
 import type { MealDrag } from '../web/useMealDrag';
 import { useShelfLoop } from '../web/useShelfLoop';
-import { RECOMMENDED, squareImage } from '../web/webRecipes';
+import { RECOMMENDED, squareImage, type ShelfRecipe } from '../web/webRecipes';
+import { usePlanner } from '../state/PlannerContext';
+import type { PlannerState } from '../state/plannerReducer';
 import styles from './HomeRecipeList.module.css';
 
 /** Figma meal-card type=shelf-main-home: spine 23 wide, front 103. In the calendar (calendar-base →
@@ -35,8 +38,19 @@ const turnEase = (t: number) => {
   return bezier(0.7, 1, (lo + hi) / 2);
 };
 
-/** Every list's recipes in one row, in order, each knowing its list (as on the web home). */
-const BOOKS = RECOMMENDED.flatMap(({ recipes }, list) => recipes.map((plan) => ({ plan, list })));
+/** Every list's recipes in one row, in order, each knowing its list (as on the web home). The lists are
+ *  Meal Ideas' (Enjoyed, Back-on-it, Go-to) from what was cooked; each Figma slot keeps its colour and lean. */
+function shelfBooks(state: PlannerState) {
+  const ideas = mealIdeas(state, 4);
+  const last = lastCooked(state);
+  const lists = [ideas.enjoyed, ideas.backOnIt, ideas.goTo];
+  return RECOMMENDED.flatMap(({ recipes: slots }, list) =>
+    lists[list].map((recipeId, i): { plan: ShelfRecipe; list: number } => {
+      const been = last.get(recipeId);
+      return { plan: { ...slots[i], recipeId, meal: been?.meal ?? slots[i].meal, last: been?.day ?? slots[i].last }, list };
+    }),
+  );
+}
 
 interface HomeRecipeListProps {
   /** A tap on the recipe facing out. */
@@ -73,6 +87,8 @@ export function HomeRecipeList({ onOpen, onSeeMore, size = 'lg', state = 'close'
   // The recipe being dragged stays out while it's dragged.
   const [pressed, setPressed] = useState<number | null>(null);
   const dragged = drag?.from === null ? pressed : null;
+  const planner = usePlanner();
+  const BOOKS = useMemo(() => shelfBooks(planner), [planner]);
   const [rest, setRest] = useShelfLoop(BOOKS.length, 0, inRow || expanded || !!drag);
   const front = dragged ?? hovered ?? rest;
 
@@ -216,7 +232,7 @@ export function HomeRecipeList({ onOpen, onSeeMore, size = 'lg', state = 'close'
       <div className={styles.closeRow}>
         {shelf}
         <div className={styles.seeMoreBox}>
-          <SeeMore muted onClick={onSeeMore} />
+          <SeeMore onClick={onSeeMore} />
         </div>
       </div>
     );

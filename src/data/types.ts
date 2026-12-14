@@ -65,6 +65,10 @@ export interface PlannedMeal {
   recipeId: RecipeId;
   /** Ticked off on the web calendar (days that have passed). */
   done?: boolean;
+  /** The user said they didn't cook it (no control for it yet: it needs a design). Only done meals count as cooked. */
+  skipped?: boolean;
+  /** The day it was put on the calendar. A comeback meal must come from a plan made after the last meal cooked. */
+  plannedOn?: DayKey;
   /** How it went, picked on the phone's review slider (Figma "feeling" State). */
   feeling?: Feeling;
   /** What the review put on the pantry's "used" row, so the reset-button can take it back. */

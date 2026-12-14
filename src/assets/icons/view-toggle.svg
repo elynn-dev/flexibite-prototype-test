@@ -1,6 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="view-toggle">
-<path id="Vector" d="M29.2937 12.1465H2.6862M9.02083 7.32847V4M22.8854 7.32847V4M2.6862 7.49674H29.3072V27.9998H2.6862V7.49674Z" stroke-width="1.2" stroke-miterlimit="10" stroke="#343231" vector-effect="non-scaling-stroke"/>
-<path id="Vector_2" d="M16.0003 21.4732C17.5073 21.4732 18.7291 20.2515 18.7291 18.7444C18.7291 17.2373 17.5073 16.0156 16.0003 16.0156C14.4932 16.0156 13.2714 17.2373 13.2714 18.7444C13.2714 20.2515 14.4932 21.4732 16.0003 21.4732Z" fill="#343231"/>
-</g>
-</svg>
+<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M27.4629 10.8878H2.51831M8.45703 6.37093V3.25049M21.4551 6.37093V3.25049M2.51831 6.52869H27.4755V25.7503H2.51831V6.52869Z" stroke-width="1.125" stroke-miterlimit="10" stroke="#6B635E"/><path d="M15.0003 19.7565C16.4132 19.7565 17.5585 18.6112 17.5585 17.1983C17.5585 15.7854 16.4132 14.64 15.0003 14.64C13.5874 14.64 12.442 15.7854 12.442 17.1983C12.442 18.6112 13.5874 19.7565 15.0003 19.7565Z" fill="#6B635E"/></svg>

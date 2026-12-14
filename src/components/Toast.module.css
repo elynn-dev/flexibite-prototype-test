@@ -1,0 +1,166 @@
+/* Figma "toast" (16004:14311). Every variant: 26 tall, py 6, items centred. */
+.toast {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+/* hint / succeed / failed: px 12, radius 30, label Label/Xs/Bold uppercase */
+.message {
+  justify-content: center;
+  gap: 10px;
+  border-radius: 30px;
+}
+
+.hint {
+  background: var(--toast-info-bg);
+  color: var(--toast-info-fg);
+}
+
+.succeed {
+  background: var(--toast-ok-bg);
+  color: var(--toast-ok-fg);
+}
+
+.failed {
+  background: var(--toast-fail-bg);
+  color: var(--toast-fail-fg);
+}
+
+.undo {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -3px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.undo:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* suggestion / inline-alert: px 10, radius 14, gap 12; content = 12px icon + Label/Sm text, gap 6 */
+.suggestion,
+.inlineAlert {
+  gap: 12px;
+  padding: 6px 10px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.suggestion {
+  background: var(--accent-orange-50);
+  color: var(--neutral-black);
+}
+
+/* inline-alert: Surface/action-secondary with a 0.4px Border/disabled line, px 10, gap 8, text Label/Xs (10px)
+   in Text/information; the × (dismissButton) is optional */
+.inlineAlert {
+  gap: 8px;
+  padding: 6px 10px;
+  border: 0.4px solid var(--border-disabled);
+  background: var(--surface-action-secondary);
+  color: var(--text-information);
+}
+
+.inlineAlert .content {
+  cursor: pointer;
+}
+
+.dismiss {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 3.333px;
+  background: none;
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.inlineAlert .content:focus-visible,
+.dismiss:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.alertText {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+}
+
+.alertText .medium {
+  line-height: 13px;
+}
+
+.alertText .upper {
+  line-height: 14px;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 12px/15px var(--font-body);
+}
+
+.medium {
+  font-weight: 500;
+}
+
+.inlineAlert .medium,
+.upper {
+  text-transform: uppercase;
+}
+
+/* suggestion-actions: accept, then dismiss with a 1.2px Accent/orange/100 rule on its left */
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+.action {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.divided {
+  border-left: 1.2px solid var(--accent-orange-100);
+  border-radius: 0;
+}
+
+.action:hover {
+  background: rgba(183, 79, 48, 0.12);
+}
+
+.undo:focus-visible,
+.action:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

@@ -3,6 +3,7 @@ import type { DayKey } from '../data/types';
 export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 export const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -12,6 +13,8 @@ const SEED_TODAY = '2026-04-07';
 /** Today. The phone uses the real date; the web page sets its own fixed day (web.html: April 8,
  *  as Figma's web calendar underlines it). */
 const FIXED_TODAY = document.documentElement.dataset.today;
+/** The web page runs on a fixed day; the phone on the real date. */
+export const FIXED_DAY = FIXED_TODAY != null;
 const now = new Date();
 export const TODAY: DayKey =
   FIXED_TODAY ?? `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;

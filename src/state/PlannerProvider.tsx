@@ -8,7 +8,7 @@ const SAVED_KEYS = ['plans', 'servings', 'cart', 'pantry', 'usedIngredients', 'j
 type Saved = Pick<PlannerState, (typeof SAVED_KEYS)[number]>;
 
 /** Bump when the saved shape changes in a way old saves can't be read as. */
-const VERSION = 2; // 2: seed dates follow today
+const VERSION = 6; // 2: seed dates follow today; 3: last month's cooked meals on the calendar; 4: realistic past weeks; 5: meals know when they were planned; 6: three months of history
 
 function load(key: string): Partial<Saved> {
   try {

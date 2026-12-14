@@ -47,39 +47,11 @@
 }
 
 .dateChips {
+  /* Figma: the chips stretch to the 42px date button */
+  align-self: stretch;
   display: flex;
   gap: 8px;
   overflow-x: auto;
-}
-
-.dateChip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: none;
-  height: 40px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-action);
-  background: var(--surface-default-secondary);
-  white-space: nowrap;
-}
-
-.chipLabel {
-  color: var(--text-action);
-}
-
-.dateChip button {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.dateChip button img {
-  width: 20px;
-  height: 20px;
 }
 
 .toast {

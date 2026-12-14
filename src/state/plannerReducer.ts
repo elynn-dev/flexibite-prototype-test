@@ -14,7 +14,8 @@ import type {
   UsedIngredient,
 } from '../data/types';
 import { PLANS } from '../data/plans';
-import { addUsed, mealUse, removeUsed } from '../data/pantryUse';
+import { addUsed, mealUse, pantryStock, removeUsed, sameIngredient } from '../data/pantryUse';
+import { buyUnit, buyUnits } from '../data/shopUnits';
 import { TODAY, shortLabel } from '../lib/dates';
 
 export type Screen =
@@ -23,6 +24,7 @@ export type Screen =
   | 'edit'
   | 'build' // step 2: pick a recipe
   | 'summary' // step 3: review and add
+  | 'shop' // after Edit plans: what the new meals need
   | 'ideas'
   | 'explore'
   | 'pantry'
@@ -91,12 +93,29 @@ export interface PlannerState {
   /** The latest change to the plans, for the web snack bar; `before` is what Undo brings back. */
   planChange: { text: string; movedFrom?: DayKey; before: Pick<PlannerState, 'plans' | 'servings' | 'cart'> } | null;
   draft: PlanDraft;
+  /** The plans when Edit plans opened. It survives the recipe search (build → summary → back to Edit),
+   *  so Done can tell which days changed; cleared back on Home. */
+  editBase: PlannerState['plans'] | null;
   pantry: PantryItem[];
   usedIngredients: UsedIngredient[];
   join: JoinState;
   profile: UserProfile;
   /** Counts Reset presses: the screens remount, so open menus and other on-screen state start fresh. */
   resets: number;
+  /** "You may need" after Edit plans → Done or the recipe page's Done. */
+  shopReview: ShopReview | null;
+}
+
+export interface ShopReview {
+  /** The meals it's for: added in Edit plans, or the recipe's upcoming meals. */
+  entries: PlanEntry[];
+  /** Days to mark as just changed on Home, and its toast text (none: no toast). */
+  days: DayKey[];
+  text?: string;
+  /** Where Back goes. */
+  back: { screen: 'edit' } | { screen: 'recipe'; recipeId: RecipeId; returnTo: Screen };
+  /** Ingredient names removed from the list. */
+  removed: string[];
 }
 
 const EMPTY_DRAFT: PlanDraft = { dates: [], types: {}, recipeId: null, removedRows: [], removedNeeds: [] };
@@ -123,11 +142,13 @@ export const initialState: PlannerState = {
   lastDeleted: null,
   planChange: null,
   draft: EMPTY_DRAFT,
+  editBase: null,
   pantry: INITIAL_PANTRY,
   usedIngredients: INITIAL_USED,
   join: { reminders: { easy: true, pantry: false, budget: false }, checked: [true, false], done: false },
   // As in Figma Profile / Diet & preferences / Allergies
   resets: 0,
+  shopReview: null,
   profile: {
     name: 'Karen.L',
     email: 'name@Email.com',
@@ -177,7 +198,18 @@ export type PlannerAction =
   // Create-a-plan draft
   | { type: 'startDraft'; day?: DayKey }
   | { type: 'updateDraft'; draft: Partial<PlanDraft> }
-  | { type: 'commitDraft' }
+  /** planMore: add the meals but not the shopping (that comes on Edit plans → Done). */
+  | { type: 'commitDraft'; planMore?: boolean }
+  // "You may need" after Edit plans or the recipe page
+  | { type: 'reviewNeeds'; entries: PlanEntry[]; days: DayKey[]; text?: string; back: ShopReview['back'] }
+  | { type: 'shopPlanMore' }
+  /** ×: leave without saving. After Edit plans that undoes its changes; after the recipe page nothing was added. */
+  | { type: 'cancelShopReview' }
+  /** Edit plans ×: leave without saving, undoing what changed since it opened. */
+  | { type: 'cancelEdit' }
+  | { type: 'shopBack' }
+  | { type: 'removeReviewNeed'; name: string }
+  | { type: 'finishShopReview'; addToBasket: boolean }
   // Grocery list
   | { type: 'toggleCartItem'; index: number }
   | { type: 'changeCartQuantity'; index: number; delta: number }
@@ -228,10 +260,88 @@ interface Need {
 
 const NEED_UNITS: Record<string, string> = { Avocado: 'whole', Egg: 'whole', Bread: 'Slices' };
 
-/** "You may need" on the summary: ingredient totals for the planned rows. */
-export function draftNeeds(state: PlannerState): Need[] {
+/** Something to buy, in the unit it's bought by (see shopUnits). */
+export interface ShopNeed {
+  name: string;
+  amount: number;
+  unit: string;
+}
+
+/** What's short, in shop terms: the recipe's own unit when it's sold that way (2 whole avocados),
+ *  otherwise one of however it's usually sold (half an onion → 1 whole, a spoon of honey → 1 bottle). */
+function toShop(name: string, short: number, recipeUnit: string): ShopNeed {
+  const unit = recipeUnit.toUpperCase();
+  return buyUnits(name).includes(unit) ? { name, amount: short, unit } : { name, amount: 1, unit: buyUnit(name) };
+}
+
+/**
+ * "You may need" on the summary: what the pantry is short of for the planned rows (the recipe's
+ * ingredients × servings × meals). A counted ingredient needs what's missing; one the pantry counts in
+ * another unit (Eggs by the tray) is taken as enough; a staple is needed only once it's Out.
+ */
+export function draftNeeds(state: PlannerState): ShopNeed[] {
   const { draft } = state;
-  return recipeNeeds(state, draft.recipeId ?? 'avocado-toast', draftRows(draft).length).filter((n) => !draft.removedNeeds.includes(n.name));
+  const times = draftRows(draft).length;
+  if (!times || !draft.recipeId) return [];
+  const servings = state.servings[draft.recipeId] ?? 1;
+  return RECIPES[draft.recipeId].ingredients
+    .flatMap((i): ShopNeed[] => {
+      const stock = pantryStock(state.pantry, i.name, i.unit);
+      if (typeof stock !== 'number') return stock === 'out' ? [toShop(i.name, 1, '')] : [];
+      const held = state.pantry.filter((p) => sameIngredient(p.name, i.name));
+      if (held.some((p) => p.unit.toLowerCase() !== i.unit.toLowerCase())) return [];
+      const short = Math.round((i.amount * servings * times - stock) * 100) / 100;
+      return short > 0 ? [toShop(i.name, short, i.unit)] : [];
+    })
+    .filter((n) => !draft.removedNeeds.includes(n.name));
+}
+
+/**
+ * "You may need" after Edit plans: the pantry's shortfall for the added meals (each recipe's ingredients ×
+ * servings × how many times it was added), less what's already waiting on the grocery list.
+ */
+export function planNeeds(state: PlannerState, entries: PlanEntry[], removed: string[] = []): ShopNeed[] {
+  const totals = new Map<string, { name: string; unit: string; amount: number }>();
+  for (const e of entries) {
+    const servings = state.servings[e.recipeId] ?? 1;
+    for (const i of RECIPES[e.recipeId].ingredients) {
+      const key = `${i.name.toLowerCase()}|${i.unit.toLowerCase()}`;
+      const t = totals.get(key) ?? { name: i.name, unit: i.unit, amount: 0 };
+      t.amount += i.amount * servings;
+      totals.set(key, t);
+    }
+  }
+  return [...totals.values()]
+    .flatMap((i): ShopNeed[] => {
+      const stock = pantryStock(state.pantry, i.name, i.unit);
+      if (typeof stock !== 'number') return stock === 'out' ? [toShop(i.name, 1, '')] : [];
+      const held = state.pantry.filter((p) => sameIngredient(p.name, i.name));
+      if (held.some((p) => p.unit.toLowerCase() !== i.unit.toLowerCase())) return [];
+      const short = Math.round((i.amount - stock) * 100) / 100;
+      return short > 0 ? [toShop(i.name, short, i.unit)] : [];
+    })
+    .flatMap((n): ShopNeed[] => {
+      const listed = state.cart
+        .filter((c) => !c.checked && sameIngredient(c.name, n.name) && (c.unit || buyUnit(c.name)).toUpperCase() === n.unit)
+        .reduce((sum, c) => sum + c.quantity, 0);
+      const amount = Math.round((n.amount - listed) * 100) / 100;
+      return amount > 0 ? [{ ...n, amount }] : [];
+    })
+    .filter((n) => !removed.includes(n.name));
+}
+
+/** Put what's needed on the grocery list: more of an item already there (same unit), else a new line. */
+function addNeedsToCart(cart: CartItem[], needs: ShopNeed[]): CartItem[] {
+  const next = cart.map((c) => ({ ...c }));
+  for (const n of needs) {
+    const line = next.find((c) => sameIngredient(c.name, n.name) && (c.unit || buyUnit(c.name)).toUpperCase() === n.unit);
+    if (line) {
+      line.quantity = Math.round((line.quantity + n.amount) * 100) / 100;
+      line.unit = n.unit;
+      line.checked = false;
+    } else next.push({ name: n.name, quantity: n.amount, unit: n.unit, checked: false });
+  }
+  return next;
 }
 
 /** Ingredient totals for a recipe planned a number of times. */
@@ -266,8 +376,9 @@ function isPlan(p: PlannedMeal, meal: MealTime, recipeId?: RecipeId) {
  *  recipe at the same time is only kept once. */
 function withEntries(plans: PlannerState['plans'], entries: PlanEntry[]) {
   const next = { ...plans };
-  for (const { day, meal, recipeId } of entries) {
-    next[day] = [...(next[day] ?? []).filter((p) => !isPlan(p, meal, recipeId)), { meal, recipeId }];
+  for (const { day, meal, recipeId, plannedOn } of entries) {
+    // A moved meal keeps the day it was planned; a new one is planned today.
+    next[day] = [...(next[day] ?? []).filter((p) => !isPlan(p, meal, recipeId)), { meal, recipeId, plannedOn: plannedOn ?? TODAY }];
   }
   return next;
 }
@@ -278,7 +389,7 @@ function addToCartAvocados(cart: CartItem[], amount: number) {
 
 /** The planner's reducer. It also notes every change to the plans in planChange. */
 export function plannerReducer(state: PlannerState, action: PlannerAction): PlannerState {
-  const next = reduce(state, action);
+  const next = trackEditBase(state, reduce(state, action));
   if (action.type === 'reset' || action.type === 'undoPlanChange' || action.type === 'toggleDone') return next;
   if (next.plans === state.plans && next.servings === state.servings) return next;
   const count = (s: PlannerState) => Object.values(s.plans).flat().length;
@@ -288,6 +399,13 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
   const text = move && move.from !== move.to ? `Plan moved from ${shortLabel(move.from)} to ${shortLabel(move.to)}` : diff > 0 ? 'Plan added' : diff < 0 ? 'Plan deleted' : 'Plan changed';
   const { plans, servings, cart } = state;
   return { ...next, planChange: { text, movedFrom: move?.from, before: { plans, servings, cart } } };
+}
+
+/** Edit plans remembers the plans it opened with until the user is back on Home. */
+function trackEditBase(prev: PlannerState, next: PlannerState): PlannerState {
+  if (next.screen === 'home' && next.editBase) return { ...next, editBase: null };
+  if (next.screen === 'edit' && !next.editBase) return { ...next, editBase: prev.plans };
+  return next;
 }
 
 function reduce(state: PlannerState, action: PlannerAction): PlannerState {
@@ -370,7 +488,7 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         plans: {
           ...state.plans,
           [action.day]: (state.plans[action.day] ?? []).map((p) =>
-            p === plan ? { meal: p.meal, recipeId: p.recipeId } : p,
+            p === plan ? { meal: p.meal, recipeId: p.recipeId, plannedOn: p.plannedOn } : p,
           ),
         },
       };
@@ -463,17 +581,88 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       const rows = draftRows(state.draft);
       if (!rows.length) return state;
       const recipeId = state.draft.recipeId ?? 'avocado-toast';
-      const avocados = draftNeeds(state).find((n) => n.name === 'Avocado')?.amount ?? 0;
+      const needs = action.planMore ? [] : draftNeeds(state);
+      // Back to Edit plans on the first planned day; Done there goes Home.
       return {
         ...state,
         plans: withEntries(state.plans, rows.map((r) => ({ ...r, recipeId }))),
-        cart: avocados ? addToCartAvocados(state.cart, avocados) : state.cart,
+        cart: needs.length ? addNeedsToCart(state.cart, needs) : state.cart,
+        basketBump: needs.length ? state.basketBump + 1 : state.basketBump,
         selectedDay: rows[0].day,
         userSelectedDay: true,
-        calendarExpanded: false,
         draft: EMPTY_DRAFT,
+        screen: 'edit',
+        toast: { kind: 'ok', text: 'Plans added!', durationMs: 1400 },
+      };
+    }
+
+    case 'reviewNeeds':
+      return {
+        ...state,
+        shopReview: { entries: action.entries, days: action.days, text: action.text, back: action.back, removed: [] },
+        screen: 'shop',
+        openRecipeId: null,
+        toast: null,
+      };
+
+    // Plan more: back to Edit plans to add more; Done there brings this page back with everything added.
+    case 'shopPlanMore':
+      return { ...state, shopReview: null, screen: 'edit', overlay: null, toast: null, lastDeleted: null };
+
+    case 'shopBack': {
+      const back = state.shopReview?.back;
+      if (back?.screen === 'recipe')
+        return { ...state, screen: 'recipe', openRecipeId: back.recipeId, recipeReturnTo: back.returnTo, recipeMode: 'view', toast: null };
+      return { ...state, shopReview: null, screen: 'edit', toast: null };
+    }
+
+    case 'removeReviewNeed':
+      return state.shopReview
+        ? { ...state, shopReview: { ...state.shopReview, removed: [...state.shopReview.removed, action.name] } }
+        : state;
+
+    case 'cancelEdit':
+      return {
+        ...state,
+        plans: state.editBase ?? state.plans,
+        draft: EMPTY_DRAFT,
+        shopReview: null,
         screen: 'home',
-        toast: { kind: 'ok', text: 'Plans added!', durationMs: 2200 },
+        overlay: null,
+        toast: null,
+        lastDeleted: null,
+        selectedDay: TODAY,
+        userSelectedDay: false,
+        calendarExpanded: false,
+      };
+
+    case 'cancelShopReview': {
+      const fromEdit = state.shopReview?.back.screen === 'edit';
+      return {
+        ...state,
+        plans: fromEdit && state.editBase ? state.editBase : state.plans,
+        shopReview: null,
+        screen: 'home',
+        overlay: null,
+        toast: null,
+        lastDeleted: null,
+        selectedDay: TODAY,
+        userSelectedDay: false,
+      };
+    }
+
+    case 'finishShopReview': {
+      const review = state.shopReview;
+      if (!review) return { ...state, screen: 'home' };
+      const needs = action.addToBasket ? planNeeds(state, review.entries, review.removed) : [];
+      return {
+        ...state,
+        cart: needs.length ? addNeedsToCart(state.cart, needs) : state.cart,
+        basketBump: needs.length ? state.basketBump + 1 : state.basketBump,
+        shopReview: null,
+        screen: 'home',
+        overlay: null,
+        toast: review.text ? { kind: 'ok', text: review.text, durationMs: 2200, days: review.days } : null,
       };
     }
 

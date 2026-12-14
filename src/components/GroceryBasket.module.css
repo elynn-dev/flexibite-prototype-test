@@ -31,18 +31,24 @@
   outline-offset: 4px;
 }
 
+/* Figma count-16px (basket state=added): 16px Accent/orange/150 circle, 33 from the left and 5 above the
+   button, the number in Ubuntu Regular 8px, Text/on-action */
 .count {
   position: absolute;
-  top: -4px;
-  left: 31px;
+  top: -5px;
+  left: 33px;
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  background: var(--badge);
+  padding: 0 3.2px;
+  overflow: hidden;
+  border-radius: 240px;
+  background: var(--orange-150);
   color: var(--text-on-action);
-  font: 400 12px/1 var(--font-body);
+  font: 400 8px/1 var(--font-body);
+  white-space: nowrap;
   pointer-events: none;
 }
 
