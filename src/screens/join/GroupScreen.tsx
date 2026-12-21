@@ -33,7 +33,18 @@ export function GroupScreen() {
   // join-in-info state=open (609px container) shrinks to the Log a meal-2-4 header (193px) as the feed scrolls up
   const [scrollTop, setScrollTop] = useState(0);
   const shrunk = scrollTop >= OPEN_HEIGHT - SHRINK_HEIGHT;
-  const onScroll = (e: UIEvent<HTMLDivElement>) => setScrollTop(e.currentTarget.scrollTop);
+  // Once small, the block slides away while the feed scrolls down, so a whole post fits; scrolling up brings it back.
+  const [hidden, setHidden] = useState(false);
+  const lastTop = useRef(0);
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    const top = e.currentTarget.scrollTop;
+    setScrollTop(top);
+    const moved = top - lastTop.current;
+    if (top <= OPEN_HEIGHT - SHRINK_HEIGHT) setHidden(false);
+    else if (Math.abs(moved) > 4) setHidden(moved > 0);
+    else return;
+    lastTop.current = top;
+  };
 
   // Just shared a post: the group opens, then the feed scrolls up and the header shrinks (Log a meal-2-3 → 2-4)
   const scroller = useRef<HTMLDivElement>(null);
@@ -55,6 +66,8 @@ export function GroupScreen() {
       const el = box?.querySelector(`[data-post-id="${focusPost}"]`);
       if (box && el) {
         const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+        // this jump is not the user scrolling down: the block stays
+        lastTop.current = top - SHRINK_HEIGHT;
         box.scrollTo({ top: top - SHRINK_HEIGHT, behavior: 'instant' });
       }
       dispatch({ type: 'clearFocusPost' });
@@ -87,7 +100,7 @@ export function GroupScreen() {
 
       {/* Figma cheking-in-container: tabs, then join-in-info 36px below (state=open, then state=shrink) */}
       <div className={styles.groupTopWrap}>
-        <div className={`${styles.groupTop} ${shrunk ? styles.groupTopShrunk : ''}`} style={{ height: shrunk ? SHRINK_HEIGHT : OPEN_HEIGHT - scrollTop }}>
+        <div className={`${styles.groupTop} ${shrunk ? styles.groupTopShrunk : ''} ${hidden ? styles.groupTopHidden : ''}`} style={{ height: shrunk ? SHRINK_HEIGHT : OPEN_HEIGHT - scrollTop }}>
           <JoinTabs active="group" />
           <div className={`${styles.info} ${shrunk ? styles.infoShrunk : ''}`}>
             {shrunk ? (

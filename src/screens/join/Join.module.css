@@ -274,6 +274,12 @@ button.create {
 /* Figma Log a meal-2-4 (17311:56453): tabs, 24px, then a 48px picture 24px before the two-line Heading/H7 */
 .groupTop.groupTopShrunk {
   gap: 24px;
+  transition: transform 0.25s ease;
+}
+
+/* out of the way while the feed scrolls down; keyboard focus brings it back */
+.groupTop.groupTopHidden:not(:focus-within) {
+  transform: translateY(-100%);
 }
 
 .groupTop .shrinkHeading {

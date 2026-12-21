@@ -208,7 +208,10 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 720px;
+  /* Figma: 720 of the 852 frame; a shorter phone keeps the same 132px above and the sheet scrolls */
+  height: min(720px, 100% - 132px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface-page);
   animation: up 0.3s ease-out both;
 }
@@ -224,7 +227,7 @@
 }
 
 .sheetMain {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -471,6 +474,7 @@
 }
 
 .sheetFooter {
+  flex: none;
   padding: 32px var(--space-page);
   background: var(--surface-page);
 }

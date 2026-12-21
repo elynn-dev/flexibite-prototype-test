@@ -64,7 +64,7 @@ export function IngredientSheet({ item, location, pantry, onClose, onSave, onDel
       className={`${styles.sheetBackdrop} ${closing ? styles.fade : ''}`}
       onClick={(e) => e.target === e.currentTarget && close()}
     >
-      <div className={`${styles.sheet} ${closing ? styles.sheetOut : ''}`} role="dialog" aria-label={current?.name ?? 'Add an ingredient'}>
+      <div className={`${styles.sheet} hide-scrollbar ${closing ? styles.sheetOut : ''}`} role="dialog" aria-label={current?.name ?? 'Add an ingredient'}>
         {current ? (
           <IngredientForm
             key={current.name}
