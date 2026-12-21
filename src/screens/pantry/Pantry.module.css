@@ -59,17 +59,25 @@
 .bar {
   display: flex;
   justify-content: space-between;
+  /* at least 24px between + and the open search field */
+  gap: 24px;
   padding: 24px var(--space-page) 0;
 }
 
 .barRight {
   display: flex;
+  min-width: 0;
   gap: 8px;
 }
 
 .squareMd {
   width: 42px;
   padding: 0;
+}
+
+/* search with nothing on this shelf tab */
+.noMatch {
+  padding: 0 var(--space-page);
 }
 
 /* Ingredient cards */

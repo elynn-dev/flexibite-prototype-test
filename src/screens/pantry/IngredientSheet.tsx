@@ -245,7 +245,7 @@ export function IngredientSearch({ onPick, onSave, mainClassName = styles.sheetM
                         label={c.name}
                         image={c.image}
                         imageBackground="var(--ingredient-bg)"
-                        link={{ label: 'Add to plan', onClick: () => onPick(c) }}
+                        onClick={() => onPick(c)}
                       />
                     </div>
                   ))}

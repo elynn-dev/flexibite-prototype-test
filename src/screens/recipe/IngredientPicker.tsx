@@ -41,7 +41,7 @@ export function IngredientPicker({ title, taken, onPick, onClose }: IngredientPi
               label={c.name}
               image={c.image}
               imageBackground="var(--ingredient-bg)"
-              link={{ label: 'Add', onClick: () => onPick(idOf(c.name)) }}
+              onClick={() => onPick(idOf(c.name))}
             />
           ))}
         </div>

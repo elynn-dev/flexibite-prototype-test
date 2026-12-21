@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- iPhone zooms in by itself on a text box with text under 16px and stays zoomed; a scale limit stops that.
+         iOS only: on Android the same limit would block pinch zoom. -->
+    <script>
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+        document.querySelector('meta[name="viewport"]').content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0';
+    </script>
     <title>Meal Planner · Web</title>
   </head>
   <body>

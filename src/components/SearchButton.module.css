@@ -1,0 +1,32 @@
+/* Figma search-button, searching: 229 × 42, 1px Border/action, 11px sides (+1px line), 6px after the icon */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 229px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid var(--border-action);
+  background: var(--surface-default-secondary);
+  cursor: text;
+}
+
+.field svg,
+.field img {
+  flex: none;
+}
+
+/* Label/Md/Regular, neutral/500 */
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+  color: var(--neutral-500);
+}

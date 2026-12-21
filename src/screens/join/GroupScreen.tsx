@@ -14,7 +14,7 @@ import { GOAL, cookedDays } from './groupWeek';
 import styles from './Join.module.css';
 
 const OPEN_HEIGHT = 609;
-const SHRINK_HEIGHT = 306;
+const SHRINK_HEIGHT = 193;
 
 /** A group the user has joined (Figma Join in group): progress, check-in and the group feed. */
 export function GroupScreen() {
@@ -30,7 +30,7 @@ export function GroupScreen() {
   const days = cooked.length;
   const undoCheckIn = useRef<() => void>(() => {});
 
-  // join-in-info state=open (609px container) shrinks to state=shrink (323px) as the feed scrolls up
+  // join-in-info state=open (609px container) shrinks to the Log a meal-2-4 header (193px) as the feed scrolls up
   const [scrollTop, setScrollTop] = useState(0);
   const shrunk = scrollTop >= OPEN_HEIGHT - SHRINK_HEIGHT;
   const onScroll = (e: UIEvent<HTMLDivElement>) => setScrollTop(e.currentTarget.scrollTop);
@@ -87,7 +87,7 @@ export function GroupScreen() {
 
       {/* Figma cheking-in-container: tabs, then join-in-info 36px below (state=open, then state=shrink) */}
       <div className={styles.groupTopWrap}>
-        <div className={styles.groupTop} style={{ height: shrunk ? SHRINK_HEIGHT : OPEN_HEIGHT - scrollTop }}>
+        <div className={`${styles.groupTop} ${shrunk ? styles.groupTopShrunk : ''}`} style={{ height: shrunk ? SHRINK_HEIGHT : OPEN_HEIGHT - scrollTop }}>
           <JoinTabs active="group" />
           <div className={`${styles.info} ${shrunk ? styles.infoShrunk : ''}`}>
             {shrunk ? (
@@ -100,7 +100,6 @@ export function GroupScreen() {
                     home cooking
                   </h1>
                 </div>
-                <GroupDetails compact />
               </>
             ) : (
               <>

@@ -7,6 +7,7 @@ import { Button } from '../../components/Button';
 import { SnackBar } from '../../components/Controls';
 import { CartButton } from '../../components/GroceryBasket';
 import { Icon } from '../../components/Icon';
+import { SearchButton } from '../../components/SearchButton';
 import { MealRow } from '../../components/MealRow';
 import { AvailabilityChip } from '../../components/AvailabilityChip';
 import { availability, availabilityLabel, fromYourStaples, usesFromPantry } from '../../data/history';
@@ -46,6 +47,8 @@ export function PantryScreen() {
   const [tab, setTab] = useState<PantryLocation>('storage');
   /** The ingredient sheet: an item's name, 'new' for the add flow, or closed. */
   const [open, setOpen] = useState<string | null>(null);
+  /** The toolbar search: null until the search button is tapped. */
+  const [query, setQuery] = useState<string | null>(null);
   // --- Hold a card, then drag it onto another shelf -------------------------
   const screenRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -151,13 +154,19 @@ export function PantryScreen() {
   }, [arrivedToast, dispatch]);
 
   const { snack, undo, moveToShelf, removeItem, applyUsed, saveItem: save } = usePantryEdits();
-  const items = pantry.filter((p) => p.location === tab);
+  const q = (query ?? '').trim().toLowerCase();
+  const items = pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q));
   const saveItem = (next: PantryItem) => {
     if (save(next) === 'added') setTab(next.location);
   };
 
   // Pantry → Recipes from your staples: what you can make with what's here (Available first).
-  const staples = fromYourStaples(state);
+  // While searching, only the recipes that use a matching ingredient.
+  const staples = q
+    ? fromYourStaples(state, Infinity)
+        .filter((id) => RECIPES[id].ingredients.some((i) => i.name.toLowerCase().includes(q)))
+        .slice(0, 3)
+    : fromYourStaples(state);
 
   return (
     <section ref={screenRef} className={`${styles.screen} ${drag ? styles.dragging : ''}`} aria-label="Pantry">
@@ -195,10 +204,7 @@ export function PantryScreen() {
             <Icon name="plusWhiteThick" size={20} />
           </Button>
           <div className={styles.barRight}>
-            {/* Search isn't built yet: the button has no action */}
-            <Button variant="outline" aria-label="Search">
-              <Icon name="search" size={20} />
-            </Button>
+            <SearchButton value={query} onChange={setQuery} />
             <Button variant="outline" aria-label="Sort">
               <Icon name="sort" size={20} />
             </Button>
@@ -206,6 +212,7 @@ export function PantryScreen() {
         </div>
 
         <div className={styles.rows}>
+          {q && !items.length && <p className={`${styles.noStaples} ${styles.noMatch}`}>No ingredient matches</p>}
           {SHELVES.map((shelf) => {
             const row = items.filter((it) => (it.shelf ?? 'Top') === shelf);
             // Empty shelves only show up while a card is being moved, as somewhere to drop it.
@@ -246,7 +253,9 @@ export function PantryScreen() {
               </Link>
             }
           />
-          {staples.length ? (
+          {!staples.length && q ? (
+            <p className={styles.noStaples}>No recipe uses it yet.</p>
+          ) : staples.length ? (
             staples.map((id) => {
               const a = availability(state, id);
               return (

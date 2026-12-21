@@ -4,6 +4,7 @@ import { SnackBar } from '../../components/Controls';
 import { Chip } from '../../components/Chip';
 import { Icon } from '../../components/Icon';
 import { PanelHeader } from '../../components/PanelHeader';
+import { SearchButton } from '../../components/SearchButton';
 import { StockCard } from '../../components/StockCard';
 import { Tabs } from '../../components/Tabs';
 import type { PantryItem, PantryLocation, RecipeId } from '../../data/types';
@@ -29,6 +30,8 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<PantryLocation>('storage');
   const [open, setOpen] = useState<string | null>(null);
+  /** The toolbar search: null until the search button is clicked. */
+  const [query, setQuery] = useState<string | null>(null);
   // Adding an ingredient: the search first, then the picked one's details.
   const [adding, setAdding] = useState(false);
   const [picked, setPicked] = useState<PantryItem | null>(null);
@@ -45,7 +48,8 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
     return () => ro.disconnect();
   }, []);
   const { snack, undo, removeItem, saveItem } = usePantryEdits();
-  const items = pantry.filter((p) => p.location === tab);
+  const q = (query ?? '').trim().toLowerCase();
+  const items = pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q));
   const openItem = adding ? picked : open ? pantry.find((p) => p.name === open) : undefined;
   const closeItem = () => {
     setOpen(null);
@@ -114,9 +118,7 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
             <Icon name="plusWhiteThick" size={20} />
           </Button>
           <div className={styles.searchOrder}>
-            <Button variant="outline" aria-label="Search">
-              <Icon name="search" size={20} />
-            </Button>
+            <SearchButton value={query} onChange={setQuery} />
             <Button variant="outline" aria-label="Sort">
               <Icon name="sort" size={20} />
             </Button>
@@ -124,6 +126,7 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
         </div>
 
         <div>
+          {q && !items.length && <p className={`${pantryStyles.noStaples} ${pantryStyles.noMatch}`}>No ingredient matches</p>}
           {SHELVES.map((shelf) => {
             const row = items.filter((it) => (it.shelf ?? 'Top') === shelf);
             if (!row.length) return null;
