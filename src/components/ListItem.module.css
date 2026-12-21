@@ -34,7 +34,7 @@
   object-fit: cover;
 }
 
-/* label container: 8px top/bottom, 6px gap, space-between, 0.703px neutral/500 line */
+/* label container: 8px top/bottom, 6px gap, space-between, 0.703px neutral/300 line */
 .labelContainer {
   flex: 1;
   min-width: 0;
@@ -44,7 +44,7 @@
   gap: 6px;
   height: 100%;
   padding: 8px 0;
-  border-bottom: 0.703px solid var(--neutral-500);
+  border-bottom: 0.703px solid var(--neutral-300);
 }
 
 /* icon slot: 20px box */
@@ -114,6 +114,10 @@
   background: var(--surface-hover);
 }
 
+.item:not(.disabled):hover .labelContainer {
+  border-bottom-color: var(--border-hover);
+}
+
 .item:not(.disabled):hover .label {
   color: var(--text-action-hover);
 }
@@ -137,6 +141,10 @@
 
 .disabled .label {
   color: var(--text-disabled);
+}
+
+.disabled .image {
+  mix-blend-mode: luminosity;
 }
 
 .disabled .labelContainer {

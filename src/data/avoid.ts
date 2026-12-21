@@ -50,7 +50,34 @@ export function conflicts(profile: Pick<UserProfile, 'allergies' | 'dislikes'>, 
   );
 }
 
-/** Safe to suggest: no allergy and nothing the user dislikes. */
-export function suits(profile: Pick<UserProfile, 'allergies' | 'dislikes'>, id: RecipeId): boolean {
-  return conflicts(profile, id).length === 0;
+/** What each diet leaves out, as words looked for in a recipe's ingredients. A diet not listed rules nothing out. */
+const MEAT = ['chicken', 'beef', 'pork', 'lamb', 'bacon', 'sausage', 'ham', 'turkey', 'duck', 'steak', 'meat'];
+const SEA = ['fish', 'salmon', 'tuna', 'cod', 'prawn', 'shrimp', 'crab', 'lobster', 'squid'];
+const ANIMAL = ['milk', 'cream', 'cream cheese', 'butter', 'cheese', 'parmesan', 'yogurt', 'egg', 'honey'];
+const CARBS = ['bread', 'white bread', 'rice', 'pasta', 'noodle', 'oats', 'rolled oats', 'sugar', 'flour', 'pineapple', 'banana'];
+const DIETS: Record<string, string[]> = {
+  vegetarian: [...MEAT, ...SEA],
+  vegan: [...MEAT, ...SEA, ...ANIMAL],
+  pescatarian: MEAT,
+  keto: CARBS,
+  'low-carb': CARBS,
+};
+
+/** Whether a recipe fits a diet (the ingredient names are checked, as for allergies). */
+export function fitsDiet(diet: string | undefined, id: RecipeId): boolean {
+  const out = DIETS[(diet ?? '').toLowerCase().trim()];
+  if (!out) return true;
+  const text = RECIPES[id].ingredients.map((i) => i.name).join(' | ').toLowerCase();
+  return !out.some((w) => has(text, w));
+}
+
+/** Minutes to cook, from the recipe's "20min to cook" tag (none = unknown). */
+export function prepMinutes(id: RecipeId): number | null {
+  const m = RECIPES[id].info.join(' ').match(/(\d+)\s*min/i);
+  return m ? Number(m[1]) : null;
+}
+
+/** Safe to suggest: no allergy, nothing the user dislikes, and it fits their diet. */
+export function suits(profile: Pick<UserProfile, 'allergies' | 'dislikes'> & { diet?: string }, id: RecipeId): boolean {
+  return conflicts(profile, id).length === 0 && fitsDiet(profile.diet, id);
 }

@@ -1,6 +1,6 @@
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import type { DayKey, MealTime } from '../data/types';
-import { CALENDAR_MONTH } from '../lib/dates';
+import { CALENDAR_MONTH, TODAY } from '../lib/dates';
 import { draftTypes } from '../state/plannerReducer';
 import { MonthGrid, type DayMeal } from './MonthGrid';
 import { YearGrid } from './YearGrid';
@@ -22,6 +22,8 @@ export interface AgentCalendar {
 interface WebHomeProps {
   panel: WebPanel;
   onPanel: (panel: WebPanel) => void;
+  /** Closes any panel and puts the calendar in edit mode to pick a day. */
+  onPickDate: () => void;
   onMenu: () => void;
   agent: AgentCalendar | null;
   /** The panel's calendar button: the calendar is in edit mode. */
@@ -34,7 +36,7 @@ interface WebHomeProps {
 }
 
 /** Figma "L1 · Home": header and the month calendar. */
-export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMoveMeal, view = 'month', onView }: WebHomeProps) {
+export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = false, onMoveMeal, view = 'month', onView }: WebHomeProps) {
   const { draft } = usePlanner();
   const dispatch = usePlannerDispatch();
   const planning = panel?.kind === 'plan';
@@ -59,6 +61,7 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
     dispatch({
       type: 'updateDraft',
       draft: {
+        pendingDay: undefined,
         dates: draft.dates.includes(day) ? draft.dates : [...draft.dates, day],
         types: { ...draft.types, [day]: types.includes(meal) ? types : [...types, meal] },
       },
@@ -71,25 +74,37 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
       ? (day: DayKey, meal: MealTime) => agent.onPick({ day, meal })
       : planning
         ? addToDraft
-        : planEdit
-          ? (day: DayKey, meal: MealTime) => onMoveMeal({ day, meal })
-          : undefined;
+        : planEdit && !panel && draft.recipeId
+          ? // A recipe tapped on the shelf: the day and meal picked on the calendar open its plan in the panel.
+            (day: DayKey, meal: MealTime) => {
+              if (day < TODAY) {
+                dispatch({ type: 'showToast', toast: { kind: 'fail', text: "Can't plan a day that has passed", durationMs: 2200 } });
+                return;
+              }
+              addToDraft(day, meal);
+              onPanel({ kind: 'plan' });
+            }
+          : planEdit
+            ? (day: DayKey, meal: MealTime) => onMoveMeal({ day, meal })
+            : undefined;
 
-  const startPlan = () => {
+  const startPlan = (day: DayKey) => {
     dispatch({ type: 'startDraft' });
+    // The day is picked, its meal time isn't yet: the panel's date shows "Meal time".
+    dispatch({ type: 'updateDraft', draft: { pendingDay: day } });
     onPanel({ kind: 'plan' });
   };
 
   return (
-    <main className={`${styles.main} ${yearly ? styles.yearly : ''}`}>
-      <WebHeader onMenu={onMenu} onJoinIn={() => onPanel(panel?.kind === 'join' ? null : { kind: 'join' })} onCheckIn={() => onPanel({ kind: 'join', checkIn: true })} />
+    <main className={`${styles.main} ${yearly ? styles.yearly : styles.monthly}`}>
+      <WebHeader onMenu={onMenu} onProfile={() => dispatch({ type: 'navigate', screen: 'profile' })} onJoinIn={() => onPanel(panel?.kind === 'join' ? null : { kind: 'join' })} onCheckIn={() => onPanel({ kind: 'join', checkIn: true })} />
       {yearly ? (
         <YearGrid
           onMonthly={() => onView?.('month')}
-          onOpenMonth={(month) =>
-            month === CALENDAR_MONTH
+          onOpenMonth={(month, year) =>
+            month === CALENDAR_MONTH && year === Number(TODAY.slice(0, 4))
               ? onView?.('month')
-              : dispatch({ type: 'showToast', toast: { kind: 'hint', text: 'Only April is planned in this prototype', durationMs: 2200 } })
+              : dispatch({ type: 'showToast', toast: { kind: 'hint', text: 'Only this month is planned in this prototype', durationMs: 2200 } })
           }
         />
       ) : (
@@ -103,10 +118,12 @@ export function WebHome({ panel, onPanel, onMenu, agent, planEdit = false, onMov
           onPickMeal={pickMeal}
           onOpenDay={(day) => onPanel({ kind: 'day', day })}
           onOpenMeal={(day, recipeId) => onPanel({ kind: 'recipe', day, recipeId })}
+          onLog={(day, meal, recipeId) => onPanel({ kind: 'log', day, meal, recipeId })}
           onOpenRecipe={(recipeId) => {
+            // Tap to move: the calendar goes to edit mode to pick the day (the panel slides in once it is picked).
             dispatch({ type: 'startDraft' });
             dispatch({ type: 'updateDraft', draft: { recipeId } });
-            onPanel({ kind: 'plan' });
+            onPickDate();
           }}
           onMoved={(from, to, recipeId) => {
             // The open recipe follows its card.

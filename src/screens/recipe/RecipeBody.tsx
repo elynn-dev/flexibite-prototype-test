@@ -5,26 +5,34 @@ import { CroppedImage } from '../../components/CroppedImage';
 import { Icon } from '../../components/Icon';
 import { SectionHeader } from '../../components/SectionHeader';
 import type { Recipe } from '../../data/types';
+import { IngredientPicker } from './IngredientPicker';
 import { IngredientStock } from './IngredientStock';
 import { ServingSelect } from './ServingSelect';
 import { StepList } from './StepList';
 import styles from './RecipeBody.module.css';
 import { usePlanner } from '../../state/PlannerContext';
-import { pantryStock, sameIngredient } from '../../data/pantryUse';
+import { mealIngredients, pantryStock, sameIngredient } from '../../data/pantryUse';
 import { INGREDIENT_CATALOG } from '../../data/ingredients';
-import { recipeCategory } from '../../data/history';
+import { cookedLog, recipeCategory } from '../../data/history';
 import { recipePhoto } from '../../data/recipes';
 import { IngredientSheet } from '../pantry/IngredientSheet';
 import { pantryItemFor } from '../pantry/pantryData';
 import { usePantryEdits } from '../pantry/usePantryEdits';
+import { Tabs } from '../../components/Tabs';
+import { RecipeLog } from './RecipeLog';
 
 interface RecipeBodyProps {
   recipe: Recipe;
   servings: number;
   onServings: (n: number) => void;
+  /** Ingredient amounts edited for this meal, one serving's worth, by ingredient id. */
+  amounts?: Record<string, number>;
+  /** The need on each ingredient card is editable; the per-serving amount, or undefined to put it back. */
+  onAmount?: (id: string, perServing: number | undefined) => void;
   note: string;
   onNote: (note: string) => void;
-  onAddIngredient: () => void;
+  /** Web panels: the + button's action. The phone recipe adds and swaps ingredients itself (onAmount). */
+  onAddIngredient?: () => void;
   /** Shown at the end of the title row (web panel: search link). */
   titleAction?: ReactNode;
   /** Ingredient cards in the first row: 3 on the phone, 4 in the web panel (Figma serving-pantry). */
@@ -41,7 +49,7 @@ interface RecipeBodyProps {
 
 /** Recipe title, tags, photo, steps, ingredients and note (Figma card-detail). */
 /** Recipe ingredients show how much the pantry holds. */
-export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal' }: RecipeBodyProps) {
+export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal' }: RecipeBodyProps) {
   const state = usePlanner();
   const { pantry } = state;
   const category = recipeCategory(state, recipe.id);
@@ -49,6 +57,9 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
   // Phone recipe: tapping an ingredient opens its pantry sheet (the one already stored, or a new one).
   const [openIng, setOpenIng] = useState<string | null>(null);
   const canOpen = size === 'sm' && stockOrientation === 'horizontal';
+  // Phone recipe: Recipe / Log tabs under the photo.
+  const [tab, setTab] = useState<'recipe' | 'log'>(state.recipeTab);
+  const cooked = cookedLog(state.plans, recipe.id).length;
   const sheetItem = () => {
     const stored = pantry.find((p) => sameIngredient(p.name, openIng!));
     if (stored) return stored;
@@ -58,20 +69,44 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
     const item = pantryItemFor(c, pantry, 'fridge');
     return item.level ? { ...item, level: 'out' as const } : item;
   };
+  // Phone: ingredients can be added, swapped and taken out for this meal. A taken-out recipe ingredient is an
+  // amount of 0, an added one an amount under its own id (see mealIngredients).
+  const [picker, setPicker] = useState(false);
+  const editable = canOpen && !!onAmount;
+  // The need on each card is editable on the phone and in the web panels (amount and unit); adding and taking out stay on the phone.
+  const needEditable = size === 'sm' && !!onAmount;
+  const list = needEditable ? mealIngredients(recipe.id, amounts) : recipe.ingredients;
+  const baseAmount = (id: string) => recipe.ingredients.find((r) => r.id === id)?.amount;
+  const takeOut = (id: string) => onAmount?.(id, baseAmount(id) === undefined ? undefined : 0);
+  const pick = (id: string) => {
+    onAmount?.(id, baseAmount(id) === 1 ? undefined : 1);
+    setPicker(false);
+  };
   const stock = (ing: Recipe['ingredients'][number]) => (
     <IngredientStock
       key={ing.id}
       ingredient={ing}
-      servings={servings}
+      need={Math.round(ing.amount * servings * 100) / 100}
       inPantry={pantryStock(pantry, ing.name, ing.unit)}
       orientation={stockOrientation}
+      onNeed={
+        needEditable
+          ? (n) => {
+              const per = Math.round((n / servings) * 10000) / 10000;
+              onAmount(ing.id, per === baseAmount(ing.id) ? undefined : per);
+            }
+          : undefined
+      }
       onOpen={canOpen ? () => setOpenIng(ing.name) : undefined}
+      onRemove={editable ? () => takeOut(ing.id) : undefined}
     />
   );
   const lg = size === 'lg';
   // Rows of at most perRow cards; the rest wrap to the next row. The add button ends the last row.
   const rows: (typeof recipe.ingredients)[] = [];
-  for (let i = 0; i < recipe.ingredients.length; i += perRow) rows.push(recipe.ingredients.slice(i, i + perRow));
+  // Vertical cards (web panel) are one row that wraps to the room there is.
+  const per = stockOrientation === 'vertical' ? Math.max(1, list.length) : perRow;
+  for (let i = 0; i < list.length; i += per) rows.push(list.slice(i, i + per));
   if (rows.length === 0) rows.push([]);
 
   return (
@@ -86,7 +121,7 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
           <div className={styles.info}>
             {category && <Chip type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={category} className={styles.infoChip} />}
             {recipe.info.map((t) => (
-              <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={lg ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
+              <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={lg || canOpen ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
             ))}
           </div>
         </div>
@@ -105,7 +140,28 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
         </div>
       </div>
 
-      <div className={`${styles.sections} ${lg ? styles.lg : ''}`}>
+      {canOpen && (
+        <Tabs
+          type="meal-idea-nav"
+          className={styles.tabs}
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: 'recipe', label: 'Recipe' },
+            {
+              id: 'log',
+              label: (
+                <>
+                  Log{cooked > 0 && <span className={styles.count}>({cooked})</span>}
+                </>
+              ),
+            },
+          ] as const}
+        />
+      )}
+      {canOpen && tab === 'log' && <RecipeLog plans={state.plans} recipeId={recipe.id} />}
+
+      <div className={`${styles.sections} ${lg ? styles.lg : ''}`} hidden={canOpen && tab === 'log'}>
         <section className={`${styles.section} ${styles.steps}`}>
           {/* Steps edit button hidden for now: trailing={<Icon name="editSteps" size={lg ? 24 : 16} />} */}
           <SectionHeader size={size} title="Steps" />
@@ -122,7 +178,7 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
                   <div key={r} className={styles.pantryRow}>
                     {row.map(stock)}
                     {r === rows.length - 1 && (
-                      <Button variant="default" className={styles.addIngredient} aria-label="Add ingredient" onClick={onAddIngredient}>
+                      <Button variant="default" className={styles.addIngredient} aria-label="Add ingredient" onClick={editable ? () => setPicker(true) : onAddIngredient}>
                         <Icon name="plusWhite" size={20} />
                       </Button>
                     )}
@@ -144,6 +200,14 @@ export function RecipeBody({ recipe, servings, onServings, note, onNote, onAddIn
           />
         </section>
       </div>
+      {picker && (
+        <IngredientPicker
+          title="Add an ingredient"
+          taken={list.map((i) => i.id)}
+          onPick={pick}
+          onClose={() => setPicker(false)}
+        />
+      )}
       {openIng && (
         <IngredientSheet
           item={sheetItem()}

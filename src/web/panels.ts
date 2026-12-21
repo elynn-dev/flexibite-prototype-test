@@ -7,8 +7,15 @@ export type WebPanel =
   | { kind: 'day'; day: DayKey }
   /** Create a plan: the draft lives in the shared state (state.draft). */
   | { kind: 'plan' }
+  /** "You may need" for the plan being made (state.shopReview), after Create a plan's Check what you need. */
+  | { kind: 'needs' }
   /** Join in (join-in / joining tabs) from the header button. */
-  | { kind: 'join'; /** Straight to the joined group's check-in. */ checkIn?: boolean }
+  | { kind: 'join'; /** Straight to the joined group's check-in. */ checkIn?: boolean; /** Opens on the joined group (a post was opened from a notification, or after sharing a log). */ group?: boolean }
   /** Shopping list, from the grocery basket. */
   | { kind: 'cart' }
+  /** Food log of a past meal, from its LOG chip. */
+  | { kind: 'log'; day: DayKey; meal: MealTime; recipeId: RecipeId }
   | null;
+
+/** The screens that belong to the profile (the phone's own screen names). */
+export const PROFILE_SCREENS = ['profile', 'profileSettings', 'profileDiet', 'profileAllergies'];

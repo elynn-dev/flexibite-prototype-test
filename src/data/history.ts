@@ -48,6 +48,13 @@ export function mealHistory(state: PlannerState): Eaten[] {
   return [...PAST_MEALS, ...fromPlans].sort((a, b) => a.day.localeCompare(b.day));
 }
 
+/** Every time this recipe was cooked. */
+export function cookedLog(plans: PlannerState['plans'], recipeId: RecipeId): (PlannerState['plans'][string][number] & { day: DayKey })[] {
+  return Object.entries(plans)
+    .filter(([day]) => day <= TODAY)
+    .flatMap(([day, meals]) => meals.filter((m) => m.done && m.recipeId === recipeId).map((m) => ({ ...m, day })));
+}
+
 /** A break: this many days or more without cooking. The next meal cooked is a comeback (a Back-on-it meal). */
 export const BREAK_DAYS = 8;
 
@@ -66,6 +73,10 @@ export function comebackMeals(history: Eaten[]): Eaten[] {
 }
 
 export type Availability = { kind: 'available' } | { kind: 'needs'; missing: number } | { kind: 'off' };
+
+/** Spoken form of an Availability, for screen readers. */
+export const availabilityLabel = (a: Availability) =>
+  a.kind === 'available' ? 'available' : a.kind === 'needs' ? `needs ${a.missing} ingredient${a.missing === 1 ? '' : 's'}` : 'unavailable';
 
 /** What the pantry covers: everything (Available), some (Needs n), or nothing (Unavailable). */
 export function availability(state: PlannerState, recipeId: RecipeId): Availability {
@@ -134,6 +145,28 @@ export function mealIdeas(state: PlannerState, perSection = PER_SECTION): MealId
   );
 
   return { goTo: goTo.slice(0, perSection), enjoyed: enjoyed.slice(0, perSection), backOnIt: backOnIt.slice(0, perSection) };
+}
+
+/**
+ * Pantry "Recipes from your staples": what the pantry can make, Available first, then the fewest missing;
+ * ties go to the recipe that uses more of what you have. Nothing that clashes with the profile.
+ */
+export function fromYourStaples(state: PlannerState, count = 3): RecipeId[] {
+  const have = (id: RecipeId) => RECIPES[id].ingredients.filter((i) => !isOut(pantryStock(state.pantry, i.name, i.unit))).length;
+  return (Object.keys(RECIPES) as RecipeId[])
+    .filter((id) => suits(state.profile, id) && availability(state, id).kind !== 'off')
+    .sort((a, b) => makeRank(state, a) - makeRank(state, b) || have(b) - have(a))
+    .slice(0, count);
+}
+
+/** The pantry ingredients a recipe uses ("Uses your onion, eggs and butter"). */
+export function usesFromPantry(state: PlannerState, id: RecipeId, max = 3): string {
+  const names = RECIPES[id].ingredients
+    .filter((i) => !isOut(pantryStock(state.pantry, i.name, i.unit)))
+    .map((i) => i.name.toLowerCase())
+    .slice(0, max);
+  if (!names.length) return '';
+  return `Uses your ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}`;
 }
 
 /** 0 = Available, n = n ingredients missing, Unavailable after all of those. */

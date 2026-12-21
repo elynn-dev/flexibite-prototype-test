@@ -2,9 +2,12 @@ import { useState, type ReactNode } from 'react';
 import type { Feeling, ImageCrop } from '../data/types';
 import { Chip } from './Chip';
 import { CroppedImage } from './CroppedImage';
+import { Icon } from './Icon';
 import { IconButton } from './IconButton';
+import { ratingOf } from '../data/ratings';
 import { RatingLabel } from './RatingLabel';
 import { ReviewSlider } from './ReviewSlider';
+import { SKIP_REASONS } from './skipReasons';
 import styles from './MealCard.module.css';
 
 interface MealCardProps {
@@ -29,12 +32,45 @@ interface MealCardProps {
   feeling?: Feeling;
   /** complete: the reset-button after the feeling (Figma icon-button with the reset icon): review it again. */
   onReset?: () => void;
+  /** Figma type=log: the log chip under the name opens the Log sheet (the card itself opens the recipe).
+   *  With `complete` the chip also shows the rating face. */
+  onLog?: () => void;
+  /** log: the SKIP chip beside LOG (a meal not eaten, today or past). It asks "What got in the way?" on the card, then calls this with the reason. */
+  onSkip?: (reason: string) => void;
+  /** log: the meal was skipped: greyed, a "Skipped" label where the chips were. */
+  skipped?: boolean;
+  /** log + complete: the "+1 Join-in progress" line under the card. */
+  progress?: string;
+}
+
+/** Figma meal-card "log" chip: Icon/log, "LOG", and once the meal is logged its rating face. */
+/** The SKIP chip: the same chip as LOG, without the icon. */
+
+function SkipChip({ onClick, name }: { onClick: () => void; name: string }) {
+  return (
+    <button type="button" className={`${styles.logChip} ${styles.skipChip} ${styles.above}`} onClick={onClick} aria-label={`Skip ${name}`}>
+      <span className={styles.logLabel}>skip</span>
+    </button>
+  );
+}
+
+function LogChip({ onClick, feeling, name }: { onClick: () => void; feeling?: Feeling; name: string }) {
+  return (
+    <button type="button" className={`${styles.logChip} ${styles.above}`} onClick={onClick} aria-label={feeling ? `Edit the log for ${name}` : `Log ${name}`}>
+      <Icon name="log" size={16} />
+      <span className={`${styles.logLabel} ${feeling ? styles.logLabelDone : ''}`}>log</span>
+      {feeling && <img src={ratingOf(feeling).icon} alt="" width={16} height={16} />}
+    </button>
+  );
 }
 
 /** Figma "meal-card" (horizontal): 74px photo + recipe name. */
-export function MealCard({ name, image, crop, onClick, disabled, type = 'default', description, complete, review, onReview, feeling = 'okay', onReset }: MealCardProps) {
+export function MealCard({ name, image, crop, onClick, disabled, type = 'default', description, complete, review, onReview, feeling: rated, onReset, onLog, onSkip, skipped, progress }: MealCardProps) {
+  const feeling = rated ?? 'okay';
   /** Figma state=action: the rating under the handle while sliding. */
   const [sliding, setSliding] = useState<Feeling | null>(null);
+  /** SKIP was tapped: the card asks what got in the way, where the name and chips were. */
+  const [asking, setAsking] = useState(false);
   if (type === 'detail') {
     return (
       <button type="button" className={`${styles.card} ${styles.detail}`} onClick={onClick} disabled={disabled} aria-label={name}>
@@ -50,6 +86,63 @@ export function MealCard({ name, image, crop, onClick, disabled, type = 'default
           </span>
         </span>
       </button>
+    );
+  }
+  if (onLog) {
+    const card = (
+      <div className={`${styles.card} ${complete ? styles.complete : styles.logCard} ${skipped ? styles.skipped : ''}`}>
+        <span className={styles.inner}>
+          <span className={styles.photo}>
+            <CroppedImage src={image} crop={crop} />
+          </span>
+          <span className={styles.logContent}>
+            {asking ? (
+              <>
+                <span className={`${styles.askRow} ${styles.above}`}>
+                  <span className={`${styles.logName} label-sm-regular`}>What got in the way?</span>
+                  <button type="button" className={styles.askClose} aria-label="Cancel skip" onClick={() => setAsking(false)}>
+                    <Icon name="close12" size={12} />
+                  </button>
+                </span>
+                <span className={`${styles.reasons} ${styles.above} hide-scrollbar`} role="group" aria-label="Reason">
+                  {SKIP_REASONS.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      className={`${styles.logChip} ${styles.skipChip}`}
+                      onClick={() => {
+                        setAsking(false);
+                        onSkip?.(r);
+                      }}
+                    >
+                      <span className={styles.logLabel}>{r}</span>
+                    </button>
+                  ))}
+                </span>
+              </>
+            ) : (
+              <span className={`${complete || skipped ? styles.logNameDone : styles.logName} label-md-regular`}>{name}</span>
+            )}
+            {asking ? null : skipped ? (
+              <span className={styles.skippedLabel}>Skipped</span>
+            ) : (
+              <span className={styles.chipRow}>
+                <LogChip onClick={onLog} feeling={complete ? rated : undefined} name={name} />
+                {onSkip && !complete && <SkipChip onClick={() => setAsking(true)} name={name} />}
+              </span>
+            )}
+          </span>
+        </span>
+        <button type="button" className={styles.cover} onClick={onClick} disabled={disabled} aria-label={complete ? `${name}, eaten` : skipped ? `${name}, skipped` : name} />
+      </div>
+    );
+    return progress ? (
+      <div className={styles.withProgress}>
+        {card}
+        <span className={styles.progress}>{progress}</span>
+      </div>
+    ) : (
+      card
     );
   }
   if (review) {

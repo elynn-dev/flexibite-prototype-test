@@ -1,4 +1,5 @@
 import { icons } from '../assets/icons';
+import { iconUrl } from '../assets/icons/stroke';
 
 export type IconName = keyof typeof icons;
 
@@ -10,7 +11,7 @@ interface IconProps {
 
 /** A decorative icon drawn in the text colour (currentColor), for components whose states recolour their icons. */
 export function TintIcon({ name, size, className }: IconProps) {
-  const url = `url("${icons[name]}")`;
+  const url = `url("${iconUrl(icons[name], size)}")`;
   return (
     <span
       aria-hidden="true"
@@ -22,5 +23,5 @@ export function TintIcon({ name, size, className }: IconProps) {
 
 /** A decorative icon. Put the accessible name on the button around it. */
 export function Icon({ name, size, className }: IconProps) {
-  return <img src={icons[name]} width={size} height={size} alt="" aria-hidden="true" className={className} />;
+  return <img src={iconUrl(icons[name], size)} width={size} height={size} alt="" aria-hidden="true" className={className} />;
 }

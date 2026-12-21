@@ -1,3 +1,4 @@
+import { iconUrl } from '../assets/icons/stroke';
 import { ratingOf } from '../data/ratings';
 import type { Feeling } from '../data/types';
 import styles from './RatingLabel.module.css';
@@ -28,7 +29,7 @@ export function RatingLabel({ feeling, size = 'lg', text, face20, className }: R
   const px = face20 ? 20 : size === 'lg' ? 16 : 13;
   return (
     <span className={cls} role="img" aria-label={r.label}>
-      <img src={face20 ? r.icon20 : size === 'lg' ? r.icon : r.iconSm} alt="" width={px} height={px} />
+      <img src={iconUrl(face20 ? r.icon20 : size === 'lg' ? r.icon : r.iconSm, px)} alt="" width={px} height={px} />
       {text && <span className={styles.text}>{r.label}</span>}
     </span>
   );

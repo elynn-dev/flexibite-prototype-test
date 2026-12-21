@@ -412,3 +412,141 @@
 .rounded.action .caption {
   opacity: 0;
 }
+
+/* type=log: the card is a box (the cover opens the recipe), the Label/Md name with the log chip 8px under it.
+   state=complete keeps the pressed look; its name turns Text/action. */
+.logCard {
+  position: relative;
+}
+
+.logCard:hover .inner {
+  background: var(--surface-action-hover-light);
+}
+
+.logCard:active .inner {
+  background: var(--surface-action-secondary);
+  box-shadow: var(--shadow-pressed);
+}
+
+.logContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.logName {
+  color: var(--text-default-secondary);
+}
+
+.logNameDone {
+  color: var(--text-action);
+}
+
+/* chip type=log: Neutral/200 with a 0.7px Border/disabled ring, 8px left and 12px right of the icon and label */
+.logChip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 12px 0 8px;
+  border: 0.7px solid var(--border-disabled);
+  border-radius: 22px;
+  background: var(--neutral-200);
+  cursor: pointer;
+}
+
+.logChip:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.logLabel {
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  color: var(--text-action);
+}
+
+/* the face follows the label 11px on */
+.logLabelDone {
+  padding-right: 11px;
+}
+
+/* the card, 8px, then the right-aligned progress line */
+.withProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.progress {
+  align-self: flex-end;
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  color: #696969;
+}
+
+/* LOG and SKIP side by side */
+.chipRow {
+  display: flex;
+  gap: 8px;
+}
+
+.skipChip {
+  padding: 0 12px;
+}
+
+/* A skipped meal: the card pressed grey like an eaten one, the photo and name faded, "Skipped" where the chips were */
+.skipped .inner {
+  background: var(--surface-action-secondary);
+  box-shadow: var(--shadow-pressed);
+}
+
+.skipped .photo,
+.skipped .logName,
+.skipped .logNameDone {
+  opacity: 0.5;
+}
+
+.skippedLabel {
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  color: var(--text-caption);
+}
+
+/* SKIP tapped: the question where the name was, the reasons (a row that scrolls sideways) where the chips were */
+.askRow {
+  display: flex;
+  align-items: flex-end;
+  /* the close sits right after the question, 4px away */
+  gap: 4px;
+  width: 100%;
+}
+
+/* Figma: a 12px close in a 4px-cornered box with a 0.7px grey line */
+.askClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0.7px solid var(--neutral-300);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.reasons {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.reasons > button {
+  flex: none;
+}

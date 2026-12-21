@@ -33,7 +33,7 @@
 }
 
 .switch:hover:not([aria-checked='true']) {
-  background: var(--surface-hover);
+  background: var(--neutral-300);
 }
 
 .switch[aria-checked='true']:hover {
@@ -168,4 +168,24 @@
 
 .close {
   margin-left: auto;
+}
+
+/* Checkbox type=on-surface (17267:73418): 24px cell, a 20px box (8.33% in) with a 1.5px Neutral/200 line over a 50% grey fill (5330:713) */
+.onSurface {
+  display: block;
+  position: relative;
+}
+
+.onSurfaceBox {
+  position: absolute;
+  inset: 8.33%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--neutral-200);
+  background: rgba(91, 91, 91, 0.5);
+}
+
+/* header with share: the share icon takes the right push, the close sits 8px after it */
+.share {
+  margin-right: 8px;
 }

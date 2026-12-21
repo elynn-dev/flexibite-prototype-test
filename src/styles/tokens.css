@@ -66,7 +66,9 @@
   --neutral-400: #cbc8c2;
   --accent-orange-50: #f3d6cd;
   --accent-orange-100: #e7c5bb;
+  --accent-orange-150: #d6522a;
   --accent-orange-200: #b74f30;
+  --accent-orange-300: #532416;
 
   /* Neutrals & accents */
   --neutral-white: #ffffff;
@@ -86,6 +88,7 @@
   --green-200: #007059;
   --green-300: #002f26;
   --blue-300: #22245a;
+  --accent-blue-150: #595de3;
   --error-100: #f6d5d9;
   --text-body: #000000;
 

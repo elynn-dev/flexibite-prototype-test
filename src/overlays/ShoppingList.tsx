@@ -18,7 +18,8 @@ export function ShoppingList() {
     <div className={styles.backdrop} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className={styles.panel} role="dialog" aria-label="Shopping list">
         <ShoppingItems />
-        <ShoppingActions onPantry={() => dispatch({ type: 'navigate', screen: 'pantry' })} />
+        {/* Moving the items also opens the Pantry */}
+        <ShoppingActions />
       </div>
     </div>
   );

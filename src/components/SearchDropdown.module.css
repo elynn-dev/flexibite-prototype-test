@@ -48,3 +48,13 @@
   gap: 8px;
 }
 
+
+/* inline: no box or shadow, the lists sit on the page under the bar */
+.dropdown.inline {
+  max-height: none;
+  padding: 8px 0 0;
+  background: none;
+  filter: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}

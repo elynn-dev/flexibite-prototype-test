@@ -125,3 +125,10 @@ export function weeklyHeader(key: DayKey): string {
 export function longLabel(key: DayKey): string {
   return `${shortLabel(key)}, ${weekdayName(key)}`;
 }
+
+/** "14th", "1st", "22nd": the day of the month as an ordinal. */
+export function ordinalDay(day: DayKey): string {
+  const n = fromKey(day).getDate();
+  const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}

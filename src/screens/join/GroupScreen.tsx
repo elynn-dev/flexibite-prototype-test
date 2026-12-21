@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { CheckboxMark, SnackBar } from '../../components/Controls';
+import { useEffect, useRef, useState, type UIEvent } from 'react';
+import { SnackBar } from '../../components/Controls';
 import { DataDisplay, GoalDots } from '../../components/DataDisplay';
-import { Icon } from '../../components/Icon';
 import { MainTabBar } from '../../components/TabBar';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import homeCooking from '../../assets/images/group-home-cooking.jpg';
@@ -10,26 +9,62 @@ import { CheckIn } from './CheckIn';
 import { GroupDetails } from './GroupDetails';
 import { GroupFeed } from './GroupFeed';
 import { JoinTabs } from './JoinTabs';
+import { TODAY } from '../../lib/dates';
+import { GOAL, cookedDays } from './groupWeek';
 import styles from './Join.module.css';
+
+const OPEN_HEIGHT = 609;
+const SHRINK_HEIGHT = 306;
 
 /** A group the user has joined (Figma Join in group): progress, check-in and the group feed. */
 export function GroupScreen() {
-  const { join } = usePlanner();
+  const state = usePlanner();
+  const { justShared } = state;
   const dispatch = usePlannerDispatch();
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [snack, setSnack] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // One day done earlier this week, plus each meal checked today.
-  const days = 1 + join.checked.filter(Boolean).length;
-  // The 80% marker shows until the user has checked in (Figma Join-in group screen 1 vs 2/3).
-  const [checkedIn, setCheckedIn] = useState(join.done);
+  const cooked = cookedDays(state);
+  const days = cooked.length;
+  const undoCheckIn = useRef<() => void>(() => {});
 
-  const finishCheckIn = () => {
+  // join-in-info state=open (609px container) shrinks to state=shrink (323px) as the feed scrolls up
+  const [scrollTop, setScrollTop] = useState(0);
+  const shrunk = scrollTop >= OPEN_HEIGHT - SHRINK_HEIGHT;
+  const onScroll = (e: UIEvent<HTMLDivElement>) => setScrollTop(e.currentTarget.scrollTop);
+
+  // Just shared a post: the group opens, then the feed scrolls up and the header shrinks (Log a meal-2-3 → 2-4)
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!justShared) return;
+    const t = setTimeout(() => {
+      scroller.current?.scrollTo({ top: OPEN_HEIGHT - SHRINK_HEIGHT, behavior: 'smooth' });
+      dispatch({ type: 'clearJustShared' });
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [justShared, dispatch]);
+
+  // Opened from a notification: scroll the feed so that post sits just under the shrunk header
+  const { focusPost } = state;
+  useEffect(() => {
+    if (!focusPost) return;
+    const t = setTimeout(() => {
+      const box = scroller.current;
+      const el = box?.querySelector(`[data-post-id="${focusPost}"]`);
+      if (box && el) {
+        const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+        box.scrollTo({ top: top - SHRINK_HEIGHT, behavior: 'instant' });
+      }
+      dispatch({ type: 'clearFocusPost' });
+    }, 0);
+    return () => clearTimeout(t);
+  }, [focusPost, dispatch]);
+
+  const finishCheckIn = (undoIt: () => void) => {
     setCheckInOpen(false);
-    setCheckedIn(true);
-    if (!join.done && join.checked[0] && join.checked[1]) dispatch({ type: 'updateJoin', join: { done: true } });
+    undoCheckIn.current = undoIt;
     setSnack(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setSnack(false), 5000);
@@ -38,46 +73,57 @@ export function GroupScreen() {
   const undo = () => {
     clearTimeout(timer.current);
     setSnack(false);
-    setCheckedIn(false);
-    dispatch({ type: 'updateJoin', join: { done: false, checked: [true, false] } });
+    undoCheckIn.current();
   };
 
   return (
     <section className={styles.screen} aria-label="Join in group">
-      <div className={styles.scroll}>
-        {/* Figma cheking-in-container: tabs, then join-in-info 36px below */}
-        <div className={styles.groupTop}>
-          <JoinTabs active="group" />
-          <div className={styles.info}>
-            <div className={styles.hero}>
-              <img src={homeCooking} alt="" />
-            </div>
-            <h1 className={styles.groupTitle}>
-              Back to
-              <br />
-              home cooking
-            </h1>
-            <GroupDetails />
-            {/* joinin-check-in: data-display outline lg, the avatar in its 24px round image container */}
-            <DataDisplay
-              size="lg"
-              marker={<img className={styles.avatar} src={avatar} alt="" />}
-              label={join.done ? 'Keep on track!' : `${days} of 3 days`}
-              trailing={join.done ? <CheckboxMark checked size={20} /> : <GoalDots done={days} />}
-              onClick={() => setCheckInOpen(true)}
-            />
-          </div>
-          {/* indicator: ▲ 80% under the gauge, before checking in */}
-          {!checkedIn && (
-            <span className={styles.indicator} aria-hidden="true">
-              <Icon name="arrowIndicator" size={16} />
-              80%
-            </span>
-          )}
-        </div>
-
+      <div ref={scroller} className={styles.scroll} onScroll={onScroll}>
+        <div className={styles.groupSpacer} />
         <div className={styles.feed}>
           <GroupFeed />
+        </div>
+      </div>
+
+      {/* Figma cheking-in-container: tabs, then join-in-info 36px below (state=open, then state=shrink) */}
+      <div className={styles.groupTopWrap}>
+        <div className={styles.groupTop} style={{ height: shrunk ? SHRINK_HEIGHT : OPEN_HEIGHT - scrollTop }}>
+          <JoinTabs active="group" />
+          <div className={`${styles.info} ${shrunk ? styles.infoShrunk : ''}`}>
+            {shrunk ? (
+              <>
+                <div className={styles.shrinkHeading}>
+                  <img src={homeCooking} alt="" />
+                  <h1 className={styles.shrinkTitle}>
+                    Back to
+                    <br />
+                    home cooking
+                  </h1>
+                </div>
+                <GroupDetails compact />
+              </>
+            ) : (
+              <>
+                <div className={styles.hero}>
+                  <img src={homeCooking} alt="" />
+                </div>
+                <h1 className={styles.groupTitle}>
+                  Back to
+                  <br />
+                  home cooking
+                </h1>
+                <GroupDetails />
+                {/* joinin-check-in: data-display outline lg, the avatar in its 24px round image container */}
+                <DataDisplay
+                  size="lg"
+                  marker={<img className={styles.avatar} src={avatar} alt="" />}
+                  label={days >= GOAL ? 'Keep on track!' : `${days} of ${GOAL} days`}
+                  trailing={<GoalDots done={days} />}
+                  onClick={() => setCheckInOpen(true)}
+                />
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -86,7 +132,7 @@ export function GroupScreen() {
         <MainTabBar active="join-in" />
       </div>
 
-      {checkInOpen && <CheckIn onDone={finishCheckIn} onClose={() => setCheckInOpen(false)} />}
+      {checkInOpen && <CheckIn onDone={finishCheckIn} onClose={() => setCheckInOpen(false)} onPlan={() => dispatch({ type: 'startDraft', day: TODAY })} />}
     </section>
   );
 }

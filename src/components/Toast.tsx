@@ -20,7 +20,9 @@ export type ToastProps =
     }
   | {
       variant: 'inline-alert';
-      /** "Day · Meal time", e.g. "Tomorrow · Breakfast" */
+      /** The medium-weight lead, default "Next up" ("14th" for the how-was-your-meal prompt). */
+      lead?: string;
+      /** "Day · Meal time", e.g. "Tomorrow · Breakfast", or "How was your meal?" */
       text: string;
       /** Tapping it */
       onOpen: () => void;
@@ -49,17 +51,18 @@ export function Toast(props: ToastProps) {
     );
   }
   if (props.variant === 'inline-alert') {
+    const lead = props.lead ?? 'Next up';
     return (
       <div className={`${styles.toast} ${styles.inlineAlert}`} role="status">
-        <button type="button" className={styles.content} onClick={props.onOpen} aria-label={`Next up: ${props.text}. Show that day`}>
+        <button type="button" className={styles.content} onClick={props.onOpen} aria-label={`${lead}: ${props.text}. Show that day`}>
           <Icon name="nextUp" size={12} />
           <span className={styles.alertText}>
-            <span className={styles.medium}>Next up</span>
+            <span className={styles.medium}>{lead}</span>
             <span className={styles.upper}>{props.text}</span>
           </span>
         </button>
         {props.onDismiss && (
-          <button type="button" className={styles.dismiss} aria-label="Dismiss next up" onClick={props.onDismiss}>
+          <button type="button" className={styles.dismiss} aria-label={`Dismiss ${lead}: ${props.text}`} onClick={props.onDismiss}>
             <Icon name="closeGrey" size={20} />
           </button>
         )}

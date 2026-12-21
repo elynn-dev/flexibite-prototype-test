@@ -5,23 +5,33 @@ import { Link } from '../../components/Link';
 import { MealRow } from '../../components/MealRow';
 import { Post } from '../../components/Post';
 import { SectionHeader } from '../../components/SectionHeader';
+import { UserListItem } from '../../components/UserListItem';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
-import { POSTS, SOON, TAGS } from './joinData';
+import { PEOPLE, POSTS, SOON, TAGS } from './joinData';
+import { joinPostId } from './feedPosts';
 import styles from './Join.module.css';
 
 /**
  * Figma join-in-list-container: "Starting soon" groups, then the "Active now" feed, 69px apart.
  * Shared by the phone Join in tab and the web join-in panel.
  */
-export function JoinLists({ className }: { className?: string }) {
-  const { join } = usePlanner();
+export function JoinLists({ className, phone }: {
+  className?: string;
+  /** Phone Join-in feed: smaller section titles, no "See more", and "People who cook like you". */
+  phone?: boolean;
+}) {
+  const { join, saved } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [tag, setTag] = useState(TAGS[0]);
 
   return (
-    <div className={[styles.lists, className].filter(Boolean).join(' ')}>
-      <div className={styles.section}>
-        <SectionHeader title="Starting soon" trailing={<Link variant="outline-all">See more</Link>} />
+    <div className={[styles.lists, phone && styles.listsPhone, className].filter(Boolean).join(' ')}>
+      <div className={phone ? styles.soonSection : styles.section}>
+        <SectionHeader
+          title="Starting soon"
+          className={phone ? styles.quietHeader : undefined}
+          trailing={phone ? undefined : <Link variant="outline-all">See more</Link>}
+        />
         <div className={`${styles.soonRow} hide-scrollbar`}>
           {SOON.map((g) => {
             const on = !!join.reminders[g.id];
@@ -52,6 +62,17 @@ export function JoinLists({ className }: { className?: string }) {
         </div>
       </div>
 
+      {phone && (
+        <div className={styles.peopleSection}>
+          <SectionHeader title="People who cook like you" className={styles.quietHeader} />
+          <div className={`${styles.peopleRow} hide-scrollbar`}>
+            {PEOPLE.map((p) => (
+              <UserListItem key={p.name} {...p} />
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className={styles.section}>
         <SectionHeader title="Active now" />
         <div className={styles.feedList}>
@@ -76,6 +97,8 @@ export function JoinLists({ className }: { className?: string }) {
                 comments={p.comments}
                 likes={p.likes}
                 contentGap={24}
+                saved={saved.some((s) => s.id === joinPostId(p.name))}
+                onSave={() => dispatch({ type: 'toggleSavedPost', id: joinPostId(p.name) })}
               />
             ))}
           </div>

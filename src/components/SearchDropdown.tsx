@@ -15,13 +15,17 @@ interface SearchDropdownProps {
   /** Lists shown under the search bar while it is open (Figma list-scroll container). */
   sections: DropdownSection[];
   className?: string;
+  /** The lists stay open under the bar, flat on the page (the web Create a plan panel). */
+  inline?: boolean;
+  /** Sits above the lists in the open box (the filters in use). */
+  header?: ReactNode;
 }
 
 /**
  * Figma "dropdown" (state close | open): a text-input search bar; when open, labelled lists
  * (e.g. Recent / Go-to meal) in a shadowed scroll box underneath. Clicking outside closes it.
  */
-export function SearchDropdown({ value, onChange, placeholder, ariaLabel, sections, className }: SearchDropdownProps) {
+export function SearchDropdown({ value, onChange, placeholder, ariaLabel, sections, className, inline, header }: SearchDropdownProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -47,8 +51,9 @@ export function SearchDropdown({ value, onChange, placeholder, ariaLabel, sectio
           setOpen(true);
         }}
       />
-      {open && visible.length > 0 && (
-        <div className={styles.dropdown}>
+      {(open || inline) && visible.length > 0 && (
+        <div className={`${styles.dropdown} ${inline ? styles.inline : ''}`}>
+          {header}
           {visible.map((s) => (
             <div className={styles.section} key={s.title}>
               <h3>{s.title}</h3>

@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { icons } from '../assets/icons';
+import { iconUrl } from '../assets/icons/stroke';
 import type { IconName } from './Icon';
 import styles from './IconButton.module.css';
 
@@ -25,7 +26,7 @@ export function IconButton({ icon, size = 24, label, className, type = 'button',
       style={{ width: size, height: size, ...style }}
       {...rest}
     >
-      <span className={styles.icon} style={{ width: size, height: size, maskImage: `url("${icons[icon]}")`, WebkitMaskImage: `url("${icons[icon]}")` }} />
+      <span className={styles.icon} style={{ width: size, height: size, maskImage: `url("${iconUrl(icons[icon], size)}")`, WebkitMaskImage: `url("${iconUrl(icons[icon], size)}")` }} />
     </button>
   );
 }

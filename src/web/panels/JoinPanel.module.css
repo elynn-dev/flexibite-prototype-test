@@ -67,3 +67,18 @@
   inset: 0;
   z-index: 60;
 }
+
+/* grey block over the panel's top (Neutral/200), across its whole width; the header's 40px sits inside it */
+.banner {
+  margin: -40px calc(-1 * var(--pad-right, 44px)) 0 calc(-1 * var(--pad-left, 44px));
+  padding: 40px var(--pad-right, 44px) 40px var(--pad-left, 44px);
+  background: var(--neutral-200);
+}
+
+/* state=shrink: stays at the panel's top while the feed scrolls under it */
+.bannerShrunk {
+  position: sticky;
+  top: -40px;
+  z-index: 2;
+  padding-bottom: 24px;
+}

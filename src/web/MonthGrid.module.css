@@ -22,6 +22,14 @@
   margin-top: -4px;
 }
 
+/* the weeks scroll in the room left under the weekday letters; the code holds the place itself */
+.scroll {
+  position: relative;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+
 .weekdays,
 .week {
   display: grid;
@@ -72,11 +80,6 @@
   transition: padding var(--panel-duration) var(--panel-ease);
 }
 
-/* Today: 12px under the line */
-.underToday {
-  padding-top: 12px;
-}
-
 /* The add square shows when the pointer is over an empty day (Figma day-7). */
 /* Figma day "container": date at the left, delete-button at the right, 10px apart */
 .head {
@@ -85,6 +88,8 @@
   justify-content: space-between;
   gap: 10px;
   align-self: stretch;
+  /* 12px under every date, so today's line has room and all days' plans and + start on one level */
+  margin-bottom: 12px;
 }
 
 /* delete-button: button- medium outline at 44 × 32, no border */
@@ -107,18 +112,19 @@
 }
 
 .add {
-  padding: 0 8px;
+  /* One size for every +: the card-cell's square */
+  --button-small-icon-size: 32px;
+  padding: 0;
   opacity: 0;
+}
+
+.addBelow {
+  margin-top: 4px;
 }
 
 .day:hover .add,
 .add:has(:focus-visible) {
   opacity: 1;
-}
-
-/* mode=edit: the 24px shapes sit 6px in under the 36px date box */
-.dots {
-  padding: 0 6px;
 }
 
 /* Dragging a card to another day, with the phone's Edit plans styles */
@@ -169,3 +175,5 @@
     background-color: var(--toast-ok-bg);
   }
 }
+
+/* The phone's Log sheet over the page: a 393-wide column centred, the page dimmed */

@@ -7,7 +7,7 @@ import styles from './Join.module.css';
 export function JoinSearchRow() {
   return (
     <div className={styles.searchRow}>
-      <TextInput className={styles.search} placeholder="Explore" aria-label="Explore" />
+      <TextInput className={styles.search} placeholder="Search groups" aria-label="Search groups" />
       {/* create-join-in-button: link-small, variant default (instance: 45.714 × 48) */}
       <Link variant="default" className={styles.create} aria-label="Create a group">
         <Icon name="plusWhiteThick" size={18.286} />

@@ -174,6 +174,31 @@
   color: var(--text-default-secondary);
 }
 
+/* size=md (Figma select, 24px). Closed: as wide as its label. Open: as wide as the widest row (like fit) */
+.md.open,
+.md.open .list,
+.md.open .dropped {
+  min-width: 0;
+}
+
+.md.open {
+  width: max-content;
+}
+
+.md.open .trigger .container {
+  display: grid;
+  justify-items: start;
+}
+
+.md.open .trigger .container > * {
+  grid-area: 1 / 1;
+}
+
+/* a list row is 12 + label + 12, the trigger 12 + label + chevron + 8: the sizers stand in for the rows */
+.md.open .sizer {
+  margin-right: -12px;
+}
+
 /* fit: no 90px minimum; the current label and every option share one grid cell, so the
    button (and the list under it) is as wide as the widest option */
 .fit,
@@ -203,4 +228,139 @@
 
 .sizer {
   visibility: hidden;
+}
+
+/* An open select sits above what's next to it and below it (the lines of the next row, other selects) */
+.open {
+  z-index: 30;
+}
+
+/* The options match the trigger's width, even when the trigger is narrower than the 90px minimum */
+.dropped {
+  min-width: 0;
+}
+
+/* Figma select size=sm, open (17251:46026): rows 24px, padding 4 4 4.6 8, a 0.6px line between, 4px bottom corners */
+.sm .option {
+  height: auto;
+  min-height: 24px;
+  padding: 4px 4px 4.6px 8px;
+  border: 0;
+  border-bottom: 0.6px solid var(--border-default-secondary);
+  border-radius: 0;
+  background: var(--surface-default-secondary);
+  color: var(--text-default-secondary, var(--border-default));
+}
+
+.sm .option:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 4px 4px;
+}
+
+.sm .container {
+  gap: 2px;
+}
+
+.sm .quantity {
+  font: var(--type-label-md-medium);
+  letter-spacing: -0.14px;
+}
+
+.sm .label {
+  font: var(--type-label-xs-regular);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sm .option[aria-selected='true'] .quantity {
+  color: var(--accent-orange-150);
+}
+
+/* size=md, closed: no left padding, 8 right, 4 top and bottom, no line, #F4F4F4; hover #EEE with #6B635E label and chevron */
+.md {
+  align-self: flex-start;
+  min-width: 0;
+  height: 24px;
+}
+
+.md > .trigger {
+  height: 24px;
+  gap: 0;
+  padding: 0 8px 0 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--surface-default-secondary);
+  color: var(--text-default-secondary);
+}
+
+.md > .trigger:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--surface-hover);
+  color: var(--text-action-hover);
+}
+
+/* size=md, open (17269:73826): the option keeps its label, 12 left / 8 right, with the 0.6px Neutral/300 line under it */
+.md > .trigger[aria-expanded='true'] {
+  min-width: 0;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-bottom: 0.6px solid var(--neutral-300);
+  border-radius: 0;
+  color: var(--icon-action);
+}
+
+/* the other options drop below as their own list: 24px rows, 12 each side, 8px bottom corners, the shadow */
+.md > .dropped {
+  top: 24px;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.md > .dropped > .option:nth-child(n) {
+  height: 24px;
+  min-height: 24px;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--surface-default-secondary);
+  color: var(--icon-action);
+}
+
+.md > .dropped > .option:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text-action-hover);
+}
+
+/* size=lg (web, Figma select 17347:46326): a 40px pill as wide as its label; the chevron right after it */
+.lg,
+.lg .dropped {
+  min-width: 0;
+}
+
+.lg {
+  width: max-content;
+  height: 40px;
+}
+
+.lg > .trigger {
+  height: 40px;
+  gap: 0;
+  border-radius: 20px;
+}
+
+.lg > .trigger[aria-expanded='true'] {
+  border-radius: 8px 8px 0 0;
+}
+
+.lg > .dropped {
+  top: 40px;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* a swapped-in icon (the sort lines) sits 6 from the label */
+.lg.withIcon > .trigger {
+  gap: 6px;
 }

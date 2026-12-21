@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
+import { Link } from '../../components/Link';
 import { Count } from '../../components/Count';
 import { DataDisplay } from '../../components/DataDisplay';
 import { ListItem } from '../../components/ListItem';
@@ -11,12 +12,12 @@ import { SectionHeader } from '../../components/SectionHeader';
 import { RECIPES } from '../../data/recipes';
 import type { DayKey, MealTime } from '../../data/types';
 import { TODAY, addDays, chipLabel, fromKey, toKey } from '../../lib/dates';
-import { usePlannerDispatch } from '../../state/PlannerContext';
+import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
+import { availability, usesFromPantry } from '../../data/history';
+import { LEVEL_LABEL, pantryStock } from '../../data/pantryUse';
 import prep1 from '../../assets/images/prep-1.jpg';
 import prep2 from '../../assets/images/prep-2.jpg';
 import prep3 from '../../assets/images/prep-3.jpg';
-import avocadoPhoto from '../../assets/ingredients/photos/avocado.jpg';
-import onionPhoto from '../../assets/ingredients/photos/onion.jpg';
 import avocadoCutout from '../../assets/ingredients/no-bg/avocado.png';
 import onionCutout from '../../assets/ingredients/no-bg/onion.png';
 import carrotCutout from '../../assets/ingredients/no-bg/carrot.png';
@@ -70,8 +71,6 @@ const WEB_MESSAGE: Record<Step, string> = { ...MESSAGE, calendar: 'meal', dayPic
 const withStep = (log: Step[], to: Step) =>
   log.length && WEB_MESSAGE[log[log.length - 1]] === WEB_MESSAGE[to] ? [...log.slice(0, -1), to] : [...log, to];
 
-const LOREM = 'loram sumloram sumloram sumloram sumloram sum';
-
 const QUICK_DAYS: [string, DayKey][] = [
   ['Today', TODAY],
   ['Tomorrow', toKey(addDays(fromKey(TODAY), 1))],
@@ -104,6 +103,7 @@ interface AssistantSheetProps {
 export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, calendarPick }: AssistantSheetProps = {}) {
   const panel = layout === 'panel';
   const dispatch = usePlannerDispatch();
+  const planner = usePlanner();
   const [step, setStepOnly] = useState<Step>('start');
   // Web conversation: one entry per message, holding that message's latest step.
   const [log, setLog] = useState<Step[]>(['start']);
@@ -304,17 +304,26 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
                 ))}
               </div>
               <div className={styles.pantryRows}>
-                {pantryTab === 'storage' && (
-                  <>
-                    <DataDisplay type="edit" className={styles.pantryRow} image={avocadoPhoto} label="Avocado" quantity={1} unit="Whole" chip="Added recently" />
-                    <DataDisplay type="edit" className={styles.pantryRow} image={onionPhoto} label="Onion" quantity={4} unit="Whole" />
-                  </>
-                )}
+                {planner.pantry
+                  .filter((p) => p.location === pantryTab)
+                  .slice(0, 2)
+                  .map((p) => (
+                    <DataDisplay
+                      key={p.name}
+                      type="edit"
+                      className={styles.pantryRow}
+                      image={p.image}
+                      label={p.name}
+                      quantity={p.level ? undefined : p.quantity}
+                      unit={p.level ? LEVEL_LABEL[p.level] : p.unit}
+                      chip={p.highlight ? 'Added recently' : undefined}
+                    />
+                  ))}
               </div>
               <div className={styles.buttonRow}>
-                <Button variant="default" onClick={() => go('ideasLoading')}>
+                <Link variant="default" size="md" className={styles.ideasLink} onClick={() => go('ideasLoading')}>
                   Suggested meal ideas
-                </Button>
+                </Link>
               </div>
             </>
           )}
@@ -338,19 +347,19 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
               <div className={`${styles.ingredients} hide-scrollbar`}>
                 {(
                   [
-                    ['Avocado', 1, avocadoCutout, undefined],
+                    ['Avocado', avocadoCutout, undefined],
                     // Figma "-no-background" image styles: each cut-out has its own crop
-                    ['Onion', 4, onionCutout, { top: '-11.70%', left: '-15.81%', width: '131.56%', height: '131.56%' }],
-                    ['Carrot', 2, carrotCutout, { top: '-7.48%', left: '-6.12%', width: '121.77%', height: '121.77%' }],
+                    ['Onion', onionCutout, { top: '-11.70%', left: '-15.81%', width: '131.56%', height: '131.56%' }],
+                    ['Carrot', carrotCutout, { top: '-7.48%', left: '-6.12%', width: '121.77%', height: '121.77%' }],
                   ] as const
-                ).map(([name, n, img, crop]) => (
+                ).map(([name, img, crop]) => (
                   <DataDisplay
                     key={name}
                     className={styles.ingredient}
                     image={img}
                     imageStyle={crop}
                     label={name}
-                    quantity={n}
+                    quantity={Number(pantryStock(planner.pantry, name)) || 0}
                     quantityClassName={styles.ingredientQty}
                     unit="whole"
                   />
@@ -359,8 +368,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
               {panel ? (
                 <div className={styles.webMeals}>
                   <SectionHeader size="lg" as="h3" titleStyle="label-xlg-medium" icon={<Icon name="pantry24" size={24} />} title="Based on your pantry" />
-                  <MealCard type="detail" name="Avocado Toast" image={RECIPES['avocado-toast'].thumb} description={LOREM} onClick={() => go('mealLoading')} />
-                  <MealCard type="detail" name="Rainbow Salad" image={RECIPES['rainbow-salad'].thumb} description={LOREM} onClick={hint('Only Avocado Toast can be planned for now')} />
+                  <MealCard type="detail" name="Avocado Toast" image={RECIPES['avocado-toast'].thumb} description={usesFromPantry(planner, 'avocado-toast')} onClick={() => go('mealLoading')} />
+                  <MealCard type="detail" name="Rainbow Salad" image={RECIPES['rainbow-salad'].thumb} description={usesFromPantry(planner, 'rainbow-salad')} onClick={hint('Only Avocado Toast can be planned for now')} />
                 </div>
               ) : (
               <>
@@ -369,26 +378,33 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
                 Based on your pantry
               </div>
               <div className={styles.meals}>
-                <button type="button" className={styles.meal} onClick={() => go('mealLoading')}>
-                  <img src={RECIPES['avocado-toast'].thumb} alt="" />
-                  <span className={styles.mealText}>
-                    <b>Avocado Toast</b>
-                    <small>Easy to cook · 20min</small>
-                    <span className={`${styles.need} ${styles.available}`}>Available</span>
-                  </span>
-                </button>
-                <button type="button" className={styles.meal}>
-                  <img src={RECIPES['rainbow-salad'].thumb} alt="" />
-                  <span className={styles.mealText}>
-                    <b>Rainbow Salad</b>
-                    <small>Easy to cook · 20min</small>
-                    <span className={styles.need}>
-                      <Icon name="pantry" size={16} />
-                      <span>Need</span>
-                      <b>2+</b>
-                    </span>
-                  </span>
-                </button>
+                {(['avocado-toast', 'rainbow-salad'] as const).map((id) => {
+                  const a = availability(planner, id);
+                  return (
+                    <button key={id} type="button" className={styles.meal} onClick={id === 'avocado-toast' ? () => go('mealLoading') : undefined}>
+                      <img src={RECIPES[id].thumb} alt="" />
+                      <span className={styles.mealText}>
+                        <b>{RECIPES[id].name}</b>
+                        <small>{usesFromPantry(planner, id)}</small>
+                        {a.kind === 'available' ? (
+                          <span className={`${styles.need} ${styles.available}`}>Available</span>
+                        ) : (
+                          <span className={styles.need}>
+                            <Icon name="pantry" size={16} />
+                            {a.kind === 'needs' ? (
+                              <>
+                                <span>Needs</span>
+                                <b>{a.missing}</b>
+                              </>
+                            ) : (
+                              <span>Unavailable</span>
+                            )}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               </>
               )}

@@ -93,4 +93,10 @@ export const INGREDIENT_CATALOG: CatalogIngredient[] = CATALOG.map(([id, name, u
   image: ingredientPhoto(id) ?? '',
 }));
 
+/** A catalog ingredient by its id ('olive-oil'): what a recipe's meal can add. */
+export const catalogById = (id: string): { id: string; name: string; unit: string } | undefined => {
+  const c = CATALOG.find(([cid]) => cid === id);
+  return c && { id: c[0], name: c[1], unit: c[2] };
+};
+
 export const INGREDIENT_PHOTO = { apple, avocado, banana, bread, carrot, egg, eggplant, lemon, oliveOil, onion, pumpkin, salt, tomato };

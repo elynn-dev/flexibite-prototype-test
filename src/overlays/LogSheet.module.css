@@ -1,0 +1,503 @@
+/* Figma "Log a meal-2": a 393-wide bottom sheet over the dimmed Home. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(52, 50, 49, 0.9);
+  animation: dim 0.3s ease-out both;
+}
+
+.fade {
+  animation: dim 0.3s ease-in reverse both;
+}
+
+@keyframes dim {
+  from {
+    background: rgba(52, 50, 49, 0);
+  }
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(694px, 100%);
+  background: var(--surface-page);
+  animation: up 0.3s ease-out both;
+}
+
+.out {
+  animation: up 0.3s ease-in reverse both;
+}
+
+@keyframes up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* drag: a 28 × 4 Surface/disabled bar, 12px from the top, 24px above the content */
+.drag {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  padding: 12px 0 24px;
+}
+
+.drag span {
+  width: 28px;
+  height: 4px;
+  background: var(--surface-disabled);
+}
+
+/* contenti-container: 36px between the header and the two sections */
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  min-height: 0;
+  padding: 24px var(--space-page) 24px;
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.kicker {
+  font: var(--type-label-sm-regular);
+  text-transform: uppercase;
+  color: var(--accent-orange-150);
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font: var(--type-heading-h5);
+  letter-spacing: 0.28px;
+  text-transform: capitalize;
+  color: var(--text-default-secondary);
+}
+
+.sub {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font: var(--type-label-sm-regular);
+  color: var(--text-placeholder);
+}
+
+.sub i {
+  font: var(--type-label-xs-regular);
+  font-style: normal;
+  color: var(--text-default-secondary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.question {
+  margin: 0;
+  font: var(--type-label-lg-regular);
+  letter-spacing: -0.16px;
+  color: var(--text-default-secondary);
+}
+
+/* rating: a 4px box, 33px above the slider, 22px in from the sides, the faces 16px under it */
+.rating {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 22px 16px;
+  border-radius: 4px;
+  background: #f0eeee;
+}
+
+.faces {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 163px;
+  padding: 8px 6px;
+  border: 0;
+  background: var(--surface-action-secondary);
+  overflow: hidden;
+}
+
+.photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Figma upload-button: button- small (outline) at 24px, 0.857px line, 13.7px plus, no fill */
+.photo .upload.upload {
+  width: 24px;
+  min-width: 0;
+  height: 24px;
+  border-width: 0.857px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.photo .upload:not(:hover, :active) {
+  background: none;
+}
+
+/* with a photo the button sits bottom-right like on the recipe page */
+.photo .change.change {
+  position: absolute;
+  right: 6px;
+  bottom: 8px;
+  background: var(--neutral-white);
+}
+
+.photoHint {
+  font: var(--type-label-xs-regular);
+  color: var(--text-default-secondary);
+  opacity: 0.5;
+}
+
+.error {
+  margin: -12px 0 0;
+  font: var(--type-label-sm-regular);
+  color: var(--text-error);
+}
+
+.note {
+  box-sizing: border-box;
+  width: 100%;
+  height: 83px;
+  padding: 24px;
+  border: 0.7px solid var(--border-default-secondary);
+  border-radius: 4px;
+  background: none;
+  resize: none;
+  font: 400 12px/16px var(--font-body);
+  letter-spacing: 0.12px;
+  color: var(--text-default-secondary);
+}
+
+.note::placeholder {
+  color: var(--neutral-500);
+}
+
+.note:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* edit-footer: 36px top and bottom */
+.footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 36px var(--space-page);
+  background: var(--surface-page);
+}
+
+.save {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Log a meal-2 (saved): as tall as its content */
+.sheet.short {
+  height: auto;
+}
+
+.savedHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 12px;
+}
+
+.cheers {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: 500px;
+  background: #cce4df;
+}
+
+.savedTitle {
+  margin: 0;
+  font: var(--type-heading-h5);
+  letter-spacing: 0.28px;
+  text-transform: capitalize;
+  color: var(--text-default-secondary);
+}
+
+/* meal-card (log): 74px picture, 16px, then the content over a Neutral/300 line */
+.logCard {
+  display: flex;
+  gap: 16px;
+}
+
+.logImage {
+  flex: none;
+  width: 74px;
+  height: 74px;
+  object-fit: cover;
+  background: var(--neutral-white);
+}
+
+.logContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--neutral-300);
+}
+
+.logText {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logDay {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+  color: var(--text-default-secondary);
+}
+
+.logNote {
+  font: var(--type-label-xs-regular);
+  color: var(--text-default-secondary);
+  opacity: 0.5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Log a meal-2-2: "Join in" and the group select, the meal being shared, then the photo and note */
+.body.postBody {
+  gap: 24px;
+}
+
+.joining {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  min-height: 80px;
+}
+
+.groupOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.groupOption img {
+  display: block;
+  border-radius: 500px;
+  object-fit: cover;
+}
+
+.mealRow {
+  display: flex;
+  gap: 24px;
+}
+
+.mealImage {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 2.8px;
+  object-fit: cover;
+}
+
+.mealHeader {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.mealHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mealHeading .sub,
+.mealHeading .sub i {
+  font: var(--type-label-xs-regular);
+}
+
+.postTitle {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font: var(--type-heading-h7);
+  letter-spacing: 0.36px;
+  color: var(--text-default-secondary);
+}
+
+/* rating-label at 13.33px with 10px text */
+.postRating.postRating {
+  gap: 3.333px;
+}
+
+.postRating img {
+  width: 13.333px;
+  height: 13.333px;
+}
+
+.postRating span {
+  font-size: 10px;
+  line-height: 12.5px;
+}
+
+/* edit-content-section: #EEE, 16px in, the photo and note 12px apart, the pencil at the bottom right */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 3px;
+  background: var(--neutral-200);
+}
+
+.preview > img {
+  display: block;
+  width: 100%;
+  height: 188px;
+  object-fit: cover;
+  background: var(--neutral-white);
+}
+
+.preview p {
+  margin: 0;
+  font: 400 12px/16px var(--font-body);
+  letter-spacing: 0.12px;
+  color: #343231;
+  overflow-wrap: anywhere;
+}
+
+.previewActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.preview .edit.edit {
+  width: 24px;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  border-width: 0.857px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.preview .edit:not(:hover, :active) {
+  background: none;
+}
+
+/* rating state=default: the rating's name (Label/Xs/Regular, Text/Information) centred over the slider */
+.ratingName {
+  align-self: center;
+  font: var(--type-label-xs-regular);
+  color: var(--text-information);
+}
+
+/* rating state=complete: 16px top and bottom, the face and reset-button at the left, the toast at the right */
+.ratingDone {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+}
+
+/* Figma reset-button: one pill, the reset then the picked face */
+.resetButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  border: 0.75px solid var(--neutral-300);
+  border-radius: 18px;
+  background: var(--neutral-200);
+  cursor: pointer;
+}
+
+.resetButton:hover {
+  border-color: var(--border-hover);
+}
+
+.resetButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Web: the log inside the side panel: no dim, no slide, no drag handle, the panel's own padding on top */
+.backdrop.inPanel {
+  position: static;
+  height: 100%;
+  background: none;
+  animation: none;
+}
+
+.inPanel .sheet {
+  height: 100%;
+  animation: none;
+}
+
+.inPanel .sheet.short {
+  height: 100%;
+}
+
+.inPanel .body {
+  padding-top: 40px;
+}

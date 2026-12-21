@@ -32,53 +32,28 @@
   color: var(--text-default-secondary);
 }
 
-/* planned-meal: 48px picture, 12px gap, name over a thin line, 16px arrow button */
+/* planned-meal: the list item, its line in Color/neutral/500 */
 .row {
   display: flex;
-  gap: 12px;
-  height: 48px;
-  background: var(--surface-default-secondary);
 }
 
-.picture {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  overflow: hidden;
-  background: var(--neutral-white);
-}
-
-.picture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.label {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 0;
-  border-bottom: 0.703px solid var(--neutral-500);
-  font: var(--type-body-regular-14);
-  color: var(--text-dark-green);
+.meal > span:last-child {
+  border-bottom-color: var(--neutral-500);
 }
 
 .open {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
   padding: 0;
   border: 0;
-  border-radius: 2.667px;
   background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 /* add-to-plan-container: pinned; 52px between the checklist and the buttons, 24px from the bottom */
@@ -153,16 +128,44 @@
 .buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 24px;
+  gap: 16px;
 }
 
-.action {
-  flex: none;
-  width: auto;
-  padding: 0 24px;
+/* Figma button-container (17193:35658): two link- medium pills 52 tall, 24 each side, 16 apart */
+.buttons .action.action {
+  height: 52px;
+  padding-inline: 24px;
 }
 
-/* the 1.2px stroke sits inside the 24px */
-.outline {
-  padding: 0 22.8px;
+/* Add to plan is a button- medium instance (17193:35652): square, 52 tall, 24 each side */
+.buttons .action.add {
+  border-radius: 0;
+}
+
+/* the 1px line sits inside the 24px */
+.buttons .action.outline {
+  padding-inline: 23px;
+}
+
+/* Nothing to buy: one line where the chips would be */
+.empty {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  color: var(--text-disabled);
+}
+
+/* Web: Back is a button- medium outline (square), beside the two pills at their usual width */
+.buttons.withBack {
+  flex-wrap: wrap;
+}
+
+.buttons .action.back {
+  border-radius: 0;
+}
+
+/* Back sits at the left, the other two at the right */
+.buttons .action.back {
+  margin-right: auto;
 }

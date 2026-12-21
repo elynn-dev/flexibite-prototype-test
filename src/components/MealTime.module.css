@@ -13,9 +13,10 @@
   height: 10px;
 }
 
+/* the card-cell's marker: a 16px box with a 9.6px shape (Figma meal-time) */
 .xs {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
 }
 
 .md {
@@ -61,13 +62,13 @@
 
 .xs .breakfast,
 .xs .lunch {
-  width: 7.2px;
-  height: 7.2px;
+  width: 9.6px;
+  height: 9.6px;
 }
 
 .xs .dinner {
-  width: 8.34px;
-  height: 7.2px;
+  width: 11.2px;
+  height: 9.6px;
 }
 
 .label {

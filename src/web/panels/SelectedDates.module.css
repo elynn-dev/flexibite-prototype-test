@@ -23,7 +23,27 @@
 }
 
 .chips {
+  /* the chips stretch to the date button, as on the phone */
+  align-self: stretch;
   display: flex;
   gap: 8px;
   overflow-x: auto;
+}
+
+.selectedDates {
+  position: relative;
+}
+
+/* selected-date-1's "Meal time": Label/Sm/Regular in Text/placeholder */
+.placeholder {
+  font: var(--type-label-sm-regular);
+  color: var(--text-placeholder);
+}
+
+/* the meal-time list opens under the chip */
+.pendingSelect {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 52px;
+  z-index: 5;
 }

@@ -4,11 +4,11 @@ import { initialState, plannerReducer, type PlannerState } from './plannerReduce
 
 /** The parts of the state that are the user's data and survive a reload. Where they are on screen
  *  (screen, overlay, open menus, toasts) always starts fresh. */
-const SAVED_KEYS = ['plans', 'servings', 'cart', 'pantry', 'usedIngredients', 'join', 'profile'] as const;
+const SAVED_KEYS = ['plans', 'servings', 'notes', 'cart', 'pantry', 'usedIngredients', 'join', 'profile', 'nextUpDismissed', 'reviewDismissed', 'posts', 'history', 'saved', 'offers', 'postsRead'] as const;
 type Saved = Pick<PlannerState, (typeof SAVED_KEYS)[number]>;
 
 /** Bump when the saved shape changes in a way old saves can't be read as. */
-const VERSION = 6; // 2: seed dates follow today; 3: last month's cooked meals on the calendar; 4: realistic past weeks; 5: meals know when they were planned; 6: three months of history
+const VERSION = 7; // 2: seed dates follow today; 3: last month's cooked meals on the calendar; 4: realistic past weeks; 5: meals know when they were planned; 6: three months of history; 7: hidden history of plan changes
 
 function load(key: string): Partial<Saved> {
   try {

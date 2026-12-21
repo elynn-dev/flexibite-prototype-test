@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { CheckRound } from './CheckRound';
 import { Chip } from './Chip';
 import { CheckboxMark } from './Controls';
 import { Icon } from './Icon';
@@ -6,10 +7,10 @@ import styles from './DataDisplay.module.css';
 
 interface DataDisplayProps {
   /**
-   * Figma "type": outline = rounded pill, transparent = underlined row,
-   * edit = 46px ingredient photo with name, quantity select and stock chip.
+   * Figma "type": outline = rounded pill, fill = the same pill filled Neutral/200 without a line,
+   * transparent = underlined row, edit = 46px ingredient photo with name, quantity select and stock chip.
    */
-  type?: 'outline' | 'transparent' | 'edit';
+  type?: 'outline' | 'fill' | 'transparent' | 'edit';
   /** Figma "size" (outline): sm hugs its content, lg is 52px tall with 20px on the left. */
   size?: 'sm' | 'lg';
   disabled?: boolean;
@@ -32,6 +33,17 @@ interface DataDisplayProps {
   uppercase?: boolean;
   /** lg: what sits after the title in place of the quantity (goal-dots, a count, a checkbox). */
   trailing?: ReactNode;
+  /** outline / fill (sm): the 20.667px check-round before the × (Figma "checkRound"), e.g. a date that is already planned. */
+  checkRound?: boolean;
+  /** outline / fill: the marker is a button of its own (a date chip's meal time). */
+  onMarkerClick?: () => void;
+  markerLabel?: string;
+  /** outline / fill: the title is a button of its own (picks the date). */
+  onLabelClick?: () => void;
+  labelButtonLabel?: string;
+  labelPressed?: boolean;
+  /** outline / fill: the one picked among several (a dark line round it). */
+  selected?: boolean;
   /** The × at the end; shown when there's an action for it. */
   onRemove?: () => void;
   removeLabel?: string;
@@ -69,6 +81,13 @@ export function DataDisplay({
   chip,
   uppercase,
   trailing,
+  checkRound,
+  onMarkerClick,
+  markerLabel,
+  onLabelClick,
+  labelButtonLabel,
+  labelPressed,
+  selected,
   onRemove,
   removeLabel,
   onClick,
@@ -80,10 +99,16 @@ export function DataDisplay({
   className,
 }: DataDisplayProps) {
   const label_ = <span className={`${styles.label} ${uppercase ? styles.upper : ''} ${labelClassName ?? ''}`}>{label}</span>;
-  const cls = [styles.display, styles[type], size === 'lg' ? styles.lg : '', disabled ? styles.disabled : '', onClick ? styles.clickable : '', picked ? styles.picked : '', pill ? styles.pill : '', className]
+  const cls = [styles.display, styles[type], size === 'lg' ? styles.lg : '', disabled ? styles.disabled : '', onClick ? styles.clickable : '', picked ? styles.picked : '', pill ? styles.pill : '', selected ? styles.selected : '', className]
     .filter(Boolean)
     .join(' ');
 
+  // button-container: the check-round and the ×, 4px apart
+  const check = checkRound && (
+    <span className={styles.checkRound} role="img" aria-label="Done">
+      <CheckRound size={20.667} />
+    </span>
+  );
   const remove = onRemove && (
     <button type="button" className={styles.remove} aria-label={removeLabel} disabled={disabled} onClick={onRemove}>
       <Icon name="close" size={20} />
@@ -127,9 +152,23 @@ export function DataDisplay({
           )}
           {/* label component: optional meal-time shape, then the title, 4px apart */}
           {marker ? (
-            <span className={styles.labelRow}>
-              {marker}
-              {label_}
+            <span className={`${styles.labelRow} ${onMarkerClick ? styles.labelRowSelect : ''}`}>
+              {onMarkerClick ? (
+                // Figma select > .option: the meal-time shape and a chevron, 8px in on the left, 4px elsewhere
+                <button type="button" className={`${styles.labelButton} ${styles.markerSelect}`} aria-label={markerLabel} onClick={onMarkerClick}>
+                  {marker}
+                  <Icon name="chevronDownXs" size={16} />
+                </button>
+              ) : (
+                marker
+              )}
+              {onLabelClick ? (
+                <button type="button" className={styles.labelButton} aria-label={labelButtonLabel} aria-pressed={labelPressed} onClick={onLabelClick}>
+                  {label_}
+                </button>
+              ) : (
+                label_
+              )}
             </span>
           ) : (
             label_
@@ -142,7 +181,12 @@ export function DataDisplay({
           </span>
         )}
         {trailing}
-        {remove}
+        {(check || remove) && (
+          <span className={styles.buttons}>
+            {check}
+            {remove}
+          </span>
+        )}
       </>
     );
 
@@ -156,14 +200,19 @@ export function DataDisplay({
   return <span className={cls}>{content}</span>;
 }
 
-/** Figma "goal-dots" in the lg data display: three 12px .checkbox, 5.92px apart; days done are checked
- *  (state=disabled on the home check-in, state=default in the joining tab). */
+/** Figma "goal-dots" in the lg data display. state=default: three 16px, 4px apart, the days done a checked
+ *  check-round and the days left an empty check-round circle. state=disabled: three 12px .checkbox,
+ *  5.92px apart. */
 export function GoalDots({ done, disabled }: { done: number; disabled?: boolean }) {
   return (
-    <span className={styles.goalDots}>
-      {[1, 2, 3].map((n) => (
-        <CheckboxMark key={n} checked={n <= done} size={12} disabled={disabled} />
-      ))}
+    <span className={`${styles.goalDots} ${disabled ? styles.goalDotsDisabled : ''}`}>
+      {[1, 2, 3].map((n) =>
+        disabled ? (
+          <CheckboxMark key={n} checked={n <= done} size={12} disabled />
+        ) : (
+          <CheckRound key={n} checked={n <= done} size={16} />
+        ),
+      )}
     </span>
   );
 }

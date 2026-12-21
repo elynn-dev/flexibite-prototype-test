@@ -27,6 +27,13 @@
   padding: 4px 0;
 }
 
+/* the search link: a 32px square */
+.titleAction > button {
+  width: 32px;
+  padding: 0;
+  border-radius: 0;
+}
+
 .title h1 {
   flex: 1;
   margin: 0;
@@ -134,7 +141,12 @@
 }
 
 /* pantry orientation=vertical: cards 16px apart */
+.verticalRows {
+  width: 100%;
+}
+
 .verticalRows .pantryRow {
+  flex-wrap: wrap;
   gap: 16px;
 }
 
@@ -185,4 +197,35 @@
 
 .sections.lg {
   gap: 42px;
+}
+
+/* Recipe / Log: Figma link-small tabs, both underlined, 24px above their content */
+.tabs {
+  margin-bottom: -24px;
+}
+
+.tabs > button[role='tab'] {
+  border-bottom: 1.2px solid var(--neutral-300);
+}
+
+.tabs > button[role='tab'][aria-selected='true'] {
+  border-bottom-color: var(--border-action);
+  color: var(--text-action);
+}
+
+.count {
+  color: #4f53ce;
+}
+
+.sections[hidden] {
+  display: none;
+}
+
+/* Log while Recipe is open (Figma 17243:43741): all of it in Text/disabled, the count too, no line */
+.tabs > button[role='tab']:last-child[aria-selected='false'] {
+  border-bottom-color: transparent;
+}
+
+.tabs > button[aria-selected='false'] .count {
+  color: inherit;
 }

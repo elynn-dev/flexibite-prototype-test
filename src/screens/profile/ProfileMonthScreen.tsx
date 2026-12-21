@@ -1,30 +1,35 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import avatar from '../../assets/profile/avatar.png';
-import cameBack from '../../assets/profile/came-back.svg';
-import cookedFirst from '../../assets/profile/cooked-on.svg';
-import cooked from '../../assets/profile/cooked.svg';
-import { Chip } from '../../components/Chip';
 import { OverlayHeader } from '../../components/Controls';
+import { PanelHeader } from '../../components/PanelHeader';
 import { Icon } from '../../components/Icon';
 import { Link } from '../../components/Link';
 import { MealTile } from '../../components/MealCard';
+import { Chip } from '../../components/Chip';
+import { IconButton } from '../../components/IconButton';
 import { Select } from '../../components/Select';
+import { Tabs } from '../../components/Tabs';
+import { LogTab } from './LogTab';
+import { WebMonthCards } from './WebMonthCards';
+import { MonthTimeline } from './MonthTimeline';
+import { NotificationPanel } from '../../overlays/NotificationPanel';
+import { SavedTab } from './SavedTab';
 import { mealHistory } from '../../data/history';
 import { RECIPES } from '../../data/recipes';
 import type { DayKey, RecipeId } from '../../data/types';
-import { MONTH_LONG, TODAY, fromKey, monthStart } from '../../lib/dates';
+import { MONTH_LONG, MONTH_SHORT, TODAY, fromKey, monthStart } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { monthsWithHistory, timesWord, yourMonth } from './yourMonth';
 import styles from './Profile.module.css';
 
 /** Figma "Profile – Your month": who you are, then April the way it went — coming back after
  *  breaks, the dishes cooked, the comeback meal and the usual cooking days. */
-export function ProfileMonthScreen() {
+export function ProfileMonthScreen({ web = false }: { /** The web page: same data and tabs, laid out wide (Figma Profile – Your month (web)). */ web?: boolean }) {
   const state = usePlanner();
   const { profile } = state;
   const dispatch = usePlannerDispatch();
   const go = (screen: 'profileSettings') => dispatch({ type: 'navigate', screen });
-  const openRecipe = (recipeId: RecipeId) => dispatch({ type: 'openRecipe', recipeId, returnTo: 'profile' });
+  const openRecipe = (recipeId: RecipeId) => dispatch({ type: 'planRecipe', recipeId, from: 'profile' });
 
   const history = useMemo(() => mealHistory(state), [state]);
   const months = useMemo(() => monthsWithHistory(history), [history]);
@@ -41,14 +46,52 @@ export function ProfileMonthScreen() {
     return d.getFullYear() === thisYear ? MONTH_LONG[d.getMonth()] : `${MONTH_LONG[d.getMonth()]} ${d.getFullYear()}`;
   };
   const usual = m.rhythm.filter((d) => d.usual).sort((a, b) => b.weeks - a.weeks);
-  const tl = m.timeline;
+
+  // Web: the month in a pill with arrows to the month before and after (Figma date-picker), on all three tabs
+  const monthPicker = web && (
+    <div className={styles.webMonth}>
+      <Select
+        className={styles.webMonthSelect}
+        fit
+        ariaLabel="Month"
+        value={month}
+        options={months.map((k) => ({ value: k, label: MONTH_SHORT[fromKey(k).getMonth()] }))}
+        onChange={setMonth}
+      />
+      <IconButton icon="chevronLeft16" size={24} label="Month before" disabled={months.indexOf(month) >= months.length - 1} onClick={() => setMonth(months[months.indexOf(month) + 1])} />
+      <IconButton icon="chevronRight16" size={24} label="Month after" disabled={months.indexOf(month) <= 0} onClick={() => setMonth(months[months.indexOf(month) - 1])} />
+    </div>
+  );
+  const webLists = web ? { picker: monthPicker, month, monthName: monthLabel(month) } : undefined;
 
   return (
-    <section className={styles.screen} aria-label="Your month">
-      <OverlayHeader onClose={() => dispatch({ type: 'goHome' })} />
+    <section className={`${styles.screen} ${web ? styles.web : ''}`} aria-label="Your month">
+      {web ? (
+        <PanelHeader onCollapse={() => dispatch({ type: 'goHome' })} />
+      ) : (
+        <OverlayHeader onClose={() => dispatch({ type: 'goHome' })} />
+      )}
 
       <div className={styles.page}>
         {/* personal details: 48px picture, name (H6) and a summary of the preferences */}
+        {web ? (
+          /* Web: a 148px picture, the name (H2) with the three preference chips under it, Setting on the right */
+          <div className={styles.webPersonal}>
+            <img className={styles.webAvatar} src={avatar} alt="" width={148} height={148} />
+            <div className={styles.webName}>
+              <h1 className="heading-h2">{profile.name}</h1>
+              <div className={styles.webChips}>
+                <Chip size="lg" type="outline" label={`${profile.householdSize} ${profile.householdSize === 1 ? 'person' : 'people'}`} />
+                <Chip size="lg" type="outline" label={profile.diet} />
+                <Chip size="lg" type="outline" label={profile.units === 'metric' ? 'Metric' : 'Imperial'} />
+              </div>
+            </div>
+            <Link variant="default" size="md" className={styles.webSetting} onClick={() => go('profileSettings')}>
+              <Icon name="setting" size={20} />
+              Setting
+            </Link>
+          </div>
+        ) : (
         <div className={styles.personal}>
           <img className={styles.avatar} src={avatar} alt="" width={48} height={48} />
           <div className={styles.nameContainer}>
@@ -58,12 +101,35 @@ export function ProfileMonthScreen() {
               {profile.units === 'metric' ? 'Metric' : 'Imperial'}
             </span>
           </div>
-          <button type="button" className={styles.chipButton} onClick={() => go('profileSettings')}>
-            <Chip type="outline" label="Setting" />
-          </button>
+          <Link variant="outline-all" className={styles.settingLink} onClick={() => go('profileSettings')}>
+            Setting
+          </Link>
         </div>
+        )}
 
+        {/* Figma tabs: Summary, Log, Saved */}
+        <Tabs
+          type={web ? 'pantry-nav' : 'meal-idea-nav'}
+          className={styles.tabs}
+          value={state.profileTab}
+          onChange={(id) => dispatch({ type: 'openProfileTab', tab: id })}
+          items={[
+            { id: 'summary', label: 'Summary' },
+            { id: 'log', label: 'Log' },
+            { id: 'saved', label: 'Saved' },
+          ] as const}
+        />
+
+        {state.profileTab === 'log' ? (
+          <LogTab web={webLists} />
+        ) : state.profileTab === 'saved' ? (
+          <SavedTab web={webLists} />
+        ) : (
+          <>
         {/* Figma select (fit): the month, its options the months with meals, newest first */}
+        {web ? (
+          <div className={styles.webTools}>{monthPicker}</div>
+        ) : (
         <Select
           className={styles.monthSelect}
           fit
@@ -72,8 +138,20 @@ export function ProfileMonthScreen() {
           options={months.map((k) => ({ value: k, label: monthLabel(k) }))}
           onChange={setMonth}
         />
+        )}
 
-        <div className={styles.sections}>
+        {web && (
+          <WebMonthCards
+            m={m}
+            usual={usual.map((d) => d.name)}
+            onLog={() => dispatch({ type: 'openProfileTab', tab: 'log' })}
+            onPlanAgain={openRecipe}
+            onRecurring={() => dispatch({ type: 'startDraft' })}
+          />
+        )}
+
+        {!web && (
+        <div className={`${styles.sections} ${styles.monthSections}`}>
           <Section
             eyebrow="Coming back"
             statement={
@@ -98,64 +176,7 @@ export function ProfileMonthScreen() {
               )
             }
           >
-            <div
-              className={styles.timeline}
-              aria-label={
-                m.meals
-                  ? `Cooked on ${tl.cooked.map((c) => c.label).join(', ')}.` +
-                    (m.comebacks
-                      ? ` Came back on ${tl.cooked
-                          .filter((c) => c.back)
-                          .map((c) => c.label)
-                          .join(' and ')}.`
-                      : '')
-                  : 'Nothing cooked yet.'
-              }
-            >
-              {tl.lines.map((l, i) => (
-                <span
-                  key={i}
-                  className={`${styles.line} ${l.cooking ? styles.cookingLine : styles.breakLine}`}
-                  style={{
-                    left: tl.x(l.from),
-                    width: tl.x(l.to) - tl.x(l.from),
-                  }}
-                />
-              ))}
-              {tl.cooked
-                .filter((c) => c.back)
-                .map((c) => (
-                  <img key={`r${c.day}`} src={cameBack} alt="" className={styles.ring} style={{ left: tl.x(c.day) - 7.5 }} />
-                ))}
-              {tl.cooked.map((c) => (
-                <img
-                  key={c.day}
-                  src={c.back ? cookedFirst : cooked}
-                  alt=""
-                  className={styles.dot}
-                  style={{ left: tl.x(c.day) - 3.5 }}
-                />
-              ))}
-              <span className={`${styles.tick} label-xs-regular`} style={{ left: 0 }}>
-                {tl.start}
-              </span>
-              <span className={`${styles.tick} label-xs-regular`} style={{ right: 345 - tl.endX }}>
-                {tl.end}
-              </span>
-              {tl.cooked
-                .filter((c) => c.back)
-                .map((c) => (
-                  <span
-                    key={`l${c.day}`}
-                    className={`${styles.tick} ${styles.back} ${tl.x(c.day) < 40 ? '' : styles.centred} label-xs-regular`}
-                    style={{
-                      left: tl.x(c.day) < 40 ? tl.x(c.day) + 4.5 : tl.x(c.day),
-                    }}
-                  >
-                    {c.label}
-                  </span>
-                ))}
-            </div>
+            <MonthTimeline m={m} />
             <p className={`${styles.caption} label-sm-regular`}>Breaks are part of it. What counts is that you came back.</p>
           </Section>
 
@@ -303,6 +324,14 @@ export function ProfileMonthScreen() {
             </div>
           </Section>
         </div>
+        )}
+        {web && (
+          <div className={styles.webNotifications}>
+            <NotificationPanel inline />
+          </div>
+        )}
+          </>
+        )}
       </div>
     </section>
   );

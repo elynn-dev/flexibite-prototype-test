@@ -65,14 +65,108 @@ export interface PlannedMeal {
   recipeId: RecipeId;
   /** Ticked off on the web calendar (days that have passed). */
   done?: boolean;
-  /** The user said they didn't cook it (no control for it yet: it needs a design). Only done meals count as cooked. */
+  /** The user said they didn't cook it (Skip on a today or past meal card). Only done meals count as cooked. */
   skipped?: boolean;
+  /** Why: what got in the way (No time, Not hungry, Ate out, No ingredients, Other). */
+  skipReason?: string;
   /** The day it was put on the calendar. A comeback meal must come from a plan made after the last meal cooked. */
   plannedOn?: DayKey;
   /** How it went, picked on the phone's review slider (Figma "feeling" State). */
   feeling?: Feeling;
+  /** The log sheet's note, photo (a small data URL) and whether it was shared to a group. */
+  note?: string;
+  photo?: string;
+  shared?: boolean;
   /** What the review put on the pantry's "used" row, so the reset-button can take it back. */
   used?: UsedIngredient[];
+  /** Servings for this meal. Missing = the recipe's saved servings. */
+  servings?: number;
+  /** Ingredient amounts edited for this meal, one serving's worth, by ingredient id. Missing = the recipe's. */
+  amounts?: Record<string, number>;
+}
+
+/** One thing the user did to their plan, kept out of sight so the plan can later learn their habits.
+ *  The plan only holds how things are now; this remembers how they got there. */
+export interface HistoryEntry {
+  /** When it happened (ms). */
+  at: number;
+  kind: 'added' | 'removed' | 'moved' | 'skipped' | 'cooked' | 'rated';
+  recipeId: RecipeId;
+  /** The day and meal time it was on (for 'moved', where it came from). */
+  day: DayKey;
+  meal: MealTime;
+  /** 'moved': where it went. */
+  toDay?: DayKey;
+  toMeal?: MealTime;
+  /** 'skipped': what got in the way. */
+  reason?: string;
+  /** 'rated': how it went. */
+  feeling?: Feeling;
+  /** The suggestion item that made this change (a confirmed suggestion), so the user's own changes can be told apart. */
+  suggestionId?: string;
+}
+
+/** A place on the plan. */
+export interface PlanSlot {
+  day: DayKey;
+  meal: MealTime;
+}
+
+/** One change the assistant proposes to the plan. It only proposes: nothing runs until the user confirms. */
+export type SuggestedChange =
+  | { kind: 'add'; recipeId: RecipeId; to: PlanSlot; servings?: number }
+  | { kind: 'move'; recipeId: RecipeId; from: PlanSlot; to: PlanSlot }
+  | { kind: 'swap'; recipeId: RecipeId; at: PlanSlot; toRecipeId: RecipeId }
+  | { kind: 'remove'; recipeId: RecipeId; from: PlanSlot };
+
+/** Why it was suggested. The app works `code` out from real data; the model only words `text`. */
+export interface SuggestionReason {
+  code: 'have-ingredients' | 'cooked-before' | 'rated-well' | 'quick' | 'back-on-it' | 'routine' | 'often-skipped' | 'asked-for';
+  /** The sentence shown to the user. */
+  text: string;
+}
+
+/** What the user did with a suggestion. Only `dismissed` means "no"; `notChosen` (picked another) and `ignored`
+ *  (never answered) are weak signals, so they are kept apart. */
+export type SuggestionOutcome = 'pending' | 'accepted' | 'changed' | 'dismissed' | 'notChosen' | 'ignored';
+
+export interface SuggestionItem {
+  id: string;
+  change: SuggestedChange;
+  reasons: SuggestionReason[];
+  outcome: SuggestionOutcome;
+  /** Only for 'changed': what was saved instead. */
+  final?: SuggestedChange;
+}
+
+/** Something the assistant offered: "pickOne" = 2–3 alternatives for one slot, "together" = a plan for several days. */
+export interface SuggestionOffer {
+  id: string;
+  /** When it was shown (ms). */
+  at: number;
+  answeredAt?: number;
+  mode: 'pickOne' | 'together';
+  items: SuggestionItem[];
+}
+
+/** A group post the user bookmarked: it shows on Profile → Saved. `id` is the feed post's id. */
+export interface SavedPost {
+  id: string;
+  /** When it was saved (ms). */
+  at: number;
+}
+
+/** A post the user shared to the group from the Log sheet (shown at the top of the group feed). */
+export interface GroupPost {
+  id: string;
+  recipeId: RecipeId;
+  meal: MealTime;
+  day: DayKey;
+  feeling: Feeling;
+  note?: string;
+  photo?: string;
+  /** When it was shared (ms). */
+  at: number;
 }
 
 /** Figma "rating-label" state, from the review slider's five stops (rate-1 … rate-5): Disliked, Meh, Okay, Good, Love it!. */

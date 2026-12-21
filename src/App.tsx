@@ -4,11 +4,8 @@ import { AssistantSheet } from './overlays/assistant/AssistantSheet';
 import { HomeScreen } from './screens/HomeScreen';
 import { EditScreen } from './screens/edit/EditScreen';
 import { PlanBuilderScreen } from './screens/plan/PlanBuilderScreen';
-import { PlanSummaryScreen } from './screens/plan/PlanSummaryScreen';
 import { ShopReviewScreen } from './screens/plan/ShopReviewScreen';
 import { RecipeScreen } from './screens/recipe/RecipeScreen';
-import { ExploreScreen } from './screens/ideas/ExploreScreen';
-import { MealIdeasScreen } from './screens/ideas/MealIdeasScreen';
 import { GroupScreen } from './screens/join/GroupScreen';
 import { JoinScreen } from './screens/join/JoinScreen';
 import { PantryScreen } from './screens/pantry/PantryScreen';
@@ -30,14 +27,8 @@ function renderScreen(screen: Screen, recipeId: ReturnType<typeof usePlanner>['o
       return <EditScreen />;
     case 'build':
       return <PlanBuilderScreen />;
-    case 'summary':
-      return <PlanSummaryScreen />;
     case 'shop':
       return <ShopReviewScreen />;
-    case 'ideas':
-      return <MealIdeasScreen />;
-    case 'explore':
-      return <ExploreScreen />;
     case 'pantry':
       return <PantryScreen />;
     case 'join':

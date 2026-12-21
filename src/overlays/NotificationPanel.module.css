@@ -1,0 +1,290 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 112px var(--space-page) 0;
+  background: rgba(52, 50, 49, 0.25);
+}
+
+/* notification-incomplete / complete: 345 wide, 24px sides, 36px top and bottom, Surface/page, 4px corners */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 345px;
+  max-width: 100%;
+  max-height: calc(100% - 180px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow-y: auto;
+  padding: 36px 24px;
+  border-radius: 4px;
+  background: var(--surface-page);
+}
+
+.close {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.header {
+  padding-bottom: 24px;
+}
+
+.section1 {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 48px;
+}
+
+.section2 {
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs {
+  padding-bottom: 12px;
+}
+
+/* tool: the group filter at the left, Read all at the right */
+.tool {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* the group filter is the shared Select, size=md (Figma select 17269:73826) */
+
+/* Read all: the 14px check-round and the label, 4px apart */
+.readAll {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--type-label-xs-regular);
+  color: var(--text-action);
+  cursor: pointer;
+}
+
+.readAll:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+/* the check at the end of a post's list item */
+.read {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* the list item's two lines: the name (Label/Md/Regular) over its note (Label/Xs/Regular) */
+.itemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.itemTitle {
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+  color: var(--text-default-secondary);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  color: var(--text-default-secondary);
+}
+
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+}
+
+.checkList {
+  display: flex;
+  flex-direction: column;
+}
+
+/* data-display: 52px, 6px up and down, a 0.7px line under, a 24px picture 4px before the name */
+.mealRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 6px 0;
+  border-bottom: 0.7px solid var(--border-default-secondary);
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+  color: var(--text-action);
+}
+
+.mealImage {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+}
+
+.mealName {
+  flex: 1;
+}
+
+/* the mission-updated state: check, H7 line, the small button */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.doneTitle {
+  margin: 0;
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: 0.36px;
+  color: var(--text-default-secondary);
+}
+
+.empty {
+  margin: 12px 0 0;
+  font: var(--type-label-sm-regular);
+  color: var(--text-caption);
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 16px;
+}
+
+/* One line, cut with an ellipsis */
+.postNote {
+  display: block;
+  overflow: hidden;
+  font: var(--type-label-xs-regular);
+  letter-spacing: 0;
+  color: var(--text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.postLink { cursor: pointer; }
+
+/* Figma link- medium instance (17269:79665): 32 tall, 16 each side, the label in Label/Sm/Regular */
+.done .groupLink.groupLink {
+  padding-inline: 16px;
+  font: var(--type-label-sm-regular);
+  letter-spacing: 0;
+}
+
+/* inline: the web profile's Summary, the two lists side by side (Figma "notification", 56 apart, 36 right padding) */
+.inline {
+  display: flex;
+  gap: 56px;
+  width: 100%;
+}
+
+.inline > .section1,
+.inline > .section2 {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-right: 36px;
+}
+
+/* ---- inline sizes, as Figma "notification" on the web page (17307:50159) ---- */
+/* the tabs: Label/Xlg/Regular uppercase, 24 above the lists */
+.inline .tabs {
+  padding-bottom: 24px;
+}
+
+.inline .tabs > button {
+  font: var(--type-label-xlg-regular);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* the mission (Label/Xlg/Regular) and the week (Label/Lg/Regular) */
+.inline .heading {
+  padding-bottom: 12px;
+  font: var(--type-label-lg-regular);
+  letter-spacing: -0.16px;
+  text-transform: none;
+  color: var(--text-default-secondary);
+}
+
+.inline .mission {
+  font: var(--type-label-xlg-regular);
+  letter-spacing: -0.18px;
+  color: var(--border-default);
+}
+
+.inline .lists {
+  gap: 24px;
+}
+
+/* a day of the week's meals: 52 tall, a 48 picture, 12 before the name (Label/Md 14/18) */
+.inline .mealRow {
+  gap: 12px;
+  height: 52px;
+  padding: 0 24px 0 0;
+  border-bottom: 0;
+  font: var(--type-body-regular-14);
+  letter-spacing: 0;
+}
+
+.inline .mealImage {
+  width: 48px;
+  height: 48px;
+}
+
+.inline .mealName {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  border-bottom: 0.7px solid var(--border-default);
+}
+
+/* the filter (the shared Select, size=lg) at the left, Read all (16/21, a 20px check) at the right */
+.inline .tool {
+  padding: 0 24px 16px 0;
+}
+
+.inline .readAll {
+  gap: 4px;
+  font: var(--type-label-lg-regular);
+  letter-spacing: -0.16px;
+  color: var(--text-action);
+}
+
+.inline .postNote {
+  font: var(--type-label-sm-regular);
+}

@@ -1,3 +1,4 @@
+import { TODAY } from "../lib/dates";
 import { useCallback, useEffect, useState } from "react";
 import { SnackBar } from "../components/Controls";
 import { ToastMessage } from "../components/ToastMessage";
@@ -8,13 +9,15 @@ import { CartPanel } from "./panels/CartPanel";
 import { CreatePlanPanel } from "./panels/CreatePlanPanel";
 import { DayPanel } from "./panels/DayPanel";
 import { JoinPanel } from "./panels/JoinPanel";
+import { LogPanel } from "./panels/LogPanel";
+import { NeedsPanel } from "./panels/NeedsPanel";
 import { PushPanel } from "./panels/PushPanel";
 import { RecipePanel } from "./panels/RecipePanel";
 import type { DayMeal } from "./MonthGrid";
 import { WebHome } from "./WebHome";
+import { WebProfile } from "./WebProfile";
 import { WebPantry } from "./pantry/WebPantry";
-import { WebMealIdeas } from "./ideas/WebMealIdeas";
-import type { WebPanel } from "./panels";
+import { PROFILE_SCREENS, type WebPanel } from "./panels";
 import { WEB_PLANS } from "./webRecipes";
 import styles from "./WebApp.module.css";
 
@@ -49,16 +52,10 @@ function TimedSnackBar({
  * opens it), the main area, and the AI-agent column or a side panel that pushes it aside on the right.
  */
 export function WebApp() {
-  const { toast, planChange } = usePlanner();
+  const { toast, planChange, screen } = usePlanner();
+  const inProfile = PROFILE_SCREENS.includes(screen);
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<WebTab>("home");
-  // The page Meal Ideas slides over, kept until it is in place.
-  const [ideasOver, setIdeasOver] = useState<"home" | "pantry" | null>(null);
-  // Meal Ideas sliding out again: how far it was scrolled, and whether the rail was beside it.
-  const [ideasOut, setIdeasOut] = useState<{
-    scroll: number;
-    rail: boolean;
-  } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [panel, setPanelOnly] = useState<WebPanel>(null);
   const [planEdit, setPlanEdit] = useState(false);
@@ -71,6 +68,13 @@ export function WebApp() {
   const [agentCalendar, setAgentCalendar] = useState(AGENT_IDLE);
   const [agentPick, setAgentPick] = useState<DayMeal | null>(null);
   const close = () => setPanel(null);
+  // A recipe tapped on the shelf waits for its day: Escape gives up.
+  useEffect(() => {
+    if (!planEdit || panel) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPlanEdit(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [planEdit, panel]);
   // Days are picked on the month calendar, so a plan started in the pantry moves to Home for it.
   const toggleEdit = () => {
     setTab("home");
@@ -91,13 +95,9 @@ export function WebApp() {
     setAgentOpen(true);
   };
 
-  /** Shows Home or Pantry; Meal Ideas slides out over it. */
+  /** Shows Home or Pantry. */
   const goTo = (t: "home" | "pantry") => {
-    if (tab === "ideas") {
-      setIdeasOut({ scroll: window.scrollY, rail: !agentOpen });
-      setIdeasOver(null);
-      window.scrollTo({ top: 0 });
-    }
+    if (inProfile) dispatch({ type: "goHome" });
     setNavOpen(false);
     setTab(t);
   };
@@ -109,21 +109,34 @@ export function WebApp() {
     setAgentPick(null);
     setPanel(null);
     setNavOpen(false);
-    setIdeasOut(null);
     setTab("home");
     setCalendarView("month");
     window.scrollTo({ top: 0 });
   };
 
-  const page = tab === "ideas" ? ideasOver : tab;
+  // The profile is its own page: nothing from Home stays open beside it.
+  useEffect(() => {
+    if (!inProfile) return;
+    setPanelOnly(null);
+    setPlanEdit(false);
+    closeAgent();
+  }, [inProfile, closeAgent]);
+
+  // The phone's Join in and group screens are this side panel here: a notification's post, "Go to your group" and a shared log open it.
+  useEffect(() => {
+    if (screen !== "group" && screen !== "join") return;
+    setPanel({ kind: "join", group: screen === "group" });
+    dispatch({ type: "goHome" });
+  }, [screen, dispatch, setPanel]);
+
+  const page = inProfile ? "profile" : tab;
 
   return (
     <>
       <div className={styles.app}>
-        {!agentOpen && (navOpen || tab === "ideas" || ideasOut?.rail) && (
+        {!agentOpen && (navOpen || inProfile) && (
           <NavFab
             active={tab}
-            leaving={!navOpen && tab !== "ideas"}
             onTab={(t) => {
               // Figma hides the rail on Home and Pantry once a page is picked.
               setPanel(null);
@@ -131,27 +144,10 @@ export function WebApp() {
               if (t === "home") dispatch({ type: "goHome" });
             }}
             onMakePlan={openAgent}
-            onIdeas={() => {
-              setPanel(null);
-              if (tab === "ideas") return;
-              window.scrollTo({ top: 0 });
-              setIdeasOut(null);
-              setIdeasOver(tab);
-              setTab("ideas");
-            }}
             onBasket={() => setPanel({ kind: "cart" })}
           />
         )}
 
-        {(tab === "ideas" || ideasOut) && (
-          <WebMealIdeas
-            entering={ideasOver !== null}
-            onEntered={() => setIdeasOver(null)}
-            leaving={ideasOut}
-            onLeft={() => setIdeasOut(null)}
-            onClose={() => goTo("home")}
-          />
-        )}
         {page === "pantry" && (
           <WebPantry
             onMenu={() => setNavOpen((o) => !o)}
@@ -163,6 +159,7 @@ export function WebApp() {
             }}
           />
         )}
+        {page === "profile" && <WebProfile />}
         {page === "home" && (
           <WebHome
             panel={panel}
@@ -172,6 +169,11 @@ export function WebApp() {
             }}
             onMenu={() => setNavOpen((o) => !o)}
             planEdit={planEdit}
+            onPickDate={() => {
+              if (agentOpen) closeAgent();
+              setPanel(null);
+              setPlanEdit(true);
+            }}
             onMoveMeal={(move) =>
               setPanelOnly((p) => (p?.kind === "recipe" ? { ...p, move } : p))
             }
@@ -225,6 +227,30 @@ export function WebApp() {
             onClose={close}
             calendarEdit={planEdit}
             onCalendar={toggleEdit}
+            onReview={() => setPanel({ kind: "needs" })}
+          />
+        )}
+        {panel?.kind === "needs" && (
+          <NeedsPanel
+            onBack={() => {
+              dispatch({ type: "closeShopReview" });
+              setPanel({ kind: "plan" });
+            }}
+            onDone={() => setPanel(null)}
+            onPlanMore={() => {
+              dispatch({ type: "closeShopReview" });
+              setPanel({ kind: "plan" });
+              setPlanEdit(true);
+            }}
+          />
+        )}
+        {panel?.kind === "log" && (
+          <LogPanel
+            key={`${panel.day}|${panel.meal}|${panel.recipeId}`}
+            day={panel.day}
+            meal={panel.meal}
+            recipeId={panel.recipeId}
+            onClose={close}
           />
         )}
         {panel?.kind === "cart" && (
@@ -238,8 +264,13 @@ export function WebApp() {
         )}
         {panel?.kind === "join" && (
           <JoinPanel
-            key={panel.checkIn ? "check-in" : "join"}
+            key={panel.checkIn ? "check-in" : panel.group ? "group" : "join"}
             checkIn={panel.checkIn}
+            group={panel.group}
+            onPlan={() => {
+              dispatch({ type: "startDraft", day: TODAY });
+              setPanel({ kind: "plan" });
+            }}
             onClose={close}
           />
         )}
@@ -290,7 +321,7 @@ export function WebApp() {
       <div className={styles.help}>
         <span>
           Click a meal to open its recipe, or the + on an empty day to create a
-          plan. The menu opens Pantry, Meal ideas and Create a plan (the AI
+          plan. The menu opens Pantry and Create a plan (the AI
           agent).
         </span>
         <button type="button" onClick={reset}>

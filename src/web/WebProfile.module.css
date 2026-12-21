@@ -1,0 +1,14 @@
+.main {
+  min-height: 100vh;
+  flex: 1;
+  min-width: 0;
+  background: var(--surface-page);
+}
+
+/* the phone's settings pages keep their width in the page */
+.narrow {
+  position: relative;
+  width: 393px;
+  height: 100vh;
+  margin-left: 76px;
+}

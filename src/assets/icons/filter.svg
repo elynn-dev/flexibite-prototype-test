@@ -1,0 +1,8 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="filter">
+<path id="Line_1" d="M2.5 5.83333H9.16667M14.1667 5.83333H17.5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#343231"/>
+<path id="Line_2" d="M2.5 14.1667H5.83333M10.8333 14.1667H17.5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#343231"/>
+<circle id="Knob_1" cx="11.6667" cy="5.83333" r="2.5" stroke-width="1.2" stroke="#343231"/>
+<circle id="Knob_2" cx="8.33333" cy="14.1667" r="2.5" stroke-width="1.2" stroke="#343231"/>
+</g>
+</svg>

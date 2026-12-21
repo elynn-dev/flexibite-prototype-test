@@ -17,14 +17,16 @@ export function ShopReviewScreen() {
     <YouMayNeed
       rows={review.entries}
       needs={needs}
+      emptyText={planNeeds(state, review.entries).length ? 'Nothing left on this list.' : 'You already have everything for this.'}
       onRemoveNeed={(name) => dispatch({ type: 'removeReviewNeed', name })}
       onOpenRecipe={(row) => dispatch({ type: 'openRecipe', recipeId: row.recipeId, returnTo: 'shop' })}
+      onRemoveRow={(row) => dispatch({ type: 'removeReviewMeal', entry: row })}
       onBack={() => dispatch({ type: 'shopBack' })}
       onClose={() => dispatch({ type: 'cancelShopReview' })}
-      onPlanMore={() => dispatch({ type: 'shopPlanMore' })}
+      onPlanMore={review.pending ? undefined : () => dispatch({ type: 'shopPlanMore' })}
       onAdd={() => dispatch({ type: 'finishShopReview', addToBasket: true })}
       // After the recipe page the meals are already planned: only the shopping is left to add.
-      addLabel={review.back.screen === 'recipe' ? 'Add to basket' : undefined}
+      addLabel={review.back.screen === 'recipe' && !review.pending ? 'Add to basket' : undefined}
     />
   );
 }

@@ -228,6 +228,11 @@
   margin-top: 24px;
 }
 
+/* Figma link- medium (16236:20915): 24 each side */
+.buttonRow .ideasLink.ideasLink {
+  padding-inline: 24px;
+}
+
 /* Meal ideas reply */
 .ingredients {
   display: flex;

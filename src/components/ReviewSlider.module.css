@@ -10,6 +10,52 @@
   cursor: pointer;
 }
 
+/* The rating box's slider (Figma 17218:54342): a blue active-track (Accent/blue/150) and a #E6E6E6 inactive-track
+   on the Neutral/200 track; the dots are light over the blue and dark over the rest. */
+.fill .active {
+  background: var(--accent-blue-150);
+  border-radius: 100px 2px 2px 100px;
+}
+
+.inactive,
+.bg {
+  display: none;
+}
+
+.fill .bg {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 500px 0 0 500px;
+  background: var(--accent-blue-150);
+  transition: width 0.3s ease-out;
+}
+
+.dragging .bg {
+  transition: none;
+}
+
+.fill .inactive {
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  border-radius: 2px 100px 100px 2px;
+  background: #e6e6e6;
+  transition: left 0.3s ease-out;
+}
+
+.fill .dotActive {
+  background: var(--surface-default-secondary);
+}
+
+.dragging .inactive {
+  transition: none;
+}
+
 /* An easier target than the thin track */
 .slider::before {
   content: '';
@@ -21,7 +67,8 @@
   width: 238px;
 }
 
-.sm {
+.sm,
+.fill {
   width: 100%;
 }
 

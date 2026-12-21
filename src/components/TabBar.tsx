@@ -1,4 +1,5 @@
 import { icons } from '../assets/icons';
+import { iconUrl } from '../assets/icons/stroke';
 import { usePlannerDispatch } from '../state/PlannerContext';
 import styles from './TabBar.module.css';
 
@@ -38,8 +39,8 @@ export function TabIcon({ tab, active, current = active, onClick }: TabIconProps
   const t = TABS.find(({ id }) => id === tab)!;
   return (
     <button type="button" className={styles.tab} aria-label={t.label} aria-current={current ? 'page' : undefined} onClick={onClick}>
-      <img src={active ? t.active : t.normal} alt="" className={styles.normal} />
-      {!active && <img src={t.hover} alt="" className={styles.hover} />}
+      <img src={iconUrl(active ? t.active : t.normal, 48)} alt="" className={styles.normal} />
+      {!active && <img src={iconUrl(t.hover, 48)} alt="" className={styles.hover} />}
     </button>
   );
 }

@@ -18,7 +18,20 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 }
 
 /** Figma ".checkbox" to look at only (inside a button). muted: the grey fill it has on the web header. */
-export function CheckboxMark({ checked, size = 24, disabled }: { checked: boolean; size?: number; /** state=disabled */ disabled?: boolean }) {
+export function CheckboxMark({ checked, size = 24, disabled, onSurface }: { checked: boolean; size?: number; /** state=disabled */ disabled?: boolean; /** type=on-surface: a light box with a grey line, to sit on a photo */ onSurface?: boolean }) {
+  if (onSurface) {
+    return (
+      <span className={`${styles.onSurface} ${checked ? styles.onSurfaceOn : ''}`} style={{ width: size, height: size }} aria-hidden="true">
+        <span className={styles.onSurfaceBox}>
+          {checked && (
+            <svg width="9" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4l2.6 2.6L9 1" stroke="#fff" strokeWidth="1.5" strokeLinecap="square" />
+            </svg>
+          )}
+        </span>
+      </span>
+    );
+  }
   // Below 16px: the 12px master's thinner lines. state=disabled is the same box at any size (a 16px one in the check-in chips).
   const on = disabled ? 'checkboxSmDisabled' : size < 16 ? 'checkboxSmOn' : 'checkboxSquareOn';
   return <Icon name={checked ? on : size < 16 ? 'checkboxSmOff' : 'checkboxSquareOff'} size={size} />;
@@ -31,12 +44,15 @@ export function Checkbox({
   label,
   size = 24,
   className,
+  onSurface,
 }: {
   checked: boolean;
   onChange: () => void;
   label: string;
   size?: number;
   className?: string;
+  /** Figma type=on-surface (checkbox sitting on a photo). */
+  onSurface?: boolean;
 }) {
   return (
     <button
@@ -48,7 +64,7 @@ export function Checkbox({
       style={{ width: size, height: size }}
       onClick={onChange}
     >
-      <CheckboxMark checked={checked} size={size} />
+      <CheckboxMark checked={checked} size={size} onSurface={onSurface} />
     </button>
   );
 }
@@ -108,7 +124,7 @@ export function SnackBar({
 }
 
 /** Top bar of full-screen overlays: optional back arrow on the left, × on the right. */
-export function OverlayHeader({ onClose, onBack, height = 96 }: { onClose: () => void; onBack?: () => void; height?: number }) {
+export function OverlayHeader({ onClose, onBack, onShare, height = 96 }: { onClose: () => void; onBack?: () => void; /** Figma icon-button-right-1: the share icon before the close. */ onShare?: () => void; height?: number }) {
   return (
     <div className={styles.overlayHeader} style={{ height }}>
       {onBack && (
@@ -116,7 +132,12 @@ export function OverlayHeader({ onClose, onBack, height = 96 }: { onClose: () =>
           <Icon name="arrowLeft" size={24} />
         </button>
       )}
-      <button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close" onClick={onClose}>
+      {onShare && (
+        <button type="button" className={`${styles.iconButton} ${styles.close} ${styles.share}`} aria-label="Share" onClick={onShare}>
+          <Icon name="share" size={24} />
+        </button>
+      )}
+      <button type="button" className={`${styles.iconButton} ${onShare ? '' : styles.close}`} aria-label="Close" onClick={onClose}>
         <Icon name="close" size={24} />
       </button>
     </div>

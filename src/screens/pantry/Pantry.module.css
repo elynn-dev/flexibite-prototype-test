@@ -25,6 +25,21 @@
   border-bottom: 1px solid var(--text-action);
 }
 
+/* The strip's title (data-display type=transparent): Label/Sm/Regular | Uppercase, no line, before the ingredients */
+.used .usedHead {
+  flex: none;
+  height: 40px;
+  padding: 8px 0;
+  border-bottom: 0;
+  white-space: nowrap;
+}
+
+.used .usedHead .usedLabel {
+  font: var(--type-label-sm-regular);
+  letter-spacing: 0;
+  color: var(--text-action);
+}
+
 /* Figma data-display (type=outline) at 40px; the change in red (red/200) */
 .usedChip {
   height: 40px;
@@ -124,12 +139,17 @@
 /* Recipes from your staples */
 /* Figma Pantry-default: 48px between the stock rows and this section. */
 .recipes {
-  margin: 48px var(--space-page) 0;
+  display: flex;
+  flex-direction: column;
+  /* 16px between the recipe rows; the header keeps its 24px */
+  gap: 16px;
+  /* the bottom margin keeps the last row clear of the basket button when scrolled to the end */
+  margin: 48px var(--space-page) 48px;
 }
 
 .recipesHeader {
   height: 32px;
-  margin-bottom: 24px;
+  margin-bottom: 8px;
 }
 
 /* Bottom: basket or snack bar, then the tab bar */
@@ -292,15 +312,18 @@
 .nutrientRest {
   flex: 1;
   display: flex;
-  gap: 84px;
+  gap: 12px;
 }
 
 .nutrientKcal {
+  /* 84 from the carbs as drawn, less on a narrow phone so the three figures keep apart */
+  flex: 0 1 120px;
   color: var(--text-heading);
 }
 
 .nutrientMacros {
-  flex: 1;
+  flex: 1 0 auto;
+  gap: 10px;
   display: flex;
   justify-content: space-between;
   color: #454545;
@@ -314,6 +337,9 @@
 }
 
 .storedIn {
+  /* Above the counter and bin (z 6), so the storage and shelf options open over them */
+  position: relative;
+  z-index: 7;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -439,4 +465,16 @@
 .sheetFooter {
   padding: 32px var(--space-page);
   background: var(--surface-page);
+}
+
+/* Recipes from your staples, when nothing can be made yet */
+.noStaples {
+  font: var(--type-body-regular-14);
+  color: var(--neutral-500);
+}
+
+/* The unit menu opens over the Stored in selects under it */
+.sheetInfo {
+  position: relative;
+  z-index: 8;
 }

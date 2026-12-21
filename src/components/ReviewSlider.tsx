@@ -6,18 +6,21 @@ import styles from './ReviewSlider.module.css';
 /** Figma ".slider" sizes: lg is a 238 × 10 track with 3px dots and an 18px handle (16px while pressed,
  *  handle state=action); sm is 6px tall with 2px dots and a 14px handle, as wide as its card. */
 const SIZE = {
-  lg: { track: 10, dot: 3, handle: 18, pressed: 16, width: 238 },
-  sm: { track: 6, dot: 2, handle: 14, pressed: 12, width: 142 },
+  lg: { track: 10, dot: 3, handle: 18, pressed: 16, width: 238, dotsRight: 18 },
+  sm: { track: 6, dot: 2, handle: 14, pressed: 12, width: 142, dotsRight: 18 },
+  /** The Log sheet's rating box: a 12px track as wide as the box, dots 14px in from both ends. */
+  fill: { track: 12, dot: 3, handle: 18, pressed: 16, width: 301, dotsRight: 14 },
 };
-/** The dots sit 14px in from the left and 18px from the right (14 more inside a 4px shorter row). */
+/** The dots sit 14px in from the left (and 18px from the right, 14 on the Log sheet's). */
 const DOTS_LEFT = 14;
-const DOTS_RIGHT = 18;
 /** Figma's default: state=rate-3 (Okay). */
 const START = 2;
 
 interface ReviewSliderProps {
   name: string;
-  size?: 'lg' | 'sm';
+  size?: 'lg' | 'sm' | 'fill';
+  /** Where the handle starts (default Okay). */
+  value?: Feeling;
   /** While sliding and as it settles: the rating under the handle (the card shows it, Figma state=action);
    *  null if the slide is cancelled. */
   onSlide?: (feeling: Feeling | null) => void;
@@ -28,11 +31,11 @@ interface ReviewSliderProps {
 /** Figma ".slider": five stops, Disliked to Love it!, starting at Okay. The handle follows the finger over a
  *  Neutral/300 active track, the dot under it hides, and on release it settles on the nearest stop
  *  (0.3s ease-out). Arrow keys step, Enter picks. */
-export function ReviewSlider({ name, size = 'lg', onSlide, onPick }: ReviewSliderProps) {
+export function ReviewSlider({ name, size = 'lg', value, onSlide, onPick }: ReviewSliderProps) {
   const s = SIZE[size];
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(s.width);
-  const [stop, setStop] = useState(START);
+  const [stop, setStop] = useState(value ? Math.max(0, RATINGS.findIndex((r) => r.feeling === value)) : START);
   /** The handle's centre while dragging; null when it rests on its stop. */
   const [dragX, setDragX] = useState<number | null>(null);
   const grab = useRef(0);
@@ -49,7 +52,7 @@ export function ReviewSlider({ name, size = 'lg', onSlide, onPick }: ReviewSlide
     return () => ro.disconnect();
   }, [s.width]);
 
-  const step = (width - DOTS_LEFT - DOTS_RIGHT - s.dot) / (RATINGS.length - 1);
+  const step = (width - DOTS_LEFT - s.dotsRight - s.dot) / (RATINGS.length - 1);
   const dotLeft = (i: number) => DOTS_LEFT + i * step;
   const centreOf = (i: number) => dotLeft(i) + s.dot / 2;
   const nearest = (x: number) => Math.max(0, Math.min(RATINGS.length - 1, Math.round((x - centreOf(0)) / step)));
@@ -107,7 +110,11 @@ export function ReviewSlider({ name, size = 'lg', onSlide, onPick }: ReviewSlide
     const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    setStop((i) => Math.min(RATINGS.length - 1, Math.max(0, i + d)));
+    // Home steps its days on the arrow keys; here they move the handle.
+    e.stopPropagation();
+    const next = Math.min(RATINGS.length - 1, Math.max(0, stop + d));
+    setStop(next);
+    onSlide?.(RATINGS[next].feeling);
   };
 
   return (
@@ -128,10 +135,14 @@ export function ReviewSlider({ name, size = 'lg', onSlide, onPick }: ReviewSlide
       onPointerCancel={onCancel}
       onKeyDown={onKey}
     >
+      {/* bg (the rating box's slider): the blue under the handle, from the left end to its centre */}
+      <span className={styles.bg} style={{ width: x }} />
       {/* active-track: up to the handle's left edge */}
       <span className={styles.active} style={{ width: Math.max(0, x - handle / 2) }} />
+      {/* inactive-track (the rating box's slider): from the handle's right edge to the end */}
+      <span className={styles.inactive} style={{ left: x + handle / 2 }} />
       {RATINGS.map((r, i) => (
-        <span key={r.feeling} className={styles.dot} style={{ left: dotLeft(i), opacity: i === current ? 0 : 1 }} />
+        <span key={r.feeling} className={`${styles.dot} ${i < current ? styles.dotActive : ''}`} style={{ left: dotLeft(i), opacity: i === current ? 0 : 1 }} />
       ))}
       <span className={styles.handle} style={{ left: x - handle / 2, width: handle, height: handle }} />
     </div>

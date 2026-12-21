@@ -1,12 +1,6 @@
-/* Figma Card → stock (horizontal, in-recipe): 12px padding and gap, 82px photo */
+/* Figma Card → stock (horizontal, in-recipe, 9441:12470): 12px padding and gap, 90px photo, 102px content */
 .stock {
   position: relative;
-  border: 0;
-  margin: 0;
-  font: inherit;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -19,8 +13,8 @@
 
 .picture {
   flex: none;
-  width: 82px;
-  height: 82px;
+  width: 90px;
+  height: 90px;
   background: var(--ingredient-bg);
 }
 
@@ -34,49 +28,99 @@
 .content {
   display: flex;
   flex-direction: column;
-  gap: 9px;
   width: 102px;
 }
 
-/* label-container: Body/Regular 14 with room for two lines (41px), then 5px with the 1px
-   Border/default-secondary line inside it */
+/* label-container: Body/Regular 14 with room for two lines, 5px, then a 1px Neutral/300 line */
 .name {
   box-sizing: border-box;
-  min-height: 41px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border-default-secondary);
+  min-height: 42px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--neutral-300);
   font: var(--type-body-regular-14);
-  color: var(--text-action);
+  color: var(--text-default-secondary);
 }
 
+/* pantry-container: need row, then the pantry row, 8px apart */
 .amounts {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
-.need {
+.needRow {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 16px;
-  color: var(--text-heading);
+  justify-content: space-between;
+  color: var(--text-default-secondary);
 }
 
-.quantity {
+/* select .option: 8px left, 4px right, 4px top and bottom; the amount, its unit, then the chevron */
+.option {
   display: flex;
   align-items: center;
-  gap: 4px;
+  padding: 4px 4px 4px 8px;
+  background: var(--surface-default-secondary);
 }
 
-/* Label/Md/Medium in red */
-.quantity b {
+.container {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Label/Md/Medium in Accent/orange/150 */
+.container b {
   font: var(--type-label-md-medium);
   letter-spacing: -0.14px;
-  color: var(--red-200);
+  color: var(--accent-orange-150);
 }
 
-/* Label/Md/Regular */
+/* Label/Xs/Regular in Text/caption */
+.container span {
+  font: var(--type-label-xs-regular);
+  color: var(--text-caption);
+}
+
+.optionButton {
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.optionButton:hover {
+  background: var(--surface-hover-light);
+}
+
+.optionButton:focus-visible,
+.storedButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+/* stored-container: the pantry icon, how much is stored (Label/Md/Regular), then › */
+.stored {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  height: 16px;
+  color: var(--text-action);
+}
+
+.storedButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.storedButton:hover {
+  color: var(--text-hover);
+}
+
 .count {
   font: var(--type-label-md-regular);
   letter-spacing: -0.14px;
@@ -88,27 +132,14 @@
   letter-spacing: 0;
 }
 
-.quantity span {
-  color: var(--neutral-500);
-}
-
-.pantry {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 16px;
-  color: var(--text-action);
-}
-
-/* orientation=vertical (web recipe panel): 104 wide, the 66px-tall photo fills the width, text under it;
-   "Need" 6px from its number */
+/* orientation=vertical, size=sm (Figma 11998:13831): 104 wide, 12px padding and gap, 80×66 photo, the text under it
+   4px apart; the label's line sits in its 5px bottom padding (label-container 41); the need row has no "Need"
+   word: its select runs the full 80 (no line), the chevron at the far end; 12px to the pantry row. */
 .vertical {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   width: 104px;
-  box-shadow: none;
-  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
 }
 
 .vertical .picture {
@@ -118,87 +149,133 @@
 
 .vertical .content {
   width: 100%;
+  gap: 4px;
 }
 
-.vertical .need {
-  gap: 6px;
+.vertical .name {
+  min-height: 41px;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--neutral-300);
+  color: var(--text-action);
 }
 
-/* Figma stock states (in-recipe), from each variant's design context. The prototype: hover → state=hover,
-   press → state=action, click on hover → back to default.
-   hover: Surface/hover-light, same shadow, photo at 67%, name / Need / count / pantry icon in Text/hover,
-   line Border/hover */
-.stock:hover:not(:disabled) {
-  background: var(--surface-hover-light);
+.vertical .amounts {
+  gap: 12px;
 }
 
-.stock:hover:not(:disabled) .picture {
-  opacity: 0.67;
+.vertical .needRow > span:first-child {
+  display: none;
 }
 
-.stock:hover:not(:disabled) .name,
-.stock:hover:not(:disabled) .need,
-.stock:hover:not(:disabled) .pantry {
-  color: var(--text-hover);
+.vertical .needRow {
+  display: block;
 }
 
-.stock:hover:not(:disabled) .name {
-  border-color: var(--border-hover);
+.vertical .option {
+  width: 100%;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0;
 }
 
-/* action (pressed): Surface/action-secondary, shadow 0 4 12.1 at 2%, photo multiplied, name / Need / count in
-   Text/action-pressed, line Border/action; the pantry icon stays dark */
-.stock:active:not(:disabled) {
-  background: var(--surface-action-secondary);
-  filter: drop-shadow(0 4px 12.1px rgba(0, 0, 0, 0.02));
+.vertical .container {
+  width: 100%;
 }
 
-.stock:active:not(:disabled) .picture {
-  opacity: 1;
-  mix-blend-mode: multiply;
+.vertical .container span,
+.vertical .unitButton {
+  color: var(--text-default-secondary);
 }
 
-.stock:active:not(:disabled) .name,
-.stock:active:not(:disabled) .need,
-.stock:active:not(:disabled) .count {
-  color: var(--text-action-pressed);
+.vertical .unitButton {
+  flex: 1;
+  justify-content: space-between;
 }
 
-.stock:active:not(:disabled) .pantry {
-  color: var(--icon-default-secondary);
+/* the amount list, open over the page */
+.menu {
+  position: fixed;
+  z-index: 100;
+  width: 95px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
 }
 
-.stock:active:not(:disabled) .name {
-  border-color: var(--border-action);
+/* the amount's box: a hidden copy of the text sets the width, so the box is exactly as wide as the digits */
+.amountBox {
+  display: inline-grid;
+  min-width: 1ch;
 }
 
-/* focus: same as default plus a 2px Border/focus ring 4px out (Figma focus layer at inset -4px) */
-.stock:focus-visible {
+.amountBox::after {
+  content: attr(data-value);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre;
+  font: var(--type-label-md-medium);
+  letter-spacing: -0.14px;
+}
+
+.amountBox > .amount {
+  grid-area: 1 / 1;
+  width: 0;
+  min-width: 100%;
+}
+
+/* the amount, typed: Label/Md/Medium in Accent/orange/150, as wide as what's in it */
+.amount {
+  box-sizing: content-box;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: var(--type-label-md-medium);
+  letter-spacing: -0.14px;
+  color: var(--accent-orange-150);
+  text-align: right;
+}
+
+.amount:hover {
+  border-bottom-color: var(--neutral-300);
+}
+
+.amount:focus {
+  outline: none;
+  border-bottom-color: var(--border-action);
+}
+
+/* the unit, Label/Xs/Regular in Text/caption, with its chevron: the select that lists the units */
+.unitButton {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--type-label-xs-regular);
+  color: var(--text-caption);
+  cursor: pointer;
+}
+
+.unitButton:focus-visible {
   outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
-/* disabled: Surface/hover-light, no shadow, photo in luminosity blend, name / count in Text/disabled,
-   "Need" in Icon/disabled, line Border/disabled; the pantry icon stays dark */
-.stock:disabled {
-  background: var(--surface-hover-light);
-  filter: none;
-  cursor: default;
+/* Figma more-menu (17265:73246): 17.4px dots at the card's top right, 12 from the content, 6 from the edge */
+.more {
+  align-self: flex-start;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17.403px;
+  height: 17.403px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.stock:disabled .picture {
-  mix-blend-mode: luminosity;
-}
-
-.stock:disabled .name,
-.stock:disabled .count {
-  color: var(--text-disabled);
-}
-
-.stock:disabled .need {
-  color: var(--icon-disabled);
-}
-
-.stock:disabled .name {
-  border-color: var(--border-disabled);
+.stock:has(.more) {
+  padding-right: 6px;
 }

@@ -1,34 +1,52 @@
 import { Icon } from '../../components/Icon';
-import { Link } from '../../components/Link';
+import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
+import { feedPosts } from './feedPosts';
+import { Button } from '../../components/Button';
 import { Post } from '../../components/Post';
 import { SelectButton } from '../../components/Select';
-import tomatoSoup from '../../assets/images/tomato-soup.jpg';
 import styles from './Join.module.css';
+
+function ago(at: number) {
+  const min = Math.max(0, Math.round((Date.now() - at) / 60000));
+  return min < 1 ? 'Just now' : `${min} min ago`;
+}
 
 /** Figma group feed: tool bar (select, search, new post), then the post 36px below. */
 export function GroupFeed() {
+  const state = usePlanner();
+  const dispatch = usePlannerDispatch();
   return (
     <>
       <div className={styles.tools}>
-        <SelectButton label="All" chevron="down" onClick={() => {}} />
-        <Link variant="outline-all" className={styles.toolSquare} aria-label="Search">
-          <Icon name="search" size={16} />
-        </Link>
-        <span className={styles.spacer} />
-        <Link variant="outline-all" className={styles.toolSquare} aria-label="New post">
-          <Icon name="note" size={16} />
-        </Link>
+        <SelectButton className={styles.toolSelect} label="All" chevron="down" onClick={() => {}} />
+        <div className={styles.toolRight}>
+          <Button variant="outline" size="sm" aria-label="Search">
+            <Icon name="searchTool" size={16} />
+          </Button>
+          <Button variant="outline" size="sm" aria-label="New post">
+            <Icon name="createPost" size={16} />
+          </Button>
+        </div>
       </div>
-      {/* Figma Components → post (no profile picture yet: outlined circle) */}
-      <Post
-        className={styles.groupPost}
-        name="Name"
-        time="3 min ago"
-        image={tomatoSoup}
-        imageAlt="Tomato soup with bread"
-        note="I made tomato soup today!"
-        comments={2}
-      />
+      {/* Meals the user shared from the Log sheet, newest first */}
+      {feedPosts(state).map((p) => (
+        <Post
+          key={p.id}
+          postId={p.id}
+          className={styles.groupPost}
+          name={p.name}
+          avatar={p.avatar}
+          avatarBackground={p.avatarBackground}
+          time={p.time ?? ago(p.at ?? 0)}
+          image={p.image}
+          imageAlt={p.imageAlt}
+          note={p.note}
+          comments={p.comments}
+          likes={p.likes}
+          saved={state.saved.some((s) => s.id === p.id)}
+          onSave={() => dispatch({ type: 'toggleSavedPost', id: p.id })}
+        />
+      ))}
     </>
   );
 }

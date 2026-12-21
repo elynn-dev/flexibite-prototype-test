@@ -12,7 +12,7 @@ export function JoinScreen() {
         <div className={styles.body}>
           <JoinTabs active="join" />
 
-          <div className={styles.headingContainer}>
+          <div className={`${styles.headingContainer} ${styles.headingPhone}`}>
             <h1 className={styles.title}>
               Find your
               <br />
@@ -23,7 +23,7 @@ export function JoinScreen() {
             <JoinSearchRow />
           </div>
 
-          <JoinLists className={styles.listsPage} />
+          <JoinLists className={styles.listsPage} phone />
         </div>
       </div>
       <div className={styles.tabBar}>

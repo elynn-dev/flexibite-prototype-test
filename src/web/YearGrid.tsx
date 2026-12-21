@@ -1,19 +1,19 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ButtonIcon } from '../components/ButtonIcon';
 import { DateCell } from '../components/DateCell';
 import { MealCellYearly } from '../components/MealCell';
-import { MonthDay } from '../components/MonthDay';
+import { MonthDay, MonthDayEdit } from '../components/MonthDay';
 import { RECIPES } from '../data/recipes';
 import { CALENDAR_MONTH, MONTH_SHORT, TODAY, WEEKDAY_LETTERS, addDays, longLabel, toKey } from '../lib/dates';
 import { usePlanner } from '../state/PlannerContext';
 import { mealsOn } from '../state/plannerReducer';
 import styles from './YearGrid.module.css';
 
-const YEAR = 2026;
+const THIS_YEAR = Number(TODAY.slice(0, 4));
 
 /** The weeks (Sunday first) that hold a month, as in the monthly grid. */
-function monthWeeks(month: number): Date[][] {
-  const first = new Date(YEAR, month, 1);
+function monthWeeks(year: number, month: number): Date[][] {
+  const first = new Date(year, month, 1);
   const start = addDays(first, -first.getDay());
   const weeks: Date[][] = [];
   for (let w = 0; ; w++) {
@@ -26,7 +26,7 @@ function monthWeeks(month: number): Date[][] {
 
 interface YearGridProps {
   /** A month (its name or one of its days) was picked. */
-  onOpenMonth: (month: number) => void;
+  onOpenMonth: (month: number, year: number) => void;
   /** The yearly-calendar icon: back to the month view. */
   onMonthly: () => void;
 }
@@ -37,6 +37,8 @@ interface YearGridProps {
  */
 export function YearGrid({ onOpenMonth, onMonthly }: YearGridProps) {
   const { plans } = usePlanner();
+  // The arrows step to the next or previous year
+  const [year, setYear] = useState(THIS_YEAR);
   const monthsRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -49,7 +51,7 @@ export function YearGrid({ onOpenMonth, onMonthly }: YearGridProps) {
   return (
     <>
       <div className={styles.year}>
-        <MonthDay month={String(YEAR)} heading="h1" />
+        <MonthDayEdit month={String(year)} heading="h1" unit="year" onPrevious={() => setYear((y) => y - 1)} onNext={() => setYear((y) => y + 1)} />
         <ButtonIcon icon="yearlyCalendar" aria-label="Yearly calendar, back to the month" onClick={onMonthly} />
       </div>
 
@@ -65,7 +67,7 @@ export function YearGrid({ onOpenMonth, onMonthly }: YearGridProps) {
             {[first, first + 1, first + 2].map((month) => (
               <section className={styles.month} key={month} aria-label={MONTH_SHORT[month]}>
                 <div className={styles.monthRow}>
-                  <MonthDay month={MONTH_SHORT[month]} size="sm" onClick={() => onOpenMonth(month)} />
+                  <MonthDay month={MONTH_SHORT[month]} size="sm" chevron={false} onClick={() => onOpenMonth(month, year)} />
                 </div>
                 <div className={styles.grid}>
                   <div className={styles.weekdays} aria-hidden="true">
@@ -73,7 +75,7 @@ export function YearGrid({ onOpenMonth, onMonthly }: YearGridProps) {
                       <span key={i}>{l}</span>
                     ))}
                   </div>
-                  {monthWeeks(month).map((week) => (
+                  {monthWeeks(year, month).map((week) => (
                     <div className={styles.week} key={toKey(week[0])}>
                       {week.map((d) => {
                         const day = toKey(d);
@@ -87,7 +89,7 @@ export function YearGrid({ onOpenMonth, onMonthly }: YearGridProps) {
                                 today={day === TODAY}
                                 disabled={outside}
                                 aria-label={`${longLabel(day)}, ${meals.length} planned`}
-                                onClick={() => onOpenMonth(month)}
+                                onClick={() => onOpenMonth(month, year)}
                               />
                             </span>
                             {meals.length > 0 && (

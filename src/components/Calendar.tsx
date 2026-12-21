@@ -4,7 +4,7 @@ import { MONTH_SHORT, TODAY, WEEKDAY_LETTERS, fromKey, longLabel, monthStart, mo
 import { DateCell } from './DateCell';
 import { Icon } from './Icon';
 import { MonthDayEdit } from './MonthDay';
-import { Chip } from './Chip';
+import { Button } from './Button';
 import { useSwipe } from '../lib/useSwipe';
 import styles from './Calendar.module.css';
 
@@ -80,9 +80,9 @@ export function Calendar(props: CalendarProps) {
           <div className={styles.headingEnd}>
             {/* Figma tool-container: the Today chip, while another day (or month) is showing */}
             {props.onShowMonth && selectedDay !== TODAY && (
-              <button type="button" className={styles.todayButton} onClick={() => props.onShowMonth?.(TODAY)}>
-                <Chip type="outline" label="Today" />
-              </button>
+              <Button variant="outline" size="sm" className={styles.todayButton} onClick={() => props.onShowMonth?.(TODAY)}>
+                Today
+              </Button>
             )}
             <button
               type="button"

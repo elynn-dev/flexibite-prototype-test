@@ -2,6 +2,13 @@
 @import "./tokens.css";
 @import "./typography.css";
 
+/* Figma draws text with grayscale antialiasing; the macOS default makes it look a weight heavier,
+   most of all white text on the dark buttons. */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 *,
 *::before,
 *::after {

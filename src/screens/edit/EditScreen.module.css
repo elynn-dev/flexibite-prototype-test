@@ -168,6 +168,7 @@
 }
 
 .bin {
+  position: relative;
   width: 42px;
   padding: 0;
 }
@@ -210,4 +211,37 @@
   background: var(--toast-info-bg);
   color: var(--toast-info-fg);
   white-space: nowrap;
+}
+
+/* The tick sits on the card's top-right corner, on a light plate so it reads on any photo. */
+.cardWrap {
+  position: relative;
+  width: 98px;
+  height: 98px;
+}
+
+.pick {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+}
+
+.binCount {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent-orange-150);
+  color: #fff;
+}
+
+.slotHead > :first-child {
+  flex: 1;
+  min-width: 0;
 }

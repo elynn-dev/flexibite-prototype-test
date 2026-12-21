@@ -14,15 +14,20 @@ interface PostProps {
   note?: ReactNode;
   comments?: number;
   likes?: number;
+  /** The bookmark: shown when `onSave` is given; filled-in look when saved. */
+  saved?: boolean;
+  onSave?: () => void;
   /** Gap between the photo and the note: 12 (component default) or 24 (Join-in feed). */
   contentGap?: 12 | 24;
   className?: string;
+  /** Lets the feed find this post to scroll to it. */
+  postId?: string;
 }
 
 /** Design-system post (Figma Components → post): who, when, photo, note, comments and likes. */
-export function Post({ name, time, avatar, avatarBackground, image, imageAlt = '', note, comments, likes, contentGap = 12, className }: PostProps) {
+export function Post({ name, time, avatar, avatarBackground, image, imageAlt = '', note, comments, likes, saved, onSave, contentGap = 12, className, postId }: PostProps) {
   return (
-    <article className={`${styles.post} ${className ?? ''}`}>
+    <article data-post-id={postId} className={`${styles.post} ${className ?? ''}`}>
       <div className={styles.head}>
         <div className={styles.user}>
           <span className={styles.profile}>
@@ -33,9 +38,6 @@ export function Post({ name, time, avatar, avatarBackground, image, imageAlt = '
           </span>
           <span className={styles.time}>{time}</span>
         </div>
-        <button type="button" className={styles.more} aria-label={`More options for ${name}'s post`}>
-          <Icon name="moreMenu" size={20} />
-        </button>
       </div>
       {(image || note) && (
         <div className={styles.content} style={{ gap: contentGap }}>
@@ -52,6 +54,11 @@ export function Post({ name, time, avatar, avatarBackground, image, imageAlt = '
           <Icon name="heart" size={20} />
           {likes != null && <span>{likes}</span>}
         </span>
+        {onSave && (
+          <button type="button" className={`${styles.save}`} aria-label={saved ? 'Remove from saved' : 'Save post'} aria-pressed={!!saved} onClick={onSave}>
+            <Icon name={saved ? 'bookmarkFilled' : 'bookmark'} size={20} />
+          </button>
+        )}
       </div>
     </article>
   );

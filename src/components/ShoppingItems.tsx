@@ -69,7 +69,7 @@ export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel'
 }
 
 /** The bar under the list: remove the checked items, or take them to the pantry. */
-export function ShoppingActions({ onPantry }: { onPantry: () => void }) {
+export function ShoppingActions({ onPantry }: { onPantry?: () => void }) {
   const { cart } = usePlanner();
   const dispatch = usePlannerDispatch();
   const checked = cart.filter((c) => c.checked).length;
@@ -78,7 +78,14 @@ export function ShoppingActions({ onPantry }: { onPantry: () => void }) {
       <Button variant="outline" aria-label="Remove checked items" onClick={() => dispatch({ type: 'removeCheckedCartItems' })}>
         <Icon name="trash" size={20} />
       </Button>
-      <Button variant="default" onClick={onPantry}>
+      <Button
+        variant="default"
+        disabled={!checked}
+        onClick={() => {
+          dispatch({ type: 'moveCheckedToPantry' });
+          onPantry?.();
+        }}
+      >
         {checked} Items to pantry
       </Button>
     </div>

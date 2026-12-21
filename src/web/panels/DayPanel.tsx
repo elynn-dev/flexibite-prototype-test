@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { Button } from '../../components/Button';
-import { Switch } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
 import { MealCard } from '../../components/MealCard';
 import { MealTimeLabel } from '../../components/MealTime';
@@ -23,7 +21,6 @@ interface DayPanelProps {
 export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
   const planner = usePlanner();
   const dispatch = usePlannerDispatch();
-  const [keep, setKeep] = useState(true);
   const meals = mealsOn(planner.plans, day);
   const needs = dayNeeds(planner, day);
 
@@ -48,15 +45,6 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
               />
             </div>
           )}
-          <div className={styles.keep}>
-            <div className={styles.keepText}>
-              <div className="label-md-medium">Keep on current day</div>
-              <div className={`${styles.hint} label-sm-regular`}>
-                {keep ? 'Plan stays and is copied to the new days' : 'Plan moves to the new days'}
-              </div>
-            </div>
-            <Switch checked={keep} onChange={setKeep} label="Keep on current day" />
-          </div>
           <div className={styles.buttons}>
             <Button
               variant="outline"

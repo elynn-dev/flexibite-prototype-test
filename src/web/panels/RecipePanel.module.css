@@ -6,3 +6,14 @@
   gap: 48px;
   padding-bottom: 24px;
 }
+
+/* Figma button-container: the buttons share the row equally, 24px apart */
+.footerRow {
+  display: flex;
+  gap: 24px;
+}
+
+.footerRow > * {
+  flex: 1 1 0;
+  min-width: 0;
+}

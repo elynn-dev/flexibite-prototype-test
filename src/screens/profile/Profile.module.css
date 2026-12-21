@@ -29,6 +29,12 @@
   outline-offset: 2px;
 }
 
+/* Setting: the outline Link, its label in capitals like the chips */
+.settingLink {
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+}
+
 /* Chip hover (Figma chip state=hover): outline chips take the hover fill */
 .chipButton:hover > span[class*='outline'] {
   background: var(--surface-action-hover-light);
@@ -58,6 +64,19 @@
   flex-direction: column;
   gap: 6px;
   color: var(--text-default-secondary);
+}
+
+/* Figma tabs: right under the personal details, 29 above the tab's content; 1.2px line */
+.tabs.tabs {
+  margin-bottom: 29px;
+}
+
+.tabs.tabs > button {
+  border-bottom-width: 1.2px;
+}
+
+.tabs.tabs > button[aria-selected='true'] {
+  color: var(--text-action);
 }
 
 /* Figma select (fit) for the month: 48 under the personal details, 24 above the sections; its options drop
@@ -251,11 +270,13 @@
   color: var(--text-information);
 }
 
-/* link-small variant=default as placed here: 16 side padding, Label/Xs | Uppercase, the Button shadow */
-.cta {
+/* link-small variant=default as placed here (recipe-link 17207:38182, plan-meal-link 17207:38217): 32 tall,
+   16 side padding, Label/Sm/Regular as written (not capitals), the Button shadow */
+.cta.cta {
   padding: 0 16px;
-  font: var(--type-label-xs-regular-upper);
-  text-transform: uppercase;
+  font: var(--type-label-sm-regular);
+  letter-spacing: 0;
+  text-transform: none;
   filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
 }
 
@@ -407,4 +428,445 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* ---------- Profile – Your month, Log tab ---------- */
+
+.logTools {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+}
+
+.logDay {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1.2px solid var(--neutral-300);
+}
+
+.logDayLabel {
+  margin: 0;
+  color: var(--orange-150);
+}
+
+.logCard {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  max-width: 325px;
+  padding: 0;
+  border: 0;
+  background: var(--surface-page);
+  text-align: left;
+  cursor: pointer;
+}
+
+.logCard:hover {
+  background: var(--surface-action-hover-light);
+}
+
+.logCard:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.logImage {
+  flex: none;
+  width: 74px;
+  height: 74px;
+  background: #fff;
+  object-fit: cover;
+}
+
+.logContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px 6px 0;
+}
+
+.logHeader {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-default-secondary);
+}
+
+.logTitle {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+}
+
+.logNote {
+  font: var(--type-label-xs-regular);
+  opacity: 0.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.logLabels {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  min-width: 0;
+}
+
+.logGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 12px 0 8px;
+  border: 0.7px solid var(--neutral-300);
+  border-radius: 22px;
+  background: var(--neutral-200);
+  color: var(--text-action);
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.logGroup:hover {
+  background: var(--surface-action-hover-light);
+}
+
+/* Saved tab: the log card, plus the poster, a heart count and a menu to take it out of Saved */
+.savedCard {
+  position: relative;
+}
+
+.savedUser {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+}
+
+.savedAvatar {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 500px;
+}
+
+.savedAvatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.savedLikes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--type-label-sm-regular);
+  color: var(--text-information);
+}
+
+.savedMenu {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.savedMenu:focus-visible,
+.savedRemove:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.savedRemove {
+  position: absolute;
+  top: 24px;
+  right: 0;
+  z-index: 2;
+  padding: 8px 12px;
+  border: 1px solid var(--border-default-secondary);
+  background: var(--surface-page);
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  color: var(--text-action);
+  cursor: pointer;
+}
+
+.savedEmpty {
+  margin: 0;
+  padding-top: 24px;
+  color: var(--text-caption);
+}
+
+/* ---------- Web: Profile – Your month (web), Figma 17307:49887 / 17311:51022 / 17311:52095 ---------- */
+.web {
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+/* Figma "card-detail panel": 40 down and 76 in to the » (27 tall), then 48 between the parts */
+.web > header,
+.web > div[class*='header'] {
+  height: 27px;
+  padding: 40px 0 0 76px;
+  box-sizing: content-box;
+}
+
+.web .page {
+  padding: 0 84px 96px 76px;
+  max-width: 1356px;
+}
+
+/* the picture, the name with its chips under it, and Setting at the far end, all centred on the picture (Figma "profile": 24 apart) */
+.webPersonal {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 48px 0;
+}
+
+.webAvatar {
+  flex: none;
+  border-radius: 50%;
+  background: #dcc3a4;
+  object-fit: cover;
+}
+
+/* Figma "info-container": the name, then the chips 17px lower, 12 between each */
+.webName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.webName h1 {
+  margin: 0;
+}
+
+.webChips {
+  display: flex;
+  gap: 12px;
+  padding-top: 17px;
+}
+
+/* Figma "setting": 36 tall, 16 across, icon and Label/Md/Regular 4 apart, the button shadow */
+.webSetting.webSetting {
+  flex: none;
+  height: 36px;
+  padding: 0 16px;
+  gap: 4px;
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+  box-shadow: 0 16px 13.6px rgba(0, 0, 0, 0.1);
+}
+
+/* Figma tabs (16435:42666) as placed on this page: 25 apart, 48 above what they show */
+.web .tabs.tabs {
+  gap: 25px;
+  align-self: flex-start;
+  width: 750px;
+  max-width: 100%;
+  margin-bottom: 48px;
+}
+
+.web .tabs > button[aria-selected='true'] {
+  box-shadow: 0 4px 24.2px rgba(0, 0, 0, 0.02);
+}
+
+/* Figma "tool-bar": the month pill and, on Log and Saved, the two selects, 12 apart */
+.web .logTools,
+.webTools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Summary: 36 to the cards */
+.webTools {
+  margin-bottom: 36px;
+}
+
+/* Figma "date-picker": 295 x 40, 1px line, 16 in on the left and 12 on the right; the month (Label/Md/Medium, its
+   chevron 18) then the arrows 8 apart */
+.webMonth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 295px;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 500px;
+  background: var(--surface-default-secondary);
+}
+.webMonthSelect {
+  flex: 1;
+  min-width: 0;
+}
+
+.webMonthSelect,
+.webMonthSelect * {
+  text-transform: none;
+}
+
+.webMonthSelect > button {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 10px 4px 10px 8px;
+  border: 0;
+  background: none;
+  font: 500 14px/16px var(--font-body);
+  letter-spacing: -0.14px;
+  text-transform: none;
+}
+
+.webMonthSelect > button span {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+.webMonthSelect > button > span:last-child {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.webNotifications {
+  margin-top: 48px;
+}
+
+/* ---- Log and Saved on the web (Figma 17311:51022 / 17311:52095, meal-card 17311:52603) ---- */
+/* "sections": 24 under the tool-bar (36 + 24), 654 wide */
+.web .logTools + .sections,
+.web .logTools + .savedEmpty + .sections {
+  width: 654px;
+  max-width: 100%;
+  padding-top: 60px;
+}
+
+.web .logDayLabel {
+  font: var(--type-label-sm-regular);
+  letter-spacing: 0;
+  color: var(--accent-orange-150);
+}
+
+/* Saved writes the day as it is ("Today, Dec 15") */
+.web .savedDays .logDayLabel {
+  text-transform: none;
+}
+
+.web .logCard {
+  max-width: none;
+}
+
+.web .logContent {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.web .logHeader {
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+}
+
+.web .logTitle,
+.web .savedUser {
+  font: var(--type-label-lg-regular);
+  letter-spacing: -0.16px;
+}
+
+.web .savedUser {
+  gap: 4px;
+}
+
+.web .logNote {
+  font: var(--type-label-sm-regular);
+}
+
+.web .logLabels {
+  flex: none;
+  gap: 8px;
+}
+
+.web .logLabels [role='img'] {
+  gap: 4px;
+}
+
+.web .logLabels [role='img'] span,
+.web .savedLikes {
+  font: var(--type-label-md-regular);
+  letter-spacing: -0.14px;
+}
+
+.web .savedLikes {
+  color: var(--text-action);
+}
+
+/* the group chip: 36 tall, Label/Sm, not uppercase */
+.web .logGroup {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border-disabled, var(--neutral-300));
+  border-radius: 500px;
+  font: var(--type-label-sm-regular);
+  color: var(--text-default-secondary);
+  text-transform: none;
+}
+
+/* Taking a post out of Saved: the menu is not in the drawing, so it shows only on the card you point at or tab to */
+@media (hover: hover) {
+  .web .savedMenu:not([aria-expanded='true']) {
+    opacity: 0;
+  }
+
+  .web .savedCard:hover .savedMenu,
+  .web .savedMenu:focus-visible {
+    opacity: 1;
+  }
+}
+
+.web .savedEmpty {
+  padding-top: 60px;
+}
+
+.web .savedEmpty + .sections:empty {
+  display: none;
+}
+
+/* marks the Saved list */
+.savedDays {
+  min-width: 0;
 }

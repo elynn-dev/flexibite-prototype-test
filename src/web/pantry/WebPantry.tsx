@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { SnackBar } from '../../components/Controls';
 import { Chip } from '../../components/Chip';
-import { DataDisplay } from '../../components/DataDisplay';
 import { Icon } from '../../components/Icon';
 import { PanelHeader } from '../../components/PanelHeader';
 import { StockCard } from '../../components/StockCard';
@@ -10,13 +9,12 @@ import { Tabs } from '../../components/Tabs';
 import type { PantryItem, PantryLocation, RecipeId } from '../../data/types';
 import { IngredientForm, IngredientSearch } from '../../screens/pantry/IngredientSheet';
 import pantryStyles from '../../screens/pantry/Pantry.module.css';
-import { PANTRY_TABS, SHELVES, USED_IMAGE, pantryItemFor } from '../../screens/pantry/pantryData';
+import { PANTRY_TABS, SHELVES, pantryItemFor } from '../../screens/pantry/pantryData';
 import { usePantryEdits } from '../../screens/pantry/usePantryEdits';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { SidePanel, SidePanelFooter } from '../panels/SidePanel';
 import { PantryRecipeShelf } from './PantryRecipeShelf';
 import styles from './WebPantry.module.css';
-import { usedPhoto } from '../../data/ingredients';
 
 const FILTERS = ['Best Match', 'Recently Cooked', 'Least Ingredients'];
 
@@ -27,7 +25,7 @@ const FILTERS = ['Best Match', 'Recently Cooked', 'Least Ingredients'];
  * is narrower, as in Figma L3 · Pantry(panel)); a card opens the ingredient in a 440px side panel.
  */
 export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => void; onAddToPlan: (recipeId: RecipeId) => void; /** A side panel from the app (the opened recipe) is open. */ panelOpen: boolean }) {
-  const { pantry, usedIngredients } = usePlanner();
+  const { pantry } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<PantryLocation>('storage');
   const [open, setOpen] = useState<string | null>(null);
@@ -46,7 +44,7 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const { snack, undo, removeItem, applyUsed, saveItem } = usePantryEdits();
+  const { snack, undo, removeItem, saveItem } = usePantryEdits();
   const items = pantry.filter((p) => p.location === tab);
   const openItem = adding ? picked : open ? pantry.find((p) => p.name === open) : undefined;
   const closeItem = () => {
@@ -68,23 +66,6 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
         <Button variant="outline" noStroke aria-label="Menu" onClick={onMenu}>
           <Icon name="list" size={20} />
         </Button>
-        <div className={styles.usage}>
-          {usedIngredients.map((u, i) => (
-            <DataDisplay
-              key={u.name}
-              type="transparent"
-              labelClassName={styles.usedLabel}
-              image={USED_IMAGE[u.name]?.src ?? usedPhoto(u.name)}
-              imageStyle={USED_IMAGE[u.name]?.crop}
-              label={u.name}
-              quantity={`-${u.quantity}`}
-              quantityClassName={styles.usedQty}
-              unit={u.unit ?? 'whole'}
-              onRemove={() => applyUsed(i)}
-              removeLabel={`Apply ${u.name}`}
-            />
-          ))}
-        </div>
       </header>
 
       {/* Figma title-container */}

@@ -14,22 +14,6 @@
   padding-bottom: 150px;
 }
 
-.dateChip button {
-  width: 20px;
-  height: 20px;
-  margin-left: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-
-.dateChip button img {
-  width: 20px;
-  height: 20px;
-}
-
 /* ---- Plan builder (Figma Choosing dates-6 / -7) ---- */
 .chipRow {
   display: flex;
@@ -43,37 +27,8 @@
 }
 
 .chips {
+  align-self: stretch;
   display: flex;
-  gap: 12px;
+  gap: 8px;
   overflow-x: auto;
 }
-
-/* selected-date: 40px tall, underlined, label then a 20px close */
-.dateChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  flex: none;
-  height: 40px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-action);
-  white-space: nowrap;
-}
-
-.dateChipLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: var(--type-label-md-regular);
-  letter-spacing: -0.14px;
-  color: var(--text-action);
-}
-
-/* Search dropdown sits 12px under the chips, page padding at the sides. */
-.searchArea {
-  margin: 12px var(--space-page) 0;
-  /* The recipe list runs down to 48px above the bottom of the screen (its top sits 225px down) */
-  --dropdown-max-height: calc(100cqh - 273px);
-}
-
-

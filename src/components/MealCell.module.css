@@ -15,12 +15,13 @@
   flex-direction: column;
 }
 
-/* card-container: 25px tall, 6px padding (8px at the sides with the photo open), Figma "Button" shadow (as drawn, see tokens) */
+/* Figma card-cell card-container (state=default, layout=horizontal): 32px tall, 8px / 16px padding, 6px corners, the card shadow */
 .labelRow {
   display: flex;
   align-items: center;
-  height: 25px;
-  padding: 6px;
+  height: 32px;
+  padding: 8px 16px;
+  border-radius: 6px;
   background: var(--surface-default-secondary);
   box-shadow: var(--shadow-meal-card);
   transition:
@@ -64,7 +65,6 @@
 .wrap:hover .labelRow,
 .cell:focus-visible .labelRow,
 .open .labelRow {
-  padding-inline: 8px;
   background: var(--surface-action-hover-light);
 }
 
@@ -81,6 +81,18 @@
 .cell:active:not(:disabled) .imageSlot,
 .open .imageSlot {
   grid-template-rows: 1fr;
+}
+
+/* with the photo open the name's corners are square at the bottom and the photo's are rounded there */
+.cell:not(.icon):hover:not(:disabled) .labelRow:has(+ .imageSlot),
+.cell:not(.icon):focus-visible .labelRow:has(+ .imageSlot),
+.cell:not(.icon):active:not(:disabled) .labelRow:has(+ .imageSlot),
+.open:not(.icon) .labelRow:has(+ .imageSlot) {
+  border-radius: 6px 6px 0 0;
+}
+
+.image {
+  border-radius: 0 0 6px 6px;
 }
 
 /* state=action */
@@ -111,40 +123,6 @@
 
 .cell:disabled .label {
   color: var(--text-disabled);
-}
-
-/* type=card-cell-review, state=complete: 25px tall, Neutral/200, no shadow; the name, and at the end the
-   13px rating face and the 13px reset-button, 6px apart */
-.wrap {
-  position: relative;
-  display: block;
-}
-
-.cell.complete.complete .labelRow {
-  gap: 4px;
-  background: var(--neutral-200);
-  box-shadow: none;
-}
-
-.complete .label {
-  margin-left: 0;
-}
-
-.completeRating {
-  margin-left: 2px;
-}
-
-.resetSpace {
-  flex: none;
-  width: 13px;
-  margin-left: 2px;
-}
-
-.reset {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: flex;
 }
 
 /* type=card-cell-review, state=default: Surface/default-secondary, the card shadow, 6px padding (12px under);
@@ -202,14 +180,15 @@
   display: flex;
 }
 
-/* layout=icon: 24 × 24 */
+/* layout=icon (Figma card-cell, size=lg): 32 × 32, 8px padding, 6px corners */
 .icon {
-  width: 24px;
+  width: 32px;
 }
 
 .cell.icon .labelRow {
-  height: 24px;
-  padding-inline: 6px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 6px;
 }
 
 .icon .label {
@@ -238,10 +217,121 @@
   background: var(--neutral-500);
 }
 
-/* layout=icon, size=sm: 12 × 12, Surface/default-secondary, no effects */
+/* layout=icon, size=sm: 16 × 16, Surface/default-secondary, no effects */
 .yearly {
   display: block;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   background: var(--surface-default-secondary);
+}
+
+/* A skipped meal (as on the phone): the name faded, "Skipped" at the end */
+.skipped .label {
+  color: var(--text-disabled);
+}
+
+.skippedLabel {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-caption);
+}
+
+/* type=card-cell-review, state=default (168 × 77): Surface/default-secondary, the card shadow; the name, then the
+   LOG and SKIP chips (as the phone's meal card). SKIP swaps the chips for the question and the reasons. */
+.logCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-height: 77px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--surface-default-secondary);
+  box-shadow: var(--shadow-meal-card);
+}
+
+.logNameRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 13px;
+  min-width: 0;
+}
+
+.chipRow,
+.logAsk .reasons {
+  display: flex;
+  gap: 8px;
+}
+
+.logAsk {
+  min-width: 0;
+}
+
+.askClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0.84px solid var(--border-disabled);
+  border-radius: 4.8px;
+  background: none;
+  cursor: pointer;
+}
+
+.reasons {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.logChip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 12px 0 8px;
+  border: 0.7px solid var(--border-disabled);
+  border-radius: 22px;
+  background: var(--neutral-200);
+  cursor: pointer;
+}
+
+.skipChip {
+  padding: 0 12px;
+}
+
+.logChip:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.logLabel {
+  font: var(--type-label-xs-regular-upper);
+  text-transform: uppercase;
+  color: var(--text-action);
+}
+
+/* state=action / focus: the name row is 16 tall, the card 80 */
+.logCard:has(.reviewName:active) .logNameRow,
+.logCard:has(:focus-visible) .logNameRow {
+  height: 16px;
+}
+
+/* type=card-cell-review, state=complete (168 × 80): Neutral/200, no shadow, the name row 16 tall */
+.doneCard {
+  min-height: 80px;
+  background: var(--neutral-200);
+  box-shadow: none;
+}
+
+.doneCard .logNameRow {
+  height: 16px;
+}
+
+/* the LOG chip with the rating face at its end: 91 wide (the label has 11px after it, then 4 and the 16px face) */
+.doneChip .logLabel {
+  margin-right: 11px;
 }

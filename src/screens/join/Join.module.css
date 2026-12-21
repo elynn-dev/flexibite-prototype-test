@@ -36,6 +36,20 @@
   margin: 0 var(--space-page);
 }
 
+/* phone: the heading is 36px above the search row, the search row 24px above the lists */
+.headingContainer.headingPhone {
+  gap: 36px;
+  margin-bottom: -12px;
+}
+
+.headingPhone .search.search {
+  border-color: var(--neutral-300);
+}
+
+.headingPhone button.create {
+  width: 48px;
+}
+
 /* Heading/H3, text/heading */
 .title {
   margin: 0;
@@ -62,6 +76,7 @@ button.create {
   width: 45.714px;
   height: 48px;
   padding: 0;
+  border-radius: 0;
   filter: drop-shadow(0 18.286px 15.543px rgba(0, 0, 0, 0.1));
 }
 
@@ -70,6 +85,39 @@ button.create {
   display: flex;
   flex-direction: column;
   gap: 69px;
+}
+
+/* phone (Figma join-in-list-container): the three sections 24px apart */
+.listsPhone {
+  gap: 24px;
+}
+
+.soonSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 48px;
+}
+
+.peopleSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 4px of room so the focus ring is not clipped by the scrolling row */
+.peopleRow {
+  display: flex;
+  gap: 16px;
+  margin: -6px calc(-1 * var(--space-page)) -6px -6px;
+  padding: 6px var(--space-page) 6px 6px;
+  overflow-x: auto;
+}
+
+/* "Starting soon" and "People who cook like you": Body/Regular 16 */
+.quietHeader.quietHeader h2 {
+  font: 400 16px/20px var(--font-body);
+  letter-spacing: 0;
 }
 
 /* phone: the lists keep the page margins */
@@ -168,10 +216,55 @@ button.create {
   display: flex;
   flex-direction: column;
   gap: 36px;
-  /* Figma fixes the container at 609px; the feed starts below it */
-  height: 609px;
+  /* Figma fixes the container at 609px (open) / 323px (shrink); set from the scroll position */
+  box-sizing: border-box;
+  overflow: hidden;
   padding: 56px var(--space-page) 36px;
   background: #e5e5e5;
+}
+
+/* The container sits over the scrolling feed; the feed starts below the open height (609px) */
+.groupTopWrap {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.groupTopWrap > * {
+  pointer-events: none;
+}
+
+.groupTopWrap :is(button, a) {
+  pointer-events: auto;
+}
+
+.groupSpacer {
+  height: 609px;
+}
+
+/* join-in-info state=shrink: 74px picture beside the Heading/H5 title, 36px apart */
+.shrinkHeading {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  align-self: stretch;
+}
+
+.shrinkHeading img {
+  display: block;
+  flex: none;
+  width: 74px;
+  height: 74px;
+  object-fit: cover;
+}
+
+.shrinkTitle {
+  margin: 0;
+  font: var(--type-heading-h5);
+  text-transform: capitalize;
+  white-space: nowrap;
+  color: var(--text-default-secondary);
 }
 
 .groupTop .tabs {
@@ -184,6 +277,10 @@ button.create {
   flex-direction: column;
   align-items: flex-start;
   gap: 36px;
+}
+
+.infoShrunk {
+  gap: 24px;
 }
 
 .hero {
@@ -260,35 +357,17 @@ button.create {
   color: var(--text-action);
 }
 
-/* gauge-bar-container: THIS WEEK (Label/Xs/Regular | Uppercase), then the gauge bar 8px along */
+/* gauge-bar-container (17218:54050): THIS WEEK (Label/Xs/Regular | Uppercase), 36px along the gauge bar and its percentage */
 .progress {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 36px;
   font: var(--type-label-xs-regular-upper);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-default-secondary);
 }
 
-/* indicator: 16px ▲ with 80% (Label/Xs/Bold | Uppercase) under it, at x298 / y469 in the container */
-.indicator {
-  position: absolute;
-  top: 469px;
-  left: 298px;
-  width: 26px;
-  height: 26px;
-  font: var(--type-label-xs-bold-upper);
-  text-align: center;
-  padding-top: 11.5px;
-  color: var(--text-default-secondary);
-}
-
-.indicator img {
-  position: absolute;
-  top: 0;
-  left: 5px;
-}
 
 /* image-container in joinin-check-in: 24px round, the avatar on #DCC3A4 */
 .avatar {
@@ -308,20 +387,24 @@ button.create {
   background: var(--neutral-white);
 }
 
-/* tool-bar container: select + search 12px apart on the left, create-post on the right */
+/* Figma tool-bar container (17239:42835): select on the left; search and create-post, 12px apart, on the right */
 .tools {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.toolRight {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.toolSquare {
-  width: 40px;
-  padding: 0;
-}
-
-.spacer {
-  flex: 1;
+/* The select hugs its value */
+.toolSelect.toolSelect {
+  width: auto;
+  min-width: 0;
+  gap: 2px;
 }
 
 /* Figma feed: the post sits 36px under the tool bar */
@@ -421,9 +504,31 @@ button.create {
   border-top: 1px solid var(--border-default-secondary);
 }
 
+/* Plan a meal: the link- medium (15834:15069), as wide as its label, at the right like the other footers */
+.planLink {
+  align-self: flex-end;
+}
+
 /* goal-hint: Label/Sm/Medium, Text/Information */
 .goalHint {
   margin: 0;
   font: var(--type-label-sm-medium);
   color: var(--text-information);
+}
+
+/* planned-meal's check-round: 16px, 6px from the name, in a 24px tap area */
+.checkRoundButton {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* web joining panel: "3 days / week" in sentence case, as in Figma */
+.webInfo .goalText {
+  text-transform: none;
 }

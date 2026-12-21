@@ -35,6 +35,16 @@
   letter-spacing: -0.14px;
 }
 
+/* link- medium (15834:15069): default and outline-all have 16 each side (outline-all gives 1px to its line) */
+.md.default {
+  padding-inline: 16px;
+}
+
+.md.outline-all {
+  gap: 5.25px;
+  padding-inline: 15px;
+}
+
 /* Figma link-small / link- medium: default and outline-all are pills (radius 500); outline-bottom stays square */
 .default,
 .outline-all {

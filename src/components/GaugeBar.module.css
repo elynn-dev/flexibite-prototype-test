@@ -14,3 +14,22 @@
 .bar .on {
   background: var(--surface-default);
 }
+
+/* gauge-bar-container: the bar, 8px, then the indicator (27px wide, 3px side padding, Label/Xs/Bold | Uppercase) */
+.container {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.indicator {
+  flex: none;
+  width: 27px;
+  padding: 1px 3px;
+  font: var(--type-label-xs-bold-upper);
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-default-secondary);
+}

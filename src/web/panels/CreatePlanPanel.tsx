@@ -2,34 +2,16 @@ import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Link } from '../../components/Link';
-import { ListItem } from '../../components/ListItem';
 import { PanelHeader } from '../../components/PanelHeader';
-import { SearchDropdown } from '../../components/SearchDropdown';
-import { RECIPES } from '../../data/recipes';
-import type { DayKey, ImageCrop, MealTime, RecipeId } from '../../data/types';
+import type { DayKey, MealTime, RecipeId } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
-import { draftTypes } from '../../state/plannerReducer';
+import { draftRows, draftTypes } from '../../state/plannerReducer';
+import { ChooseRecipe } from '../../screens/plan/ChooseRecipe';
 import { RecipeBody } from '../../screens/recipe/RecipeBody';
 import { WEB_RECIPES } from '../webRecipes';
 import { SelectedDates } from './SelectedDates';
 import { SidePanel } from './SidePanel';
 import styles from './CreatePlanPanel.module.css';
-
-interface Choice {
-  name: string;
-  image: string;
-  crop?: ImageCrop;
-  recipeId: RecipeId | null;
-}
-
-const RECENT: Choice[] = [
-  { name: 'Grilled Skewers', image: RECIPES['grilled-skewers'].thumb, recipeId: null },
-];
-const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken-salad'] as RecipeId[]).map((id) => ({
-  name: RECIPES[id].name,
-  image: RECIPES[id].thumb,
-  recipeId: id,
-}));
 
 /**
  * Figma "create a plan-1 / -2" (440 wide): the picked days and a recipe search; the chosen recipe opens in
@@ -37,11 +19,10 @@ const GO_TO: Choice[] = (['avocado-toast', 'granola-yogurt-bowl', 'baked-chicken
  * panel (like L1 · Home(edit)-3), where days are added or removed by clicking them. Opened from the pantry's
  * recipes it starts on the recipe, as "card-detail panel (no date yet)".
  */
-export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose: () => void; calendarEdit: boolean; onCalendar: () => void }) {
-  const { draft, servings: saved } = usePlanner();
+export function CreatePlanPanel({ onClose, calendarEdit, onCalendar, onReview }: { onClose: () => void; calendarEdit: boolean; onCalendar: () => void; /** Done: on to "You may need". */ onReview: () => void }) {
+  const { draft, servings: saved, notes } = usePlanner();
   const dispatch = usePlannerDispatch();
-  const [query, setQuery] = useState('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(draft.recipeId ? (notes[draft.recipeId] ?? '') : '');
   const recipe = draft.recipeId ? WEB_RECIPES[draft.recipeId] : null;
   const [servings, setServings] = useState(recipe ? (saved[recipe.id] ?? 1) : 1);
 
@@ -60,35 +41,64 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
 
   const choose = (id: RecipeId) => {
     setServings(saved[id] ?? 1);
+    setNote(notes[id] ?? '');
     dispatch({ type: 'updateDraft', draft: { recipeId: id, removedRows: [], removedNeeds: [] } });
   };
 
-  const q = query.toLowerCase();
-  const match = (c: Choice) => !q || c.name.toLowerCase().includes(q);
-  const item = (c: Choice) => (
-    <ListItem
-      key={c.name}
-      label={c.name}
-      image={c.image}
-      imageCrop={c.crop}
-      link={{ label: 'Add to plan', onClick: c.recipeId ? () => choose(c.recipeId!) : hint(`${c.name} isn't in the recipes yet`) }}
-    />
-  );
+  // Amounts edited on the ingredient cards (one serving's worth, by ingredient id); the draft keeps them.
+  const amounts = draft.amounts ?? {};
+  const setAmount = (id: string, perServing: number | undefined) => {
+    const next = { ...amounts };
+    if (perServing === undefined) delete next[id];
+    else next[id] = perServing;
+    dispatch({ type: 'updateDraft', draft: { amounts: next } });
+  };
 
+  // Done is the phone's "Check what you need": the meals join the plan from "You may need", so they aren't added yet.
   const done = () => {
     if (!recipe) return;
-    if (servings !== (saved[recipe.id] ?? 1)) dispatch({ type: 'saveRecipe', recipeId: recipe.id, servings });
-    dispatch({ type: 'commitDraft' });
-    onClose();
+    if (note !== (notes[recipe.id] ?? '')) dispatch({ type: 'saveNote', recipeId: recipe.id, note });
+    const entries = draftRows(draft).map((r) => ({ ...r, recipeId: recipe.id, servings, amounts: Object.keys(amounts).length ? amounts : undefined }));
+    if (!entries.length) return;
+    dispatch({
+      type: 'reviewNeeds',
+      entries,
+      days: [...new Set(entries.map((e) => e.day))],
+      text: 'Plans added!',
+      back: { screen: 'recipe', recipeId: recipe.id, returnTo: 'home', plan: true },
+      pending: true,
+    });
+    onReview();
   };
 
   const chips = (
     <SelectedDates
       size={recipe ? 'md' : 'lg'}
+      noButton={!recipe && draft.dates.length === 0}
+      pending={
+        draft.pendingDay
+          ? {
+              day: draft.pendingDay,
+              onPick: (meal) =>
+                dispatch({
+                  type: 'updateDraft',
+                  draft: {
+                    pendingDay: undefined,
+                    dates: draft.dates.includes(draft.pendingDay!) ? draft.dates : [...draft.dates, draft.pendingDay!],
+                    types: { ...draft.types, [draft.pendingDay!]: [meal] },
+                  },
+                }),
+              onRemove: () => dispatch({ type: 'updateDraft', draft: { pendingDay: undefined } }),
+            }
+          : undefined
+      }
       dates={[...draft.dates].sort().flatMap((day) => draftTypes(draft, day).map((meal) => ({ day, meal })))}
       editing={calendarEdit}
       onCalendar={onCalendar}
       onRemove={removeChip}
+      onChangeMeal={(day, from, to) =>
+        dispatch({ type: 'updateDraft', draft: { types: { ...draft.types, [day]: [...new Set(draftTypes(draft, day).map((t) => (t === from ? to : t)))] } } })
+      }
     />
   );
 
@@ -101,20 +111,30 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
       padRight={recipe ? 48 : 40}
       footer={
         // Figma "card-detail panel (no date yet)" has no button until a day is picked.
-        recipe &&
-        draft.dates.length > 0 && (
-          <Button variant="default" size="lg" onClick={done}>
-            Done
-          </Button>
+        recipe && (
+          <div className={styles.footerRow}>
+            <Button variant="outline" size="lg" onClick={() => dispatch({ type: 'updateDraft', draft: { recipeId: null } })}>
+              Back
+            </Button>
+            {draft.dates.length > 0 && (
+              <Button variant="default" size="lg" onClick={done}>
+                Check what you need
+              </Button>
+            )}
+          </div>
         )
       }
     >
       <PanelHeader
         onCollapse={onClose}
-        actions={[
-          { icon: 'share', label: 'Share', onClick: hint('Sharing isn’t built yet') },
-          { icon: 'bookmark', label: 'Bookmark', onClick: hint('Bookmarks aren’t built yet') },
-        ]}
+        actions={
+          recipe
+            ? [
+                { icon: 'share', label: 'Share', onClick: hint('Sharing isn’t built yet') },
+                { icon: 'bookmark', label: 'Bookmark', onClick: hint('Bookmarks aren’t built yet') },
+              ]
+            : undefined
+        }
       />
       {recipe ? (
         <div className={styles.detail}>
@@ -130,6 +150,8 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
             }
             servings={servings}
             onServings={setServings}
+            amounts={amounts}
+            onAmount={setAmount}
             note={note}
             onNote={setNote}
             onAddIngredient={hint('Adding ingredients isn’t built yet')}
@@ -137,18 +159,9 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar }: { onClose
         </div>
       ) : (
         <div className={styles.search}>
-          {chips}
-          <SearchDropdown
-            className={styles.dropdown}
-            value={query}
-            onChange={setQuery}
-            placeholder="Placeholder"
-            ariaLabel="Search recipes"
-            sections={[
-              { title: 'Recent', items: RECENT.filter(match).map(item) },
-              { title: 'Go-to meal', items: GO_TO.filter(match).map(item) },
-            ]}
-          />
+          {(draft.dates.length > 0 || draft.pendingDay) && chips}
+          {/* The phone's "Choosing a recipe": search with the filter, then For you / Use what you have / Saved */}
+          <ChooseRecipe flush showAll listHeight={477} onChoose={choose} />
         </div>
       )}
     </SidePanel>

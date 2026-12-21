@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '../../components/Button';
 import { CroppedImage } from '../../components/CroppedImage';
 import { Calendar } from '../../components/Calendar';
-import { Switch, OverlayHeader } from '../../components/Controls';
+import { Checkbox, Switch, OverlayHeader } from '../../components/Controls';
 import { Icon } from '../../components/Icon';
 import { Toast } from '../../components/Toast';
 import { Link } from '../../components/Link';
@@ -44,6 +44,8 @@ interface Drag {
   nearBin: boolean;
 }
 
+const PAST_MSG = "Can't plan a day that has passed";
+const DONE_MSG = "Can't move a meal you've already cooked or skipped";
 const HINT: EditToast = { kind: 'hint', text: 'Hold and drag a recipe onto a day' };
 
 /**
@@ -67,7 +69,9 @@ export function EditScreen() {
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   /** Plans added by accepting a suggestion, so "×" can take them back. */
   const [added, setAdded] = useState<PlanEntry[] | null>(null);
-  const [deleted, setDeleted] = useState<{ day: DayKey; meal: PlannedMeal } | null>(null);
+  const [deleted, setDeleted] = useState<{ day: DayKey; meals: PlannedMeal[] } | null>(null);
+  /** Meals ticked with the checkbox above each card, to remove together. */
+  const [checked, setChecked] = useState<PlanKey[]>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [landed, setLanded] = useState<DayKey | null>(null);
   const [toast, setToastState] = useState<EditToast>(HINT);
@@ -111,6 +115,15 @@ export function EditScreen() {
     setAdded(null);
     setDeleted(null);
     if (!plan) return;
+    if (day < TODAY) {
+      setToast({ kind: 'fail', text: PAST_MSG }, 2200);
+      return;
+    }
+    // A cooked or skipped meal is history: it can be copied to another day but not moved.
+    if (!keep && src !== day && (plan.done || plan.skipped)) {
+      setToast({ kind: 'fail', text: DONE_MSG }, 2200);
+      return;
+    }
     // Two different meals at the same time are fine; the same recipe twice is not.
     if (mealsOn(plans, day).some((p) => keyOf(p) === key)) {
       select(day);
@@ -134,6 +147,10 @@ export function EditScreen() {
     setPicked(null);
     setAdded(null);
     setDeleted(null);
+    if (day < TODAY) {
+      setToast({ kind: 'fail', text: PAST_MSG }, 2200);
+      return;
+    }
     select(day);
     if (mealsOn(plans, day).some((p) => keyOf(p) === keyOf(plan))) {
       setToast({ kind: 'fail', text: `It's already on ${shortLabel(day)}` }, 2200);
@@ -147,6 +164,10 @@ export function EditScreen() {
 
   /** Empty day (Figma edit-2): RECIPE opens the recipe search for that day. */
   const findRecipe = () => {
+    if (selectedDay < TODAY) {
+      setToast({ kind: 'fail', text: PAST_MSG }, 2200);
+      return;
+    }
     dispatch({ type: 'startDraft', day: selectedDay });
     dispatch({ type: 'navigate', screen: 'build' });
   };
@@ -159,8 +180,25 @@ export function EditScreen() {
     setSuggestion(null);
     setHistory((h) => ({ ...h, [plan.meal]: undefined }));
     dispatch({ type: 'removePlan', day: selectedDay, meal: plan.meal, recipeId: plan.recipeId });
-    setDeleted({ day: selectedDay, meal: plan });
+    setDeleted({ day: selectedDay, meals: [plan] });
     setToast({ kind: 'deleted', text: 'Plan deleted' });
+  };
+
+  const toggleChecked = (key: PlanKey) => {
+    setPicked(null);
+    setChecked((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]));
+  };
+
+  const removeChecked = () => {
+    const gone = meals.filter((p) => checked.includes(keyOf(p)));
+    if (!gone.length) return;
+    setPicked(null);
+    setAdded(null);
+    setSuggestion(null);
+    setChecked([]);
+    gone.forEach((p) => dispatch({ type: 'removePlan', day: selectedDay, meal: p.meal, recipeId: p.recipeId }));
+    setDeleted({ day: selectedDay, meals: gone });
+    setToast({ kind: 'deleted', text: gone.length > 1 ? `${gone.length} plans deleted` : 'Plan deleted' });
   };
 
   /** The select above a card: move the plan to another meal time on the same day. */
@@ -177,7 +215,7 @@ export function EditScreen() {
 
   const undoDelete = () => {
     if (!deleted) return;
-    dispatch({ type: 'addPlans', entries: [{ day: deleted.day, ...deleted.meal }] });
+    dispatch({ type: 'addPlans', entries: deleted.meals.map((meal) => ({ day: deleted.day, ...meal })) });
     setDeleted(null);
     setToast(restingToast(suggestion, null));
   };
@@ -225,7 +263,7 @@ export function EditScreen() {
 
   const openRecipe = (meal: PlanKey) => {
     const recipeId = recipeOf(meal);
-    if (hasRecipePage(recipeId)) dispatch({ type: 'openRecipe', recipeId, returnTo: 'edit' });
+    if (hasRecipePage(recipeId)) dispatch({ type: 'openRecipe', recipeId, returnTo: 'edit', slot: { day: selectedDay, meal: mealOf(meal) } });
   };
 
   const hitTest = (x: number, y: number): Pick<Drag, 'overDay' | 'nearBin'> => {
@@ -374,7 +412,10 @@ export function EditScreen() {
               state="open"
               drag={shelfDrag}
               startDrag={startDrag}
-              onOpen={(recipeId) => hasRecipePage(recipeId) && dispatch({ type: 'openRecipe', recipeId, returnTo: 'edit' })}
+              onOpen={(recipeId) => {
+                if (selectedDay < TODAY) return setToast({ kind: 'fail', text: PAST_MSG }, 2200);
+                if (hasRecipePage(recipeId)) dispatch({ type: 'planRecipe', recipeId, from: 'edit', day: selectedDay });
+              }}
             />
           }
         />
@@ -383,15 +424,11 @@ export function EditScreen() {
         <div className={styles.editPart}>
           <div className={`${styles.date} label-sm-regular`}>{chipLabel(selectedDay)}</div>
           <div className={styles.cards}>
-            {meals.length === 0 ? (
-              <Link variant="outline-all" className={styles.findRecipe} onClick={findRecipe}>
-                <Icon name="search" size={16} />
-                Recipe
-              </Link>
-            ) : (
+            {meals.length > 0 &&
               meals.map((p) => (
                 <div className={styles.slot} key={keyOf(p)}>
                   <MealTimeSelect value={p.meal} onChange={(m) => changeMealTime(p, m)} />
+                  <div className={styles.cardWrap}>
                   <button
                     type="button"
                     className={[
@@ -411,9 +448,21 @@ export function EditScreen() {
                   >
                     <CroppedImage src={RECIPES[p.recipeId].thumb} />
                   </button>
+                    <Checkbox
+                      size={24}
+                      onSurface
+                      className={styles.pick}
+                      checked={checked.includes(keyOf(p))}
+                      onChange={() => toggleChecked(keyOf(p))}
+                      label={`Select ${MEAL_LABEL[p.meal].toLowerCase()}: ${RECIPES[p.recipeId].name}`}
+                    />
+                  </div>
                 </div>
-              ))
-            )}
+              ))}
+            <Link variant="outline-all" className={styles.findRecipe} onClick={findRecipe}>
+              <Icon name="search" size={16} />
+              Recipe
+            </Link>
           </div>
 
         </div>
@@ -436,14 +485,16 @@ export function EditScreen() {
             variant="outline"
             ref={binRef}
             className={`${styles.bin} ${drag?.nearBin ? styles.binOver : ''}`}
-            aria-label="Delete plan. Drag a recipe here to remove it from this day."
-            onClick={() => (picked ? remove(picked) : setToast({ kind: 'hint', text: 'Drag a recipe onto the bin' }, 2000))}
+            aria-label={checked.length ? `Delete ${checked.length} selected` : 'Delete plan. Drag a recipe here to remove it from this day.'}
+            // Disabled until something is ticked, picked or held in a drag.
+            disabled={!checked.length && !picked && !drag}
+            onClick={() => (checked.length ? removeChecked() : picked && remove(picked))}
           >
             <Icon name="trash" size={20} />
           </Button>
-          {/* Figma edit-2: Done is disabled until something changed */}
+          {/* Figma edit-2: disabled until something changed. Save by default, Check what you need once a meal was added */}
           <Button variant="default" className={styles.done} disabled={!changedDays.length} onClick={finish}>
-            {newMeals.length ? 'See what to buy' : 'Done'}
+            {newMeals.length ? 'Check what you need' : 'Save'}
           </Button>
         </div>
       </div>

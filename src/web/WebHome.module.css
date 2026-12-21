@@ -11,6 +11,11 @@
   transition: padding-right var(--panel-duration) var(--panel-ease);
 }
 
+/* L1 · Home: the calendar's weeks reach the bottom of the window and scroll there */
+.monthly {
+  padding-bottom: 0;
+}
+
 /* L1 · Home(yearly): the page fills the window and the months scroll inside it */
 .yearly {
   gap: 48px;

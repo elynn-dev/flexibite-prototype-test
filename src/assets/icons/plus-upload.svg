@@ -1,3 +1,5 @@
-<svg width="13.7143" height="13.7143" viewBox="0 0 13.7143 13.7143" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M2.42857 7.28571H12.1429M7.28571 2.42857V12.1429" stroke-width="1.02857" vector-effect="non-scaling-stroke" stroke="#343231"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="13.7143" height="13.7143" viewBox="0 0 13.7143 13.7143" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="left-icon">
+<path id="Vector" d="M2.71429 7.28571H11.8571M7.28571 2.71429V11.8571" stroke-width="1.02857" stroke="#343231"/>
+</g>
 </svg>

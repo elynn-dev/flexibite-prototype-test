@@ -1,7 +1,6 @@
 import { Tabs } from '../../components/Tabs';
 import { SectionHeader } from '../../components/SectionHeader';
 import { Link } from '../../components/Link';
-import { Chip } from '../../components/Chip';
 import { DataDisplay } from '../../components/DataDisplay';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button } from '../../components/Button';
@@ -9,6 +8,8 @@ import { SnackBar } from '../../components/Controls';
 import { CartButton } from '../../components/GroceryBasket';
 import { Icon } from '../../components/Icon';
 import { MealRow } from '../../components/MealRow';
+import { AvailabilityChip } from '../../components/AvailabilityChip';
+import { availability, availabilityLabel, fromYourStaples, usesFromPantry } from '../../data/history';
 import { MainTabBar } from '../../components/TabBar';
 import { RECIPES } from '../../data/recipes';
 import type { PantryItem, PantryLocation, PantryShelf } from '../../data/types';
@@ -23,7 +24,7 @@ import { usedPhoto } from '../../data/ingredients';
 const TABS = PANTRY_TABS;
 
 
-/** How long a card is held before it lifts, and how far a finger can move before that counts as a scroll. */
+/** How long a finger holds a card before it lifts (a mouse lifts it as soon as it drags), and how far a finger can move before that counts as a scroll. */
 const HOLD_MS = 350;
 const MOVE_SLOP = 8;
 
@@ -39,7 +40,8 @@ interface Drag {
 
 /** Pantry tab: what's at home, where it's stored, and recipes it can make. */
 export function PantryScreen() {
-  const { pantry, usedIngredients } = usePlanner();
+  const state = usePlanner();
+  const { pantry, usedIngredients } = state;
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<PantryLocation>('storage');
   /** The ingredient sheet: an item's name, 'new' for the add flow, or closed. */
@@ -84,7 +86,8 @@ export function PantryScreen() {
       return { x: cx - r.left, y: cy - r.top };
     };
 
-    const timer = setTimeout(() => {
+    const lift = () => {
+      clearTimeout(timer);
       lifted = true;
       const cr = card.getBoundingClientRect();
       const p = toScreen(startX, startY);
@@ -92,12 +95,15 @@ export function PantryScreen() {
       dragRef.current = d;
       setDrag(d);
       navigator.vibrate?.(10);
-    }, HOLD_MS);
+    };
+    const timer = setTimeout(lift, HOLD_MS);
 
     const onMove = (ev: PointerEvent) => {
       if (!lifted) {
-        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > MOVE_SLOP) finish();
-        return;
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) <= MOVE_SLOP) return;
+        // A finger moving early is scrolling; a mouse moving is already dragging the card.
+        if (ev.pointerType !== 'mouse') return finish();
+        lift();
       }
       // Scroll the list when the card is held near its top or bottom edge.
       const sr = scrollRef.current?.getBoundingClientRect();
@@ -136,18 +142,29 @@ export function PantryScreen() {
     cleanup.current = finish;
   };
 
+  // A message that came with arriving here (items moved from the grocery list): a snack bar for a moment.
+  const arrivedToast = state.toast;
+  useEffect(() => {
+    if (!arrivedToast?.durationMs) return;
+    const t = setTimeout(() => dispatch({ type: 'clearToast' }), arrivedToast.durationMs);
+    return () => clearTimeout(t);
+  }, [arrivedToast, dispatch]);
+
   const { snack, undo, moveToShelf, removeItem, applyUsed, saveItem: save } = usePantryEdits();
   const items = pantry.filter((p) => p.location === tab);
   const saveItem = (next: PantryItem) => {
     if (save(next) === 'added') setTab(next.location);
   };
 
-  const avocado = RECIPES['avocado-toast'];
+  // Pantry → Recipes from your staples: what you can make with what's here (Available first).
+  const staples = fromYourStaples(state);
 
   return (
     <section ref={screenRef} className={`${styles.screen} ${drag ? styles.dragging : ''}`} aria-label="Pantry">
       <div ref={scrollRef} className={styles.scroll}>
         <div className={`${styles.used} hide-scrollbar`}>
+          {/* Figma data-display (type=transparent): the strip's title, before the ingredients */}
+          <DataDisplay type="transparent" className={styles.usedHead} labelClassName={styles.usedLabel} label="Used ingredients" uppercase />
           {usedIngredients.map((u, i) => (
             // Figma data-display (type=outline) with the ingredient's no-background image style
             <DataDisplay
@@ -224,18 +241,29 @@ export function PantryScreen() {
             className={styles.recipesHeader}
             title="Recipes from your staples"
             trailing={
-              <Link variant="outline-all" onClick={() => dispatch({ type: 'navigate', screen: 'ideas' })}>
+              <Link variant="outline-all" onClick={() => dispatch({ type: 'chooseMeal', from: 'pantry', tab: 'pantry' })}>
                 See more
               </Link>
             }
           />
-          <MealRow
-            name={avocado.name}
-            image={avocado.thumb}
-            description="lorlam sumloram sumloram sumloram sum"
-            trailing={<Chip type="default" label="Available" />}
-            onClick={() => dispatch({ type: 'openRecipe', recipeId: 'avocado-toast', returnTo: 'pantry' })}
-          />
+          {staples.length ? (
+            staples.map((id) => {
+              const a = availability(state, id);
+              return (
+                <MealRow
+                  key={id}
+                  name={RECIPES[id].name}
+                  image={RECIPES[id].thumb}
+                  description={usesFromPantry(state, id)}
+                  trailing={<AvailabilityChip availability={a} />}
+                  ariaLabel={`${RECIPES[id].name}, ${availabilityLabel(a)}`}
+                  onClick={() => dispatch({ type: 'planRecipe', recipeId: id, from: 'pantry' })}
+                />
+              );
+            })
+          ) : (
+            <p className={styles.noStaples}>Add what's in your kitchen to see what you can make.</p>
+          )}
         </div>
       </div>
 
@@ -255,6 +283,10 @@ export function PantryScreen() {
               text={snack.text}
               onUndo={undo}
             />
+          </div>
+        ) : state.toast ? (
+          <div className={styles.snack}>
+            <SnackBar text={state.toast.text} />
           </div>
         ) : (
           <div className={styles.basket}>
