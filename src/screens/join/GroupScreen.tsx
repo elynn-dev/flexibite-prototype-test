@@ -10,11 +10,13 @@ import { GroupDetails } from './GroupDetails';
 import { GroupFeed } from './GroupFeed';
 import { JoinTabs } from './JoinTabs';
 import { TODAY } from '../../lib/dates';
-import { GOAL, cookedDays } from './groupWeek';
+import { GOAL, GROUP_RANGE, cookedDays } from './groupWeek';
 import styles from './Join.module.css';
 
 const OPEN_HEIGHT = 609;
-const SHRINK_HEIGHT = 193;
+const SHRINK_HEIGHT = 132;
+/** The tool bar held under the small block: 36px, the 32px buttons, 36px. */
+const TOOLS_HEIGHT = 104;
 
 /** A group the user has joined (Figma Join in group): progress, check-in and the group feed. */
 export function GroupScreen() {
@@ -30,7 +32,7 @@ export function GroupScreen() {
   const days = cooked.length;
   const undoCheckIn = useRef<() => void>(() => {});
 
-  // join-in-info state=open (609px container) shrinks to the Log a meal-2-4 header (193px) as the feed scrolls up
+  // join-in-info state=open (609px container) shrinks to the Log a meal-2-4 header (132px) as the feed scrolls up
   const [scrollTop, setScrollTop] = useState(0);
   const shrunk = scrollTop >= OPEN_HEIGHT - SHRINK_HEIGHT;
   // Once small, the block slides away while the feed scrolls down, so a whole post fits; scrolling up brings it back.
@@ -40,7 +42,8 @@ export function GroupScreen() {
     const top = e.currentTarget.scrollTop;
     setScrollTop(top);
     const moved = top - lastTop.current;
-    if (top <= OPEN_HEIGHT - SHRINK_HEIGHT) setHidden(false);
+    // Not before the feed reaches the top of the screen: hiding earlier would leave an empty space there.
+    if (top < OPEN_HEIGHT) setHidden(false);
     else if (Math.abs(moved) > 4) setHidden(moved > 0);
     else return;
     lastTop.current = top;
@@ -67,8 +70,8 @@ export function GroupScreen() {
       if (box && el) {
         const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
         // this jump is not the user scrolling down: the block stays
-        lastTop.current = top - SHRINK_HEIGHT;
-        box.scrollTo({ top: top - SHRINK_HEIGHT, behavior: 'instant' });
+        lastTop.current = top - SHRINK_HEIGHT - TOOLS_HEIGHT;
+        box.scrollTo({ top: top - SHRINK_HEIGHT - TOOLS_HEIGHT, behavior: 'instant' });
       }
       dispatch({ type: 'clearFocusPost' });
     }, 0);
@@ -94,26 +97,27 @@ export function GroupScreen() {
       <div ref={scroller} className={styles.scroll} onScroll={onScroll}>
         <div className={styles.groupSpacer} />
         <div className={styles.feed}>
-          <GroupFeed />
+          <GroupFeed toolsHidden={hidden} />
         </div>
       </div>
 
       {/* Figma cheking-in-container: tabs, then join-in-info 36px below (state=open, then state=shrink) */}
       <div className={styles.groupTopWrap}>
         <div className={`${styles.groupTop} ${shrunk ? styles.groupTopShrunk : ''} ${hidden ? styles.groupTopHidden : ''}`} style={{ height: shrunk ? SHRINK_HEIGHT : OPEN_HEIGHT - scrollTop }}>
-          <JoinTabs active="group" />
+          {!shrunk && <JoinTabs active="group" />}
           <div className={`${styles.info} ${shrunk ? styles.infoShrunk : ''}`}>
             {shrunk ? (
-              <>
-                <div className={styles.shrinkHeading}>
-                  <img src={homeCooking} alt="" />
-                  <h1 className={styles.shrinkTitle}>
-                    Back to
-                    <br />
-                    home cooking
-                  </h1>
+              <div className={styles.shrinkHeading}>
+                <img src={homeCooking} alt="" />
+                <div className={styles.shrinkText}>
+                  <h1 className={styles.shrinkTitle}>Back to home cooking</h1>
+                  <p className={styles.shrinkInfo}>
+                    <span>{GROUP_RANGE}</span>
+                    <span className={styles.shrinkDivider} />
+                    <span className={styles.shrinkGoal}>3 days / week</span>
+                  </p>
                 </div>
-              </>
+              </div>
             ) : (
               <>
                 <div className={styles.hero}>

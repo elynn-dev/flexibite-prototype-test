@@ -12,12 +12,12 @@ function ago(at: number) {
 }
 
 /** Figma group feed: tool bar (select, search, new post), then the post 36px below. */
-export function GroupFeed() {
+export function GroupFeed({ toolsHidden }: { /** Phone only: the tool bar is held under the small block; true = slid away with it. */ toolsHidden?: boolean }) {
   const state = usePlanner();
   const dispatch = usePlannerDispatch();
   return (
     <>
-      <div className={styles.tools}>
+      <div className={`${styles.tools} ${toolsHidden === undefined ? '' : styles.toolsHeld} ${toolsHidden ? styles.toolsHidden : ''}`}>
         <SelectButton className={styles.toolSelect} label="All" chevron="down" onClick={() => {}} />
         <div className={styles.toolRight}>
           <Button variant="outline" size="sm" aria-label="Search">
