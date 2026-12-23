@@ -124,6 +124,13 @@
   }
 }
 
+/* Find meals for me with nothing to suggest yet */
+.empty {
+  margin: 24px 0 0;
+  font: var(--type-label-sm-regular);
+  color: var(--neutral-500);
+}
+
 .heading {
   /* Figma content-list: 48px between blocks */
   margin: 48px 0 0;
@@ -179,46 +186,10 @@
   flex: none;
 }
 
-/* Pantry rows fill the width (Figma planned-meal-container) */
-.pantryRow {
-  width: 100%;
-}
-
 .dateWrap {
   display: flex;
   justify-content: flex-end;
   margin-top: 48px;
-}
-
-/* Pantry reply */
-.tabs {
-  display: flex;
-  gap: 24px;
-  margin-top: 24px;
-}
-
-.tab {
-  height: 29px;
-  padding: 0 0 6px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font: var(--type-label-lg-medium);
-  letter-spacing: -0.16px;
-  color: var(--neutral-500);
-  cursor: pointer;
-}
-
-.tab[aria-selected='true'] {
-  border-bottom-color: var(--text-action);
-  color: var(--text-action);
-}
-
-.pantryRows {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 24px;
 }
 
 .buttonRow {
@@ -228,122 +199,58 @@
   margin-top: 24px;
 }
 
-/* Figma link- medium (16236:20915): 24 each side */
-.buttonRow .ideasLink.ideasLink {
-  padding-inline: 24px;
+/* See other meals: the recipe search sits under the heading */
+.browse {
+  margin-top: 24px;
 }
 
-/* Meal ideas reply */
-.ingredients {
+/* Which meal: the three meal times as Figma data-display pills (type=outline, 40px) */
+.mealTimes {
   display: flex;
-  gap: 16px;
-  margin: 24px calc(-1 * var(--space-page)) 0 0;
-  padding-right: var(--space-page);
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
 }
 
-/* Figma data-display (type=outline, 40px): the count in red/200 */
-.ingredient {
+.mealTimes > * {
   height: 40px;
 }
 
-.ingredient .ingredientQty {
-  color: var(--red-200);
-}
-
+/* Meal ideas reply */
 .section {
   display: flex;
   align-items: center;
   gap: 6px;
   height: 21px;
-  margin-top: 48px;
+  margin: 48px 0 0;
   font: var(--type-label-lg-medium);
   letter-spacing: -0.16px;
   color: var(--text-default-secondary);
 }
 
-.meals {
+/* The line under a section title, as on Meal Ideas */
+.sectionNote {
+  margin: 6px 0 0;
+  font: var(--type-body-sm-regular);
+  letter-spacing: -0.12px;
+  color: #84655c;
+}
+
+/* Web: the block's own gap spaces it; pull it up to the title */
+.webMeals .sectionNote {
+  margin-top: -10px;
+}
+
+.mealRows {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin-top: 16px;
 }
 
-.meal {
-  display: flex;
-  gap: 16px;
-  width: 100%;
-  height: 74px;
-  padding: 0;
-  border: 0;
-  background: var(--surface-page);
-  text-align: left;
-  cursor: pointer;
-}
-
-.meal:hover {
-  background: var(--surface-hover);
-}
-
-.meal > img {
-  width: 74px;
-  height: 74px;
-  flex: none;
-  object-fit: cover;
-}
-
-.mealText {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.mealText > b {
-  font: var(--type-label-md-regular);
-  letter-spacing: -0.14px;
-  color: var(--text-action);
-}
-
-.mealText > small {
-  margin-top: 5px;
-  font: var(--type-label-xs-regular);
-  color: var(--text-default-secondary);
-}
-
-.need {
-  position: absolute;
-  top: 25px;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 12px;
-  border: 1px solid var(--border-default);
-  border-radius: 22px;
-  background: var(--surface-page);
-  color: var(--text-action);
-  font: var(--type-label-xs-regular-upper);
-  text-transform: uppercase;
-}
-
-.need img {
-  width: 16px;
-  height: 16px;
-}
-
-.need b {
-  font-weight: 500;
-  color: var(--red-200);
-}
-
-.available {
-  border-color: var(--text-action);
-  background: var(--text-action);
-  color: var(--text-on-action);
+/* Web: the section header already spaces the rows */
+.webMeals .mealRows {
+  margin-top: 0;
 }
 
 /* Day picker */
@@ -557,4 +464,146 @@
   flex-direction: column;
   gap: 16px;
   margin-top: 72px;
+}
+
+/* Rearrange my plans: a line under a heading */
+.note {
+  margin: 12px 0 0;
+  font: var(--type-label-sm-regular);
+  color: var(--neutral-500);
+}
+
+/* The 24px tap area around a check-round (as in Check in) */
+.check {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* A change: what changes, then when and why on a second line */
+.change {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.change small {
+  font: var(--type-label-xs-regular);
+  color: var(--neutral-500);
+}
+
+/* A change row grows with its lines (title, when and why, what it needs) instead of the list item's 48px */
+.changeItem {
+  height: auto;
+  min-height: 48px;
+  align-items: flex-start;
+}
+
+.changeItem > :last-child {
+  height: auto;
+  min-height: 48px;
+  padding: 10px 0;
+}
+
+/* A swap: what it replaces, then a card per meal that fits and one to keep it */
+.swapGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.swapFor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--type-label-sm-regular);
+  color: var(--neutral-500);
+}
+
+.swapFor b {
+  font-weight: 500;
+  color: var(--text-action);
+}
+
+.swapGroup .sectionNote {
+  margin: 0;
+}
+
+.swapIngredients {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.swapIngredients .ingredientList {
+  align-self: stretch;
+  padding-left: 0;
+}
+
+/* A swap's ingredients, under its row: in your pantry or to buy */
+.ingredientList {
+  margin: 0;
+  padding: 8px 0 8px 64px;
+  list-style: none;
+}
+
+.ingredientList li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font: var(--type-label-sm-regular);
+  color: var(--text-action);
+}
+
+.ingredientList li > :last-child {
+  color: var(--neutral-500);
+}
+
+.ingredientList li.missing > :last-child {
+  color: var(--red-200);
+}
+
+/* Web: the days picked on the month calendar, before Next */
+.pickedDays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.pickedDays .note {
+  margin: 0;
+}
+
+/* A meal card in a swap: the whole card picks it */
+.choice {
+  width: 100%;
+  text-align: left;
+}
+
+/* Only a small check on the right: the text can use the room a chip would take */
+.choice > :last-child > :first-child {
+  flex: 1;
+  width: auto;
+  max-width: none;
+}
+
+/* Move: under a ticked meal, its new day (in line with the meal's name, after the 48px photo and the 12px gap) */
+.moveMeal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.newDay {
+  height: 40px;
+  margin: 8px 0 12px 60px;
 }

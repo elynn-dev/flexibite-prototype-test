@@ -1,6 +1,3 @@
-import type { CSSProperties } from 'react';
-import onionNoBg from '../../assets/ingredients/no-bg/onion.png';
-import eggNoBg from '../../assets/ingredients/no-bg/egg.png';
 import { isCountedUnit, type CatalogIngredient } from '../../data/ingredients';
 import type { PantryItem, PantryLocation, PantryShelf } from '../../data/types';
 
@@ -11,13 +8,12 @@ export const PANTRY_TABS: [PantryLocation, string][] = [
 ];
 
 /** Each shelf is one row of cards (Figma Pantry-default: Top 3, Middle 2, Bottom 2). */
+/** Sort → Recently updated: within a shelf, what was added or changed last comes first. Items never touched keep their order. */
+export const byRecent = (items: PantryItem[], on: boolean): PantryItem[] =>
+  on ? [...items].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)) : items;
+
 export const SHELVES: PantryShelf[] = ['Top', 'Middle', 'Bottom'];
 
-/** Used-ingredient pictures as placed in Figma Pantry-default (image style "…-no-background" and its crop). */
-export const USED_IMAGE: Record<string, { src: string; crop: CSSProperties }> = {
-  Onion: { src: onionNoBg, crop: { left: '-18.6%', top: '-18.53%', width: '137.14%', height: '137.14%' } },
-  Eggs: { src: eggNoBg, crop: { left: '-18.88%', top: '-14.11%', width: '137.74%', height: '137.74%' } },
-};
 
 
 /** The picked ingredient's pantry item: the one already there, or a new one. */

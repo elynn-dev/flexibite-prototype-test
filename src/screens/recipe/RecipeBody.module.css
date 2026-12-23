@@ -44,9 +44,14 @@
 .info {
   display: flex;
   gap: 10px;
+  overflow-x: auto;
   padding: 7px 0;
   border-top: 1px solid var(--text-action);
   border-bottom: 1px solid var(--text-action);
+}
+
+.info > * {
+  flex-shrink: 0;
 }
 
 /* Chip on the page background; the plain ones drop the border */

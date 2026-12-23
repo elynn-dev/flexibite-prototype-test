@@ -1,0 +1,130 @@
+/* Figma "Create a post" flow (17407:25740 …): the sheet reuses the Log sheet's frame; only what differs is here. */
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 8px;
+}
+
+/* "Bring meal history": button- small (outline) with the import icon after the label */
+.group .history {
+  gap: 4px;
+}
+
+.history {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* the meal chosen from the history, as on Log a meal-2-2 */
+.mealRow {
+  display: flex;
+  gap: 24px;
+}
+
+.remove {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: var(--type-label-xs-regular);
+  text-decoration: underline;
+  color: var(--text-default-secondary);
+}
+
+/* Bring meal history: the whole sheet is a list of logged meals under the filters */
+.historyTop {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.historyTools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--neutral-300);
+}
+
+.dayLabel {
+  margin: 0;
+  font: var(--type-label-xs-regular);
+  text-transform: uppercase;
+  color: var(--accent-orange-150);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty {
+  margin: 0;
+  font: var(--type-label-sm-regular);
+  color: var(--text-placeholder);
+}
+
+.chosen {
+  align-self: flex-end;
+  /* the ✕ glyph has 3px of space inside its 12px box: 9 + 3 = 12 to the edge, as on the left */
+  padding-right: 9px;
+}
+
+.chipClose {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.historyFooter {
+  align-items: stretch;
+  gap: 16px;
+}
+
+.historyFooter .save {
+  align-self: flex-end;
+}
+
+/* Posted: the same centred heading as "Saved to your log!" */
+.postedNote {
+  font: var(--type-label-xs-regular);
+  color: var(--text-default-secondary);
+  opacity: 0.5;
+}
+
+/* Web: a centred 440px dialog over the dimmed page (the Figma flow is phone-only) */
+.web.web {
+  position: fixed;
+  align-items: center;
+  justify-content: center;
+}
+
+.web .sheet {
+  width: 440px;
+  max-width: 100%;
+  max-height: 90vh;
+  animation: none;
+}
+
+.web .drag {
+  display: none;
+}

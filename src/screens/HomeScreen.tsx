@@ -147,7 +147,7 @@ export function HomeScreen() {
             onSwipeWeek={(dir) => shiftBy(dir, 7)}
             toast={
               state.toast ? (
-                <ToastMessage bare toast={state.toast} onDismiss={dismissToast} onUndo={() => dispatch({ type: 'undoDelete' })} />
+                <ToastMessage bare toast={state.toast} onDismiss={dismissToast} onUndo={() => dispatch({ type: state.lastDeleted || state.lastSkipped ? 'undoDelete' : 'undoPlanChange' })} />
               ) : showReview && reviewDay ? (
                 <Toast
                   variant="inline-alert"

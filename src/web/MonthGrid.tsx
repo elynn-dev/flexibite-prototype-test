@@ -37,12 +37,20 @@ interface MonthGridProps {
   onLog: (day: DayKey, meal: MealTime, recipeId: RecipeId) => void;
   /** A recommended recipe tapped: open it in the side panel, without a date yet. */
   onOpenRecipe: (recipeId: RecipeId) => void;
+  /** All, tapped in the shelf's menu: the planning panel, without a date or recipe yet. */
+  onPlan: () => void;
   /** A card was dragged to another day. */
   onMoved?: (from: DayKey, to: DayKey, recipeId: RecipeId) => void;
   /** The + on empty days: it starts a plan and opens the meal select on that day. Left out = no +. */
   onAdd?: (day: DayKey) => void;
   /** Days are being picked for the open panel: clicking a date opens the meal select beside it. */
   onPickMeal?: (day: DayKey, meal: MealTime) => void;
+  /** Days are being picked, without a meal time (the AI agent's Rearrange my plans): clicking a date toggles it.
+   *  The picked days come in as selectedDays. */
+  onPickDay?: (day: DayKey) => void;
+  /** With onPickDay: a meal is being moved, and its meal time is taken on these days. They and the days before today
+   *  are faded and can't be picked. */
+  blocked?: { meal: MealTime; days: DayKey[] };
   /** Meals picked so far, shown as card-cell layout=icon on their (picked) day. */
   picks?: DayMeal[];
   /** The whole calendar belongs to the open panel: clicking it doesn't close the panel. */
@@ -70,17 +78,22 @@ export function MonthGrid({
   onOpenMeal,
   onLog,
   onOpenRecipe,
+  onPlan,
   onMoved,
   onAdd,
   mode = 'view',
   onPickMeal,
+  onPickDay,
+  blocked,
   picks = [],
   keepPanel,
   beside = false,
   onYearly,
 }: MonthGridProps) {
   const edit = mode === 'edit';
-  const { plans, selectedDay } = usePlanner();
+  const { plans, selectedDay, toast } = usePlanner();
+  // As on the phone: a day just planned stays selected, in Figma mode=succeed, while the message shows.
+  const succeed: DayKey[] = (toast?.kind === 'ok' && toast.days) || [];
   // The month shown follows the selected day, as on the phone; the arrows step through the months
   const month = fromKey(selectedDay).getMonth();
   const showMonth = (n: number) => {
@@ -305,10 +318,24 @@ export function MonthGrid({
     <section className={styles.month} data-keep-panel={keepPanel || undefined}>
       <div className={styles.monthRow}>
         <MonthDayEdit month={MONTH_SHORT[month]} heading="h1" onPrevious={() => showMonth(-1)} onNext={() => showMonth(1)} />
-        <ButtonIcon icon="monthlyCalendar" aria-label="Monthly calendar, show the year" onClick={onYearly} />
+        <div className={styles.tools}>
+          {/* Figma tool-container: Today (button- small, outline), always there on the web */}
+          <Button
+            variant="outline"
+            size="sm"
+            className={styles.todayButton}
+            onClick={() => {
+              dispatch({ type: 'showMonth', day: TODAY });
+              goTo(FIRST_WEEK, true);
+            }}
+          >
+            Today
+          </Button>
+          <ButtonIcon icon="monthlyCalendar" aria-label="Monthly calendar, show the year" onClick={onYearly} />
+        </div>
       </div>
 
-      <RecommendationRow overlap={beside || tight} drag={drag} panelOpen={beside} onOpen={onOpenRecipe} onExpand={(open) => open && goTo(monthAnchor(TODAY), true)} />
+      <RecommendationRow overlap={beside || tight} drag={drag} panelOpen={beside} onOpen={onOpenRecipe} onPlan={onPlan} onExpand={(open) => open && goTo(monthAnchor(TODAY), true)} />
 
       <div className={`${styles.grid} ${beside || tight ? styles.near : ''}`} ref={gridRef}>
         <div className={styles.weekdays} aria-hidden="true">
@@ -330,25 +357,34 @@ export function MonthGrid({
                 // Days outside the month in the heading are grey, and can be used like any other
                 const outside = monthStart(day) !== monthStart(selectedDay);
                 const over = drag?.overDay === day;
+                const closed = !!blocked && (day < TODAY || blocked.days.includes(day));
                 return (
                   <div className={styles.day} key={day} data-day={day} ref={choose ? choosingRef : undefined}>
                     {/* Figma day "container": the date, and while one of its cards is dragged the delete-button
                       (button- medium outline with no border, 44 × 32) at the right; let the card go on it to delete the plan */}
                     <div className={styles.head}>
                       <DateCell
-                        className={landed === day ? styles.landed : undefined}
+                        className={landed === day ? styles.landed : closed ? styles.closed : undefined}
+                        aria-disabled={closed || undefined}
                         date={d.getDate()}
                         today={day === TODAY}
-                        selected={!edit && (selectedDays.includes(day) || choose)}
+                        selected={!edit && (selectedDays.includes(day) || succeed.includes(day) || choose)}
                         aria-pressed={selectedDays.includes(day) || choose || picks.some((p) => p.day === day)}
                         // A card dragged over the day shows it as mode=edit, state=action.
-                        mode={over ? 'edit' : mode}
+                        mode={over ? 'edit' : succeed.includes(day) ? 'succeed' : mode}
                         picked={over || (edit && (choose || selectedDays.includes(day) || picks.some((p) => p.day === day)))}
-                        outside={outside}
-                        data-keep-panel={onPickMeal ? true : undefined}
+                        // Moving a meal: grey only means can't be picked
+                        outside={outside && !blocked}
+                        data-keep-panel={onPickMeal || onPickDay ? true : undefined}
                         aria-expanded={onPickMeal && choose}
                         aria-label={`${longLabel(day)}, ${meals.length} planned`}
                         onClick={(e) => {
+                          if (closed) {
+                            const text = day < TODAY ? "Can't plan a day that has passed" : `${MEAL_LABEL[blocked.meal]} is already on ${shortLabel(day)}`;
+                            dispatch({ type: 'showToast', toast: { kind: 'fail', text, durationMs: 2200 } });
+                            return;
+                          }
+                          if (onPickDay) return onPickDay(day);
                           if (!onPickMeal) return onOpenDay(day);
                           // Near the bottom of the calendar the meal select opens upwards
                           setUp((scrollRef.current?.getBoundingClientRect().bottom ?? Infinity) - e.currentTarget.getBoundingClientRect().top < 180);

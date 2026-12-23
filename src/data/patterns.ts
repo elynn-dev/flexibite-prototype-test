@@ -24,6 +24,31 @@ const top = (counts: Record<string, number>): { key: string; count: number } | n
 };
 const nameOf = (id: RecipeId) => RECIPES[id]?.name ?? id;
 
+// ——— Suggestion rules ———
+
+/**
+ * The weekday (0 = Sunday) among the days being planned often skipped for lack of time: MIN_SEEN or more of its
+ * meals skipped for "No time", and more than half of all that were planned on it. Today counts once answered.
+ */
+export function rushedWeekday(state: Pick<PlannerState, 'plans'>, days: DayKey[]): number | null {
+  const meals = Object.entries(state.plans).flatMap(([day, list]) =>
+    list.filter((m) => day < TODAY || (day === TODAY && (m.done || m.skipped))).map((m) => ({ ...m, weekday: weekday(day) })),
+  );
+  const rushed = days.map(weekday).find((d) => {
+    const planned = meals.filter((m) => m.weekday === d);
+    const noTime = planned.filter((m) => m.skipped && !m.done && m.skipReason === 'No time').length;
+    return noTime >= MIN_SEEN && noTime > planned.length / 2;
+  });
+  return rushed ?? null;
+}
+
+/** Taken off the plan MIN_SEEN times or more since it was last cooked: stop suggesting it. */
+export function isDropped(state: Pick<PlannerState, 'history'>, recipeId: RecipeId): boolean {
+  const own = state.history.filter((e) => e.recipeId === recipeId);
+  const cooked = Math.max(0, ...own.filter((e) => e.kind === 'cooked').map((e) => e.at));
+  return own.filter((e) => e.kind === 'removed' && e.at > cooked).length >= MIN_SEEN;
+}
+
 /** Every planned meal on a day that has passed, flat, with its day. */
 function pastMeals(plans: PlannerState['plans']) {
   return Object.entries(plans)

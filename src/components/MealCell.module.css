@@ -62,21 +62,18 @@
 
 /* state=hover / focus (and the meal whose recipe is open, as in Figma L2): Surface/action-hover-light, Neutral/600 label, photo shown */
 .cell:hover:not(:disabled) .labelRow,
-.wrap:hover .labelRow,
 .cell:focus-visible .labelRow,
 .open .labelRow {
   background: var(--surface-action-hover-light);
 }
 
 .cell:hover:not(:disabled) .label,
-.wrap:hover .label,
 .cell:focus-visible .label,
 .open .label {
   color: var(--text-action-hover);
 }
 
 .cell:hover:not(:disabled) .imageSlot,
-.wrap:hover .imageSlot,
 .cell:focus-visible .imageSlot,
 .cell:active:not(:disabled) .imageSlot,
 .open .imageSlot {
@@ -258,14 +255,9 @@
   min-width: 0;
 }
 
-.chipRow,
-.logAsk .reasons {
+.chipRow {
   display: flex;
   gap: 8px;
-}
-
-.logAsk {
-  min-width: 0;
 }
 
 .askClose {

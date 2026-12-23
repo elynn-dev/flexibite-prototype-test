@@ -20,7 +20,11 @@ interface RecipePanelProps {
   move?: { day: DayKey; meal: MealTime };
   calendarEdit: boolean;
   onCalendar: () => void;
+  /** The search button by the title: on to the planning page. */
+  onSearch: () => void;
   onClose: () => void;
+  /** Opened from the profile's Log: with the Log tab, showing it first. */
+  withLog?: boolean;
 }
 
 /**
@@ -28,7 +32,7 @@ interface RecipePanelProps {
  * meal that was clicked and lists what's still coming of the same recipe, each date with its own servings;
  * a date picked on the calendar moves the selected one. Save stays disabled until something changes.
  */
-export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onClose }: RecipePanelProps) {
+export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onSearch, onClose, withLog }: RecipePanelProps) {
   const { plans, servings: saved, notes } = usePlanner();
   const dispatch = usePlannerDispatch();
   const recipe = WEB_RECIPES[recipeId];
@@ -143,9 +147,10 @@ export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onC
         <RecipeBody
           recipe={recipe}
           perRow={4}
+          withLog={withLog}
           stockOrientation="vertical"
           titleAction={
-            <Link variant="outline-all" aria-label="Search recipes" onClick={notBuilt('Search')}>
+            <Link variant="outline-all" aria-label="Search recipes" onClick={onSearch}>
               <Icon name="search" size={16} />
             </Link>
           }

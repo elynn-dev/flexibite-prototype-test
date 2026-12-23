@@ -42,7 +42,7 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar, onReview }:
   const choose = (id: RecipeId) => {
     setServings(saved[id] ?? 1);
     setNote(notes[id] ?? '');
-    dispatch({ type: 'updateDraft', draft: { recipeId: id, removedRows: [], removedNeeds: [] } });
+    dispatch({ type: 'updateDraft', draft: { recipeId: id, removedRows: [] } });
   };
 
   // Amounts edited on the ingredient cards (one serving's worth, by ingredient id); the draft keeps them.

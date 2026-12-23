@@ -1,4 +1,28 @@
-import type { RecipeId } from './types';
+import type { MealTime, RecipeId } from './types';
+
+/** The meals a recipe suits, for suggestions. A meal the user has cooked it for counts too (see findMeals). */
+export const RECIPE_MEALS: Record<RecipeId, MealTime[]> = {
+  'granola-yogurt-bowl': ['breakfast'],
+  'avocado-toast': ['breakfast', 'lunch'],
+  'pineapple-fried-rice': ['lunch', 'dinner'],
+  'baked-chicken-salad': ['lunch', 'dinner'],
+  'french-toast': ['breakfast'],
+  'grilled-skewers': ['dinner'],
+  'roasted-veggi-salad': ['lunch', 'dinner'],
+  'pesto-pasta': ['lunch', 'dinner'],
+  'cucumber-sandwich': ['breakfast', 'lunch'],
+  bibimbap: ['lunch', 'dinner'],
+  'butter-chicken-curry': ['dinner'],
+  'tomato-soup': ['lunch', 'dinner'],
+  'rainbow-salad': ['lunch', 'dinner'],
+  shakshuka: ['breakfast', 'lunch'],
+  'banana-oat-pancakes': ['breakfast'],
+  'baked-apple-almond-oats': ['breakfast'],
+  'kale-omelette': ['breakfast', 'lunch', 'dinner'],
+  'honey-roasted-carrots': ['lunch', 'dinner'],
+  'pumpkin-soup': ['lunch', 'dinner'],
+  'lemon-butter-prawns': ['dinner'],
+};
 
 /** The hashtags under a recipe's name on the For you cards. */
 export const RECIPE_TAGS: Record<RecipeId, string[]> = {
@@ -16,4 +40,10 @@ export const RECIPE_TAGS: Record<RecipeId, string[]> = {
   'tomato-soup': ['#batchcooking', '#vegetarian'],
   'rainbow-salad': ['#salad', '#vegetarian'],
   shakshuka: ['#onepan', '#vegetarian'],
+  'banana-oat-pancakes': ['#15mintocook', '#brunch'],
+  'baked-apple-almond-oats': ['#baked', '#brunch'],
+  'kale-omelette': ['#25mintocook', '#vegetarian'],
+  'honey-roasted-carrots': ['#roasted', '#vegetarian'],
+  'pumpkin-soup': ['#onepan', '#vegetarian'],
+  'lemon-butter-prawns': ['#onepan', '#seafood'],
 };

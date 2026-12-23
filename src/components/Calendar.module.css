@@ -67,11 +67,11 @@
   box-sizing: border-box;
 }
 
-/* Figma button- small instance (17300:38267): 24 tall, 12 each side (the 1px line inside), square, the line and label in Neutral/600 */
+/* Figma button- small instance (17300:38267): 24 tall, 12 each side (the 1px line inside), pill, the line and label in Neutral/600 */
 .headingEnd button.todayButton.todayButton:not(:has(> img:only-child)) {
   height: 24px;
   padding-inline: 11px;
-  border-radius: 0;
+  border-radius: 500px;
 }
 
 .headingEnd button.todayButton.todayButton:not(:hover, :active, :disabled) {

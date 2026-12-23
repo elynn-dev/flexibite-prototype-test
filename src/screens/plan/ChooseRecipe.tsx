@@ -10,7 +10,9 @@ import { SearchDropdown } from '../../components/SearchDropdown';
 import { SectionHeader } from '../../components/SectionHeader';
 import { Tabs } from '../../components/Tabs';
 import { prepMinutes, suits } from '../../data/avoid';
-import { availability, availabilityLabel, fromYourStaples, mealIdeas, recentMeals, usesFromPantry } from '../../data/history';
+import { availability, availabilityLabel, fromYourStaples, mealIdeas, onBreak, recentMeals, usesFromPantry } from '../../data/history';
+import { rushedWeekday } from '../../data/patterns';
+import { WEEKDAY_NAMES } from '../../lib/dates';
 import { PREP_OPTIONS, type PrepLimit } from '../../data/recipeFilters';
 import { RECIPES } from '../../data/recipes';
 import { RECIPE_TAGS } from '../../data/recipeTags';
@@ -65,18 +67,32 @@ export function ChooseRecipe({ onChoose, flush, listHeight, showAll }: ChooseRec
     .sort((a, b) => a.name.localeCompare(b.name))
     .filter(match);
   // The filter only narrows the search; For you and Use what you have always show their sections.
-  const ideas = mealIdeas({ ...planner, profile: { ...planner.profile, diet: 'No restrictions' } }, showAll ? Infinity : undefined);
-  const prepFit = (ids: RecipeId[]) => ids;
+  const ideas = mealIdeas({ ...planner, profile: { ...planner.profile, diet: 'No restrictions' } }, Infinity);
+  // Suggestion rules (data/patterns): on a weekday often skipped for lack of time the Go-to meals go quickest
+  // first (Enjoyed and Back-on-it have nothing to do with time), and after a break the Back-on-it meals lead.
+  // (pendingDay: the web panel's date before its meal time is picked.)
+  const rushed = rushedWeekday(planner, draft.pendingDay ? [...draft.dates, draft.pendingDay] : draft.dates);
+  const pick = (ids: RecipeId[]) => (showAll ? ids : ids.slice(0, 4)); // 4 a group, as on the home shelf
+  const quickest = (ids: RecipeId[]) => [...ids].sort((a, b) => (prepMinutes(a) ?? Infinity) - (prepMinutes(b) ?? Infinity));
+  /** Meals picked by time say their time: it takes the first hashtag's place beside one other. */
+  const tags = (id: RecipeId, timed: boolean) => {
+    const minutes = prepMinutes(id);
+    if (!timed || minutes === null) return RECIPE_TAGS[id];
+    return [`#${minutes}mintocook`, ...RECIPE_TAGS[id].filter((t) => !t.endsWith('mintocook')).slice(0, 1)];
+  };
   const forYou = [
-    { icon: 'repeat', title: 'Go-to meal', subtitle: 'You choose this meal repeatedly', ids: prepFit(ideas.goTo) },
-    { icon: 'heartSm', title: 'Enjoyed Meals', subtitle: 'You reviewed positively.', ids: prepFit(ideas.enjoyed) },
-    { icon: 'backOnIt', title: 'Back-on-it meal', subtitle: 'Often helps you get back on track', ids: prepFit(ideas.backOnIt) },
+    { icon: 'repeat', title: 'Go-to meal', subtitle: 'You choose this meal repeatedly', ids: pick(rushed === null ? ideas.goTo : quickest(ideas.goTo)) },
+    { icon: 'heartSm', title: 'Enjoyed Meals', subtitle: 'You reviewed positively.', ids: pick(ideas.enjoyed) },
+    { icon: 'backOnIt', title: 'Back-on-it meal', subtitle: 'Often helps you get back on track', ids: pick(ideas.backOnIt) },
   ].filter((s) => s.ids.length > 0) as { icon: IconName; title: string; subtitle: string; ids: RecipeId[] }[];
+  if (onBreak(planner)) forYou.sort((a, b) => Number(b.icon === 'backOnIt') - Number(a.icon === 'backOnIt'));
+  const timed = rushed === null ? undefined : forYou.find((s) => s.icon === 'repeat');
+  if (timed && rushed !== null) timed.subtitle = `Quickest first, you often skip ${WEEKDAY_NAMES[rushed]}s for time`;
   const staples = fromYourStaples(planner, Infinity);
 
   const item = (c: Choice) => <ListItem key={c.name} label={c.name} image={c.image} onClick={() => onChoose(c.recipeId)} />;
   /** For you: Figma card container (16164:19357), a 98px photo over the name and its tags. */
-  const tile = (id: RecipeId) => (
+  const tile = (id: RecipeId, timed: boolean) => (
     <button type="button" className={styles.tile} key={id} onClick={() => onChoose(id)}>
       <span className={styles.tilePhoto}>
         <img src={RECIPES[id].thumb} alt="" />
@@ -85,7 +101,7 @@ export function ChooseRecipe({ onChoose, flush, listHeight, showAll }: ChooseRec
         <span className={styles.tileText}>
           <span className={`${styles.tileName} label-sm-medium`}>{RECIPES[id].name}</span>
           <span className={styles.tileTags}>
-            {RECIPE_TAGS[id].map((t) => (
+            {tags(id, timed).map((t) => (
               <span key={t}>{t}</span>
             ))}
           </span>
@@ -181,7 +197,7 @@ export function ChooseRecipe({ onChoose, flush, listHeight, showAll }: ChooseRec
           <section className={styles.ideaSection} key={s.title}>
             <SectionHeader className={styles.ideaHeader} icon={<Icon name={s.icon} size={16} />} title={s.title} />
             <p>{s.subtitle}</p>
-            <div className={`${styles.ideaRow} ${showAll ? styles.wrap : ''} hide-scrollbar`}>{s.ids.map(tile)}</div>
+            <div className={`${styles.ideaRow} ${showAll ? styles.wrap : ''} hide-scrollbar`}>{s.ids.map((id) => tile(id, s === timed))}</div>
           </section>
         ))
       ) : (

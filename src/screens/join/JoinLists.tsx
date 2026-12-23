@@ -8,7 +8,7 @@ import { SectionHeader } from '../../components/SectionHeader';
 import { UserListItem } from '../../components/UserListItem';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { PEOPLE, POSTS, SOON, TAGS } from './joinData';
-import { joinPostId } from './feedPosts';
+import { ago, generalPosts, joinPostId } from './feedPosts';
 import styles from './Join.module.css';
 
 /**
@@ -20,7 +20,8 @@ export function JoinLists({ className, phone }: {
   /** Phone Join-in feed: smaller section titles, no "See more", and "People who cook like you". */
   phone?: boolean;
 }) {
-  const { join, saved } = usePlanner();
+  const state = usePlanner();
+  const { join, saved } = state;
   const dispatch = usePlannerDispatch();
   const [tag, setTag] = useState(TAGS[0]);
 
@@ -84,6 +85,22 @@ export function JoinLists({ className, phone }: {
             ))}
           </div>
           <div className={styles.posts}>
+            {generalPosts(state).map((p) => (
+              <Post
+                key={p.id}
+                name={p.name}
+                time={ago(p.at ?? 0)}
+                avatar={p.avatar}
+                avatarBackground={p.avatarBackground}
+                image={p.image}
+                imageAlt={p.imageAlt}
+                note={p.note}
+                comments={p.comments}
+                contentGap={24}
+                saved={saved.some((s) => s.id === p.id)}
+                onSave={() => dispatch({ type: 'toggleSavedPost', id: p.id })}
+              />
+            ))}
             {POSTS.map((p) => (
               <Post
                 key={p.name}

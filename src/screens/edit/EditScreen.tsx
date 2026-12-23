@@ -28,6 +28,7 @@ import styles from './EditScreen.module.css';
 type EditToast =
   | { kind: 'hint' | 'ok' | 'fail'; text: string }
   | { kind: 'deleted'; text: string }
+  | { kind: 'placed'; text: string }
   | { kind: 'sugg'; pattern: string; ends: string };
 
 /** A card on the selected day: its meal time and recipe (a day can have two dinners). */
@@ -70,6 +71,8 @@ export function EditScreen() {
   /** Plans added by accepting a suggestion, so "×" can take them back. */
   const [added, setAdded] = useState<PlanEntry[] | null>(null);
   const [deleted, setDeleted] = useState<{ day: DayKey; meals: PlannedMeal[] } | null>(null);
+  /** The last drop (copied or moved), so Undo can take it back. */
+  const [placed, setPlaced] = useState<{ from: DayKey; to: DayKey; plan: PlannedMeal; moved: boolean } | null>(null);
   /** Meals ticked with the checkbox above each card, to remove together. */
   const [checked, setChecked] = useState<PlanKey[]>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -114,6 +117,7 @@ export function EditScreen() {
     setPicked(null);
     setAdded(null);
     setDeleted(null);
+    setPlaced(null);
     if (!plan) return;
     if (day < TODAY) {
       setToast({ kind: 'fail', text: PAST_MSG }, 2200);
@@ -139,7 +143,26 @@ export function EditScreen() {
     latest.current.suggestion = res.suggestion;
     setLanded(day);
     setTimeout(() => setLanded(null), 500);
-    setToast({ kind: 'ok', text: 'Plans added!' }, 1400);
+    // Say plainly what the drop did: "Keep on current day" copies, otherwise the meal moves.
+    const moved = !keep && src !== day;
+    if (src === day) {
+      setToast(restingToast(res.suggestion, null));
+      return;
+    }
+    setPlaced({ from: src, to: day, plan, moved });
+    setToast({ kind: 'placed', text: `${moved ? 'Moved' : 'Copied'} to ${shortLabel(day)}` }, 4000);
+  };
+
+  const undoPlaced = () => {
+    if (!placed) return;
+    const { from, to, plan, moved } = placed;
+    dispatch({ type: 'removePlan', day: to, meal: plan.meal, recipeId: plan.recipeId });
+    if (moved) dispatch({ type: 'addPlans', entries: [{ day: from, meal: plan.meal, recipeId: plan.recipeId }] });
+    select(from);
+    setPlaced(null);
+    setSuggestion(null);
+    latest.current.suggestion = null;
+    setToast(HINT);
   };
 
   // A recipe dragged from the shelf onto a day is planned there (Figma edit-3: PLAN ADDED).
@@ -159,7 +182,7 @@ export function EditScreen() {
     dispatch({ type: 'addPlans', entries: [{ day, meal: plan.meal, recipeId: plan.recipeId }] });
     setLanded(day);
     setTimeout(() => setLanded(null), 500);
-    setToast({ kind: 'ok', text: 'Plan added' }, 1400);
+    setToast(restingToast(latest.current.suggestion, null));
   });
 
   /** Empty day (Figma edit-2): RECIPE opens the recipe search for that day. */
@@ -210,7 +233,7 @@ export function EditScreen() {
     setPicked(null);
     dispatch({ type: 'removePlan', day: selectedDay, meal: plan.meal, recipeId: plan.recipeId });
     dispatch({ type: 'addPlans', entries: [{ day: selectedDay, meal: to, recipeId: plan.recipeId }] });
-    setToast({ kind: 'ok', text: 'Changes saved!' }, 1400);
+    setToast(restingToast(suggestion, null));
   };
 
   const undoDelete = () => {
@@ -391,7 +414,7 @@ export function EditScreen() {
       <div className={styles.body}>
         {/* Figma calendar-edit → calendar-base: state=open, recipe-list on, disclosure button off */}
         <Calendar
-          toast={<ToastView toast={toast} onUndo={undoDelete} onAccept={acceptSuggestion} onDismiss={dismissSuggestion} />}
+          toast={<ToastView toast={toast} onUndo={undoDelete} onUndoPlaced={undoPlaced} onAccept={acceptSuggestion} onDismiss={dismissSuggestion} />}
           toastAlign={toast.kind === 'sugg' ? 'end' : 'center'}
           inline
           editMode
@@ -505,7 +528,10 @@ export function EditScreen() {
           <div className={styles.ghost} style={{ left: drag.x, top: drag.y }}>
             {drag.nearBin && <span className={`${styles.tip} label-xs-regular-upper`}>Remove</span>}
             {!drag.nearBin && drag.overDay && (
-              <span className={`${styles.tip} label-xs-regular-upper`}>{shortLabel(drag.overDay)}</span>
+              <span className={`${styles.tip} label-xs-regular-upper`}>
+                {drag.overDay !== selectedDay && showKeep && !keep ? 'Move to ' : drag.overDay !== selectedDay ? 'Copy to ' : ''}
+                {shortLabel(drag.overDay)}
+              </span>
             )}
             <CroppedImage
               src={RECIPES[planOf(drag.meal)?.recipeId ?? 'avocado-toast'].thumb}
@@ -525,11 +551,13 @@ function pickToast(meal: MealTime): EditToast {
 function ToastView({
   toast,
   onUndo,
+  onUndoPlaced,
   onAccept,
   onDismiss,
 }: {
   toast: EditToast;
   onUndo: () => void;
+  onUndoPlaced: () => void;
   onAccept: () => void;
   onDismiss: () => void;
 }) {
@@ -537,5 +565,6 @@ function ToastView({
     return <Toast variant="suggestion" pattern={toast.pattern} ends={toast.ends} onAccept={onAccept} onDismiss={onDismiss} />;
   }
   if (toast.kind === 'deleted') return <Toast variant="succeed" label={toast.text} onUndo={onUndo} />;
+  if (toast.kind === 'placed') return <Toast variant="succeed" label={toast.text} onUndo={onUndoPlaced} />;
   return <Toast variant={toast.kind === 'ok' ? 'succeed' : toast.kind === 'fail' ? 'failed' : 'hint'} label={toast.text} />;
 }

@@ -1,20 +1,18 @@
+import { useState } from 'react';
+import { CreatePostSheet } from '../../overlays/CreatePostSheet';
 import { Icon } from '../../components/Icon';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
-import { feedPosts } from './feedPosts';
+import { ago, feedPosts } from './feedPosts';
 import { Button } from '../../components/Button';
 import { Post } from '../../components/Post';
 import { SelectButton } from '../../components/Select';
 import styles from './Join.module.css';
 
-function ago(at: number) {
-  const min = Math.max(0, Math.round((Date.now() - at) / 60000));
-  return min < 1 ? 'Just now' : `${min} min ago`;
-}
-
 /** Figma group feed: tool bar (select, search, new post), then the post 36px below. */
 export function GroupFeed({ toolsHidden }: { /** Phone only: the tool bar is held under the small block; true = slid away with it. */ toolsHidden?: boolean }) {
   const state = usePlanner();
   const dispatch = usePlannerDispatch();
+  const [posting, setPosting] = useState(false);
   return (
     <>
       <div className={`${styles.tools} ${toolsHidden === undefined ? '' : styles.toolsHeld} ${toolsHidden ? styles.toolsHidden : ''}`}>
@@ -23,11 +21,12 @@ export function GroupFeed({ toolsHidden }: { /** Phone only: the tool bar is hel
           <Button variant="outline" size="sm" aria-label="Search">
             <Icon name="searchTool" size={16} />
           </Button>
-          <Button variant="outline" size="sm" aria-label="New post">
+          <Button variant="outline" size="sm" aria-label="New post" onClick={() => setPosting(true)}>
             <Icon name="createPost" size={16} />
           </Button>
         </div>
       </div>
+      {posting && <CreatePostSheet web={toolsHidden === undefined} onClose={() => setPosting(false)} />}
       {/* Meals the user shared from the Log sheet, newest first */}
       {feedPosts(state).map((p) => (
         <Post

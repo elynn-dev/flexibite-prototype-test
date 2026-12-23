@@ -28,3 +28,29 @@
 .menu {
   filter: drop-shadow(0 16px 13.6px rgba(0, 0, 0, 0.1));
 }
+
+/* Range mode: what to tap next, under the calendar */
+.daysFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.rangeHint {
+  margin: 0;
+  font: var(--type-label-sm-regular);
+  color: var(--neutral-500);
+}
+
+/* Days mode: days before today can't be picked */
+.past {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Moving a meal: why some days are faded */
+.blockedHint {
+  margin-top: 12px;
+}

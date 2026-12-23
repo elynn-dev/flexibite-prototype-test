@@ -3,6 +3,9 @@
   flex: 1;
   min-width: 0;
   background: var(--surface-page);
+  /* a recipe opened from the Log sits beside the page (PushPanel) */
+  padding-right: var(--panel-push);
+  transition: padding-right var(--panel-duration) var(--panel-ease);
 }
 
 /* the phone's settings pages keep their width in the page */

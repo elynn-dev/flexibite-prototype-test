@@ -3,15 +3,18 @@ import { RECOMMENDED, type ShelfRecipe } from '../web/webRecipes';
 import type { PlannerState } from '../state/plannerReducer';
 
 /** Every list's recipes in one row, in order, each knowing its list (as on the web home). The lists are
- *  Meal Ideas' (Enjoyed, Back-on-it, Go-to) from what was cooked; each Figma slot keeps its colour and lean. */
+ *  Meal Ideas' (Go-to, Enjoyed, Back-on-it, as on For you) from what was cooked. */
 export function shelfBooks(state: PlannerState) {
   const ideas = mealIdeas(state, 4);
   const last = lastCooked(state);
-  const lists = [ideas.enjoyed, ideas.backOnIt, ideas.goTo];
-  return RECOMMENDED.flatMap(({ recipes: slots }, list) =>
-    lists[list].map((recipeId, i): { plan: ShelfRecipe; list: number } => {
+  const lists = [ideas.goTo, ideas.enjoyed, ideas.backOnIt];
+  // The spines' colours and leans run along the shelf in Figma's order, whatever meals stand on them.
+  const looks = RECOMMENDED.flatMap((r) => r.recipes);
+  return lists
+    .flatMap((ids, list) => ids.map((recipeId) => ({ recipeId, list })))
+    .map(({ recipeId, list }, i): { plan: ShelfRecipe; list: number } => {
+      const look = looks[i];
       const been = last.get(recipeId);
-      return { plan: { ...slots[i], recipeId, meal: been?.meal ?? slots[i].meal, last: been?.day ?? slots[i].last }, list };
-    }),
-  );
+      return { plan: { ...look, recipeId, meal: been?.meal ?? look.meal, last: been?.day ?? look.last }, list };
+    });
 }

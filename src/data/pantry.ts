@@ -8,7 +8,7 @@ const img = (id: string) => ingredientPhoto(id) ?? '';
  * (granola bowls, avocado toast, pineapple fried rice, chicken salad, French toast in the next two weeks):
  * the staples are there, a few fresh things have run short, and some meals need a shop.
  * Short for the plan: Avocado (have 1, need 3), Bread (1 of 2), Bell Tomato (1 of 2), Eggs (4 of 5),
- * Pineapple (none), Chicken Breast and White Bread (not here). Plus things that aren't for the plan
+ * Pineapple (none), Chicken Breast (not here). Plus things that aren't for the plan
  * (banana, lemon, apples, pumpkin), as in any kitchen.
  */
 export const INITIAL_PANTRY: PantryItem[] = [

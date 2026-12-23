@@ -12,6 +12,18 @@
   justify-content: space-between;
 }
 
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Figma button- small (17353:46890): 32 tall, 20 each side, pill, label 12px */
+.todayButton.todayButton {
+  border-radius: 500px;
+  font: var(--type-label-sm-regular);
+}
+
 /* 62px under the recommended recipes, 20px with a panel open */
 .grid {
   margin-top: 38px;
@@ -149,13 +161,6 @@
   transform: rotate(-3deg);
 }
 
-/* A dragged recipe keeps the size it had in its row */
-.ghostTile {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-}
-
 /* The chip with the day, over a dragged card */
 .tip {
   position: absolute;
@@ -177,3 +182,8 @@
 }
 
 /* The phone's Log sheet over the page: a 393-wide column centred, the page dimmed */
+
+/* Moving a meal: a day that has passed, or already has that meal time */
+.closed {
+  opacity: 0.35;
+}

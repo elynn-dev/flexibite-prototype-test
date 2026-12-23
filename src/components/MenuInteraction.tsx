@@ -8,10 +8,12 @@ interface MenuInteractionProps {
   labels: string[];
   value: number;
   onChange: (index: number) => void;
+  /** A click or tap on a name (a hover only rolls it to the middle). */
+  onSelect?: (index: number) => void;
 }
 
 /** Figma web "menu-interaction": hovering the name above or below rolls it to the middle line, which is the chosen one. */
-export function MenuInteraction({ labels, value, onChange }: MenuInteractionProps) {
+export function MenuInteraction({ labels, value, onChange, onSelect }: MenuInteractionProps) {
   const line = useRef<number | null>(null);
   const rolledAt = useRef(0);
 
@@ -36,7 +38,10 @@ export function MenuInteraction({ labels, value, onChange }: MenuInteractionProp
       // A click on the name that the hover has just rolled away doesn't choose the one now in its place.
       onClickCapture={(e) => e.timeStamp - rolledAt.current < 600 && e.stopPropagation()}
     >
-      <Menu plain items={labels.map((label, i) => ({ label, selected: i === value, onSelect: () => onChange(i) }))} />
+      <Menu plain items={labels.map((label, i) => ({ label, selected: i === value, onSelect: () => {
+        onChange(i);
+        onSelect?.(i);
+      } }))} />
     </div>
   );
 }

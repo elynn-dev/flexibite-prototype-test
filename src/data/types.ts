@@ -10,7 +10,8 @@ export const MEAL_LABEL: Record<MealTime, string> = {
 
 export type RecipeId = 'granola-yogurt-bowl' | 'avocado-toast' | 'pineapple-fried-rice' | 'baked-chicken-salad' | 'french-toast'
   | 'grilled-skewers' | 'roasted-veggi-salad' | 'pesto-pasta' | 'cucumber-sandwich'
-  | 'bibimbap' | 'butter-chicken-curry' | 'tomato-soup' | 'rainbow-salad' | 'shakshuka';
+  | 'bibimbap' | 'butter-chicken-curry' | 'tomato-soup' | 'rainbow-salad' | 'shakshuka'
+  | 'banana-oat-pancakes' | 'baked-apple-almond-oats' | 'kale-omelette' | 'honey-roasted-carrots' | 'pumpkin-soup' | 'lemon-butter-prawns';
 
 export type IngredientId = 'avocado' | 'bread' | 'egg' | 'olive-oil' | 'salt';
 
@@ -39,6 +40,8 @@ export interface ImageCrop {
 export interface Recipe {
   id: RecipeId;
   name: string;
+  /** The first tag under the title. */
+  difficulty: 'Easy' | 'Medium' | 'Hard';
   /** Cooking time and calories under the title, e.g. "20min to cook", "234kcal". The meal-history tag ("Go-to meal") is added in front when it applies. */
   info: string[];
   /** Photo used on the horizontal meal card and the recipe page. */
@@ -121,7 +124,7 @@ export type SuggestedChange =
 
 /** Why it was suggested. The app works `code` out from real data; the model only words `text`. */
 export interface SuggestionReason {
-  code: 'have-ingredients' | 'cooked-before' | 'rated-well' | 'quick' | 'back-on-it' | 'routine' | 'often-skipped' | 'asked-for';
+  code: 'have-ingredients' | 'cooked-before' | 'rated-well' | 'quick' | 'easier' | 'back-on-it' | 'routine' | 'often-skipped' | 'busy-day' | 'free-day' | 'asked-for';
   /** The sentence shown to the user. */
   text: string;
 }
@@ -131,12 +134,16 @@ export interface SuggestionReason {
 export type SuggestionOutcome = 'pending' | 'accepted' | 'changed' | 'dismissed' | 'notChosen' | 'ignored';
 
 export interface SuggestionItem {
+  /** A swap: why our pick is the best one, in one sentence. */
+  why?: string;
   id: string;
   change: SuggestedChange;
   reasons: SuggestionReason[];
   outcome: SuggestionOutcome;
   /** Only for 'changed': what was saved instead. */
   final?: SuggestedChange;
+  /** A swap: other recipes that pass the same test (the next best, up to 3), each with its own reasons. */
+  alternatives?: { recipeId: RecipeId; reasons: SuggestionReason[] }[];
 }
 
 /** Something the assistant offered: "pickOne" = 2–3 alternatives for one slot, "together" = a plan for several days. */
@@ -159,10 +166,13 @@ export interface SavedPost {
 /** A post the user shared to the group from the Log sheet (shown at the top of the group feed). */
 export interface GroupPost {
   id: string;
-  recipeId: RecipeId;
-  meal: MealTime;
-  day: DayKey;
-  feeling: Feeling;
+  /** The meal brought into the post (Create a post → Bring meal history); a post can be just a photo or note. */
+  recipeId?: RecipeId;
+  meal?: MealTime;
+  day?: DayKey;
+  feeling?: Feeling;
+  /** Where it was posted. */
+  group?: 'general' | 'home-cooking';
   note?: string;
   photo?: string;
   /** When it was shared (ms). */
@@ -204,6 +214,8 @@ export interface PantryItem {
   shelf?: PantryShelf;
   /** Shown in red after the amount was just changed. */
   highlight?: boolean;
+  /** When it was last added or changed (ms); Sort → Recently updated puts these first. */
+  updatedAt?: number;
 }
 
 export interface UsedIngredient {

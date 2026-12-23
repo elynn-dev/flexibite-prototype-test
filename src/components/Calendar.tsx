@@ -34,6 +34,8 @@ interface CalendarProps {
   editMode?: boolean;
   /** Extra class for one day's cell (Edit plans: the drop animation). */
   cellClassName?: (day: DayKey) => string | undefined;
+  /** Days of the next and last month look like the others (moving a meal: grey only means can't be picked). */
+  plainOutside?: boolean;
   /** Month arrows (Home): show another month. Without it the heading is just the month. */
   onShowMonth?: (day: DayKey) => void;
   /** Figma calendar-base toast: 12 under the dates, above the disclosure arrow. */
@@ -123,7 +125,7 @@ export function Calendar(props: CalendarProps) {
                     picked={dragOverDay === key || (!!editMode && isSelected(key))}
                     data-day={key}
                     complete={meals.length > 0 && meals.every((m) => m.done)}
-                    outside={d.getMonth() !== month}
+                    outside={!props.plainOutside && d.getMonth() !== month}
                     meals={meals}
                     aria-label={`${longLabel(key)}, ${meals.length} planned`}
                     onClick={() => onSelectDay(key)}

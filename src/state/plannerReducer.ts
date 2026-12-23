@@ -51,8 +51,6 @@ export interface PlanDraft {
   recipeId: RecipeId | null;
   /** "day|meal" rows removed on the summary screen. */
   removedRows: string[];
-  /** Ingredient names removed from "You may need". */
-  removedNeeds: string[];
   /** The open tab on Choose a meal (default For you). */
   tab?: ChooseTab;
   /** What was changed in the recipe's ingredients while planning (per serving; 0 = taken out), for "You may need". */
@@ -163,7 +161,7 @@ export interface ShopReview {
   removed: string[];
 }
 
-const EMPTY_DRAFT: PlanDraft = { dates: [], types: {}, recipeId: null, removedRows: [], removedNeeds: [] };
+const EMPTY_DRAFT: PlanDraft = { dates: [], types: {}, recipeId: null, removedRows: [] };
 
 export const initialState: PlannerState = {
   screen: 'home',
@@ -238,8 +236,6 @@ export type PlannerAction =
   | { type: 'clearDay'; day: DayKey }
   /** Move a meal to another day (web: dragging its card). */
   | { type: 'movePlan'; from: DayKey; to: DayKey; meal: MealTime; recipeId?: RecipeId }
-  /** Tick a planned meal off, or back on. */
-  | { type: 'toggleDone'; day: DayKey; meal: MealTime; recipeId?: RecipeId }
   /** Phone review slider let go: the meal is eaten, with how it went. */
   | { type: 'reviewMeal'; day: DayKey; meal: MealTime; recipeId?: RecipeId; feeling: Feeling; note?: string; photo?: string; shared?: boolean }
   /** Complete card's reset-button: not reviewed yet, the slider comes back. */
@@ -249,7 +245,6 @@ export type PlannerAction =
   | { type: 'deletePlan'; day: DayKey; meal: MealTime; recipeId?: RecipeId }
   | { type: 'undoDelete' }
   | { type: 'skipMeal'; day: DayKey; meal: MealTime; recipeId: RecipeId; reason: string }
-  | { type: 'removeRecipeFromDay'; day: DayKey; meal: MealTime; recipeId: RecipeId }
   // Recipe
   | { type: 'openRecipe'; recipeId: RecipeId; returnTo: Screen; mode?: 'view' | 'plan'; tab?: 'recipe' | 'log'; slot?: { day: DayKey; meal: MealTime } }
   /** A recipe tapped by itself (shelf, Pantry, Profile): its page opens with no date, to choose one and save. */
@@ -275,8 +270,6 @@ export type PlannerAction =
   /** Straight to Choose a meal (Home's and Pantry's "See more"), with no date chosen yet. */
   | { type: 'chooseMeal'; from: 'home' | 'pantry'; tab?: ChooseTab }
   | { type: 'updateDraft'; draft: Partial<PlanDraft> }
-  /** planMore: add the meals but not the shopping (that comes on Edit plans → Done). */
-  | { type: 'commitDraft'; planMore?: boolean }
   // "You may need" after Edit plans or the recipe page
   | { type: 'reviewNeeds'; entries: PlanEntry[]; days: DayKey[]; text?: string; back: ShopReview['back']; pending?: boolean }
   | { type: 'shopPlanMore' }
@@ -288,8 +281,6 @@ export type PlannerAction =
   | { type: 'cancelEdit' }
   | { type: 'shopBack' }
   | { type: 'removeReviewNeed'; name: string }
-  /** A date chip's meal time: the planned meal moves to another time on the same day. */
-  | { type: 'changeMealTime'; day: DayKey; recipeId: RecipeId; from: MealTime; to: MealTime }
   /** You may need, × on a meal: it comes off the plan and off this list; with none left, back. */
   | { type: 'removeReviewMeal'; entry: { day: DayKey; meal: MealTime; recipeId: RecipeId } }
   | { type: 'finishShopReview'; addToBasket: boolean }
@@ -298,6 +289,9 @@ export type PlannerAction =
   | { type: 'changeCartQuantity'; index: number; delta: number }
   | { type: 'changeCartUnit'; index: number; unit: string }
   | { type: 'removeCheckedCartItems' }
+  | { type: 'addCartItem'; name: string; unit: string }
+  /** The checkbox in the bar under the list: check every item, or uncheck them all. */
+  | { type: 'setAllCartChecked'; checked: boolean }
   /** "Items to pantry": the checked items leave the list and join the pantry. */
   | { type: 'moveCheckedToPantry' }
   | { type: 'dismissNextUp'; key: string }
@@ -308,8 +302,9 @@ export type PlannerAction =
   | { type: 'markPostsRead'; ids: string[] }
   | { type: 'logOffer'; offer: SuggestionOffer }
   | { type: 'answerOffer'; offerId: string; answers: { itemId: string; outcome: SuggestionOutcome; final?: SuggestedChange }[] }
-  /** The user confirmed these items: all the changes are made in one step (one Undo). `final` = what they edited it to. */
-  | { type: 'applySuggestedChanges'; offerId: string; items: { itemId: string; final?: SuggestedChange }[] }
+  /** The user confirmed these items: all the changes are made in one step (one Undo). `final` = what they edited it to.
+   *  own = moves and removals the user chose themself (not suggestions), made in the same step. */
+  | { type: 'applySuggestedChanges'; offerId?: string; items: { itemId: string; final?: SuggestedChange }[]; own?: SuggestedChange[] }
   | { type: 'clearJustShared' }
   | { type: 'showPost'; id: string }
   | { type: 'clearFocusPost' }
@@ -353,13 +348,6 @@ export function draftRows(draft: PlanDraft): { day: DayKey; meal: MealTime }[] {
     .filter((r) => !draft.removedRows.includes(`${r.day}|${r.meal}`));
 }
 
-interface Need {
-  name: string;
-  amount: number;
-  unit: string;
-}
-
-const NEED_UNITS: Record<string, string> = { Avocado: 'whole', Egg: 'whole', Bread: 'Slices' };
 
 /** Something to buy, in the unit it's bought by (see shopUnits). */
 export interface ShopNeed {
@@ -373,28 +361,6 @@ export interface ShopNeed {
 function toShop(name: string, short: number, recipeUnit: string): ShopNeed {
   const unit = recipeUnit.toUpperCase();
   return buyUnits(name).includes(unit) ? { name, amount: short, unit } : { name, amount: 1, unit: buyUnit(name) };
-}
-
-/**
- * "You may need" on the summary: what the pantry is short of for the planned rows (the recipe's
- * ingredients × servings × meals). A counted ingredient needs what's missing; one the pantry counts in
- * another unit (Eggs by the tray) is taken as enough; a staple is needed only once it's Out.
- */
-export function draftNeeds(state: PlannerState): ShopNeed[] {
-  const { draft } = state;
-  const times = draftRows(draft).length;
-  if (!times || !draft.recipeId) return [];
-  const servings = state.servings[draft.recipeId] ?? 1;
-  return mealIngredients(draft.recipeId, draft.amounts)
-    .flatMap((i): ShopNeed[] => {
-      const stock = pantryStock(state.pantry, i.name, i.unit);
-      if (typeof stock !== 'number') return stock === 'out' ? [toShop(i.name, 1, '')] : [];
-      const held = countIn(state.pantry, i.name, i.unit);
-      if (held === null) return [];
-      const short = Math.round((i.amount * servings * times - held) * 100) / 100;
-      return short > 0 ? [toShop(i.name, short, i.unit)] : [];
-    })
-    .filter((n) => !draft.removedNeeds.includes(n.name));
 }
 
 /**
@@ -449,25 +415,11 @@ function addNeedsToCart(cart: CartItem[], needs: ShopNeed[]): CartItem[] {
   return next;
 }
 
-/** Ingredient totals for a recipe planned a number of times. */
-function recipeNeeds(state: PlannerState, meals: PlannedMeal[]): Need[] {
-  const totals = new Map<string, Need>();
-  for (const m of meals) {
-    const servings = mealServings(state.servings, m);
-    for (const i of mealIngredients(m.recipeId, m.amounts)) {
-      if (!NEED_UNITS[i.name]) continue;
-      const t = totals.get(i.name) ?? { name: i.name, amount: 0, unit: NEED_UNITS[i.name] };
-      t.amount += i.amount * servings;
-      totals.set(i.name, t);
-    }
-  }
-  return [...totals.values()].map((n) => ({ ...n, amount: Math.round(n.amount * 100) / 100 })).filter((n) => n.amount > 0);
-}
-
-/** "You need" on the web's planned meals panel: ingredient totals for a day's meals. */
-export function dayNeeds(state: PlannerState, day: DayKey): Need[] {
-  const meals = mealsOn(state.plans, day);
-  return [...new Set(meals.map((m) => m.recipeId))].flatMap((id) => recipeNeeds(state, meals.filter((m) => m.recipeId === id)));
+/** "You may need" on the web's planned meals panel: the phone's list, for the meals still to be cooked that day. */
+export function dayNeeds(state: PlannerState, day: DayKey): ShopNeed[] {
+  if (day < TODAY) return [];
+  const upcoming = mealsOn(state.plans, day).filter((m) => !m.done && !m.skipped);
+  return planNeeds(state, upcoming.map((m) => ({ ...m, day })));
 }
 
 function withoutMeal(plans: PlannerState['plans'], day: DayKey, keep: (p: PlannedMeal) => boolean) {
@@ -540,15 +492,15 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
 }
 
 function withPlanChange(state: PlannerState, next: PlannerState, action: PlannerAction): PlannerState {
-  if (['reset', 'undoPlanChange', 'toggleDone', 'checkIn', 'undoCheckIn'].includes(action.type)) return next;
+  if (['reset', 'undoPlanChange', 'checkIn', 'undoCheckIn'].includes(action.type)) return next;
   if (next.plans === state.plans && next.servings === state.servings) return next;
   const count = (s: PlannerState) => Object.values(s.plans).flat().length;
   const diff = count(next) - count(state);
   const move =
     action.type === 'movePlan' ? action : action.type === 'saveRecipe' && action.move ? { from: action.move.from, to: action.move.to.day } : null;
-  const text = move && move.from !== move.to ? `Plan moved from ${shortLabel(move.from)} to ${shortLabel(move.to)}` : diff > 0 ? 'Plan added' : diff < 0 ? 'Plan deleted' : 'Plan changed';
+  const text = action.type === 'applySuggestedChanges' ? 'Plans rearranged' : move && move.from !== move.to ? `Plan moved from ${shortLabel(move.from)} to ${shortLabel(move.to)}` : diff > 0 ? 'Plan added' : diff < 0 ? 'Plan deleted' : 'Plan changed';
   const { plans, servings, cart, usedIngredients, history } = state;
-  const suggestion = action.type === 'applySuggestedChanges' ? { offerId: action.offerId, itemIds: action.items.map((i) => i.itemId) } : undefined;
+  const suggestion = action.type === 'applySuggestedChanges' && action.offerId ? { offerId: action.offerId, itemIds: action.items.map((i) => i.itemId) } : undefined;
   return { ...next, planChange: { text, movedFrom: move?.from, suggestion, before: { plans, servings, cart, usedIngredients, history } } };
 }
 
@@ -579,15 +531,35 @@ function applyChange(state: PlannerState, change: SuggestedChange): PlannerState
   }
 }
 
+/** The user's own moves and removals. The moved meals are all lifted first, then put down, so one can take the place
+ *  another leaves. */
+function applyOwn(state: PlannerState, own: SuggestedChange[]): PlannerState {
+  let s = state;
+  const moving: PlanEntry[] = [];
+  for (const c of own) {
+    if (c.kind !== 'move') {
+      s = applyChange(s, c);
+      continue;
+    }
+    const plan = s.plans[c.from.day]?.find((p) => isPlan(p, c.from.meal, c.recipeId));
+    if (!plan) continue;
+    s = { ...s, plans: withoutMeal(s.plans, c.from.day, (p) => p !== plan) };
+    moving.push({ ...plan, day: c.to.day, meal: c.to.meal });
+  }
+  return moving.length ? { ...s, plans: withEntries(s.plans, moving) } : s;
+}
+
 /** The user confirmed these suggestions: every change is made, each is noted in the history with its item id,
  *  and the offer records what happened (accepted, or changed when the user edited it; in a pick-one offer the
  *  other alternatives become notChosen). */
 function applySuggestions(state: PlannerState, action: Extract<PlannerAction, { type: 'applySuggestedChanges' }>): PlannerState {
   const offer = state.offers.find((o) => o.id === action.offerId);
-  if (!offer) return state;
+  if (!offer && !action.own?.length) return state;
   const now = Date.now();
-  let s = state;
-  const entries: HistoryEntry[] = [];
+  let s = applyOwn(state, action.own ?? []);
+  // The user's own changes: no suggestion id.
+  const entries: HistoryEntry[] = historyOf(state.plans, s.plans, now);
+  if (!offer) return { ...s, history: [...entries, ...s.history].slice(0, HISTORY_LIMIT), lastDeleted: null, lastSkipped: null };
   const done = new Map<string, { outcome: SuggestionOutcome; final?: SuggestedChange }>();
   for (const a of action.items) {
     const item = offer.items.find((i) => i.id === a.itemId);
@@ -610,7 +582,8 @@ function applySuggestions(state: PlannerState, action: Extract<PlannerAction, { 
           }),
         },
   );
-  return { ...s, offers, history: [...entries, ...s.history].slice(0, HISTORY_LIMIT) };
+  // Undo after this takes back the suggestions (undoPlanChange), not an earlier delete or skip.
+  return { ...s, offers, history: [...entries, ...s.history].slice(0, HISTORY_LIMIT), lastDeleted: null, lastSkipped: null };
 }
 
 const HISTORY_LIMIT = 500;
@@ -709,8 +682,7 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
     case 'addPlans':
       return { ...state, plans: withEntries(state.plans, action.entries) };
 
-    case 'removePlan':
-    case 'removeRecipeFromDay': {
+    case 'removePlan': {
       const plans = withoutMeal(state.plans, action.day, (p) => !isPlan(p, action.meal, action.recipeId));
       const gone = (state.plans[action.day] ?? []).filter((p) => isPlan(p, action.meal, action.recipeId)).map((p) => ({ ...p, day: action.day }));
       return { ...state, plans, ...afterRemoval(state, plans, gone) };
@@ -730,12 +702,6 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         plans: withEntries(withoutMeal(state.plans, action.from, (p) => p !== plan), [{ ...plan, day: action.to }]),
       };
     }
-
-    case 'toggleDone':
-      return {
-        ...state,
-        plans: { ...state.plans, [action.day]: (state.plans[action.day] ?? []).map((p) => (isPlan(p, action.meal, action.recipeId) ? { ...p, done: !p.done, ...(p.done ? {} : { skipped: undefined, skipReason: undefined }) } : p)) },
-      };
 
     case 'reviewMeal': {
       // Eating it puts its ingredients on the pantry's "used" row, waiting to be applied.
@@ -920,7 +886,10 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
           draft: EMPTY_DRAFT,
           screen: to,
           openRecipeId: null,
-          toast: fresh.length
+          // Back in Edit the meal just shows on its day; "Plans added!" comes once, on Save.
+          toast: fresh.length && to === 'edit'
+            ? null
+            : fresh.length
             ? { kind: 'ok', text: 'Plans added!', durationMs: 2200, days: fresh.map((row) => row.day) }
             : { kind: 'hint', text: "It's already planned then", durationMs: 2200 },
         };
@@ -1006,25 +975,6 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
     case 'updateDraft':
       return { ...state, draft: { ...state.draft, ...action.draft } };
 
-    case 'commitDraft': {
-      const rows = draftRows(state.draft);
-      if (!rows.length) return state;
-      const recipeId = state.draft.recipeId ?? 'avocado-toast';
-      const needs = action.planMore ? [] : draftNeeds(state);
-      // Back to Edit plans on the first planned day; Done there goes Home.
-      return {
-        ...state,
-        plans: withEntries(state.plans, rows.map((r) => ({ ...r, recipeId }))),
-        cart: needs.length ? addNeedsToCart(state.cart, needs) : state.cart,
-        basketBump: needs.length ? state.basketBump + 1 : state.basketBump,
-        selectedDay: rows[0].day,
-        userSelectedDay: true,
-        draft: EMPTY_DRAFT,
-        screen: 'edit',
-        toast: { kind: 'ok', text: 'Plans added!', durationMs: 1400 },
-      };
-    }
-
     case 'reviewNeeds':
       return {
         ...state,
@@ -1052,21 +1002,6 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return state.shopReview
         ? { ...state, shopReview: { ...state.shopReview, removed: [...state.shopReview.removed, action.name] } }
         : state;
-
-    case 'changeMealTime': {
-      const { day, recipeId, from, to } = action;
-      const meals = state.plans[day] ?? [];
-      if (meals.some((p) => isPlan(p, to, recipeId))) return state;
-      const next = meals
-        .map((p) => (isPlan(p, from, recipeId) ? { ...p, meal: to } : p))
-        .sort((a, b) => MEAL_TIMES.indexOf(a.meal) - MEAL_TIMES.indexOf(b.meal));
-      const slot = state.recipeSlot;
-      return {
-        ...state,
-        plans: { ...state.plans, [day]: next },
-        recipeSlot: slot && slot.day === day && slot.meal === from ? { day, meal: to } : slot,
-      };
-    }
 
     case 'removeReviewMeal': {
       const review = state.shopReview;
@@ -1134,6 +1069,17 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       };
     }
 
+    case 'addCartItem': {
+      const name = action.name.trim();
+      if (!name) return state;
+      const at = state.cart.findIndex((c) => c.name.toLowerCase() === name.toLowerCase());
+      // Already on the list: tick it and add one more
+      if (at >= 0) {
+        return { ...state, cart: state.cart.map((c, i) => (i === at ? { ...c, checked: true, quantity: c.quantity + 1 } : c)) };
+      }
+      return { ...state, cart: [...state.cart, { name, quantity: 1, unit: action.unit, checked: true }] };
+    }
+
     case 'toggleCartItem':
       return {
         ...state,
@@ -1171,7 +1117,10 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       return { ...state, nextUpDismissed: action.key };
 
     case 'addPost':
-      return { ...state, posts: [action.post, ...state.posts], justShared: true, screen: 'group', overlay: null, toast: null };
+      // Posted to General: it shows in the Join-in feed. Otherwise in the group's feed.
+      return action.post.group === 'general'
+        ? { ...state, posts: [action.post, ...state.posts], screen: 'join', overlay: null, toast: null }
+        : { ...state, posts: [action.post, ...state.posts], justShared: true, screen: 'group', overlay: null, toast: null };
 
     case 'toggleSavedPost':
       return {
@@ -1223,6 +1172,9 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
 
     case 'dismissReviewPrompt':
       return { ...state, reviewDismissed: action.day };
+
+    case 'setAllCartChecked':
+      return { ...state, cart: state.cart.map((c) => ({ ...c, checked: action.checked })) };
 
     case 'removeCheckedCartItems':
       return { ...state, cart: state.cart.filter((c) => !c.checked) };

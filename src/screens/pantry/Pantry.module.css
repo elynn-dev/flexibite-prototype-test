@@ -475,8 +475,18 @@
 
 .sheetFooter {
   flex: none;
-  padding: 32px var(--space-page);
+  /* stays at the sheet's bottom while the content scrolls, as Done does on the recipe page */
+  position: sticky;
+  bottom: 0;
+  z-index: 9;
+  margin-top: 24px;
+  padding: 24px var(--space-page) 32px;
   background: var(--surface-page);
+}
+
+/* the ingredient search's list lies over Save */
+.sheet:has(.ingSearch) .sheetFooter {
+  z-index: 1;
 }
 
 /* Recipes from your staples, when nothing can be made yet */

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from './Button';
 import { Icon } from './Icon';
-import { RECIPES } from '../data/recipes';
-import { CroppedImage } from './CroppedImage';
 import styles from './Recommendations.module.css';
 
 interface RecommendationsProps {
@@ -12,8 +10,8 @@ interface RecommendationsProps {
 }
 
 /**
- * Figma "recommendations": a black + button. Opening it shows
- * add / edit buttons and a row of suggested meals.
+ * Figma "recommendation" (9259:7012): a black + button. Open, it gives way to add with suggestions,
+ * edit plans, Meal Ideas and a dark × that closes it again.
  */
 export function Recommendations({ onAddWithSuggestions, onEditPlans, onMoreIdeas }: RecommendationsProps) {
   const [open, setOpen] = useState(false);
@@ -39,40 +37,27 @@ export function Recommendations({ onAddWithSuggestions, onEditPlans, onMoreIdeas
   };
 
   return (
-    <div ref={rowRef} className={`${styles.row} ${open ? styles.open : ''}`}>
-      {open && (
-        <div className={styles.left}>
-          <div className={styles.buttons}>
-            <Button variant="outline" aria-label="Add with suggestions" onClick={then(onAddWithSuggestions)}>
-              <Icon name="magicAdd" size={20} />
-            </Button>
-            <Button variant="outline" aria-label="Edit plans" onClick={then(onEditPlans)}>
-              <Icon name="magicEdit" size={20} />
-            </Button>
-          </div>
-          <div className={styles.tiles}>
-            <button type="button" className={styles.tile} aria-label="Recommended meal">
-              <CroppedImage src={RECIPES['pineapple-fried-rice'].thumb} />
-            </button>
-            <button type="button" className={styles.tile} aria-label="Avocado Toast">
-              <CroppedImage src={RECIPES['avocado-toast'].thumb} />
-            </button>
-            <button type="button" className={`${styles.tile} ${styles.more}`} aria-label="More meal ideas" onClick={then(onMoreIdeas)}>
-              <CroppedImage src={RECIPES['cucumber-sandwich'].thumb} />
-              <span>More</span>
-            </button>
-          </div>
-        </div>
+    <div ref={rowRef} className={styles.row}>
+      {open ? (
+        <>
+          <Button variant="outline" square className={styles.link} aria-label="Add with suggestions" onClick={then(onAddWithSuggestions)}>
+            <Icon name="magicAdd" size={20} />
+          </Button>
+          <Button variant="outline" square className={styles.link} aria-label="Edit plans" onClick={then(onEditPlans)}>
+            <Icon name="magicEdit" size={20} />
+          </Button>
+          <Button variant="outline" square className={styles.link} aria-label="Meal ideas" onClick={then(onMoreIdeas)}>
+            <Icon name="searchRecommend" size={16} />
+          </Button>
+          <Button variant="default" square aria-label="Close recommendations" aria-expanded onClick={() => setOpen(false)}>
+            <Icon name="closeWhite" size={20} />
+          </Button>
+        </>
+      ) : (
+        <Button variant="default" square className={styles.toggle} aria-label="Recommendations, open" aria-expanded={false} onClick={() => setOpen(true)}>
+          <Icon name="plusRecommend" size={20} />
+        </Button>
       )}
-      <Button
-        variant="default"
-        className={styles.toggle}
-        aria-label={open ? 'Close recommendations' : 'Recommendations, open'}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Icon name={open ? 'closeWhite' : 'plusWhite'} size={20} />
-      </Button>
     </div>
   );
 }

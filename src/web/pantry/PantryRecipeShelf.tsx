@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { CroppedImage } from '../../components/CroppedImage';
 import { RECIPES } from '../../data/recipes';
+import { isDropped } from '../../data/patterns';
+import { usePlanner } from '../../state/PlannerContext';
 import type { DayKey, MealTime, RecipeId } from '../../data/types';
 import { Book } from '../Bookshelf';
 import { spineText } from '../spineText';
@@ -24,7 +26,7 @@ const SHELF: { recipeId: RecipeId; have: Need[]; last: DayKey; meal: MealTime }[
 /** Spine colours from the home recipe-list: the same recipe, the same colour (and light text on a dark
  *  spine). Cucumber Sandwich isn't on the home shelf, so it takes one of the list's dark colours (Blue 300). */
 const LIST = new Map(RECOMMENDED.flatMap(({ recipes }) => recipes.map((r) => [r.recipeId, r] as const)));
-const SPINES = SHELF.map(({ recipeId }) => LIST.get(recipeId) ?? { color: 'var(--blue-300)', light: true });
+const spineLook = (recipeId: RecipeId) => LIST.get(recipeId) ?? { color: 'var(--blue-300)', light: true };
 
 /** Figma meal-card type=shelf-pantry, size=lg: spine 33 × 140, front 140 × 140, hover 480 wide. */
 const SPINE = 33;
@@ -75,7 +77,10 @@ export function PantryRecipeShelf({ panelOpen, onOpen }: PantryRecipeShelfProps)
   const [inRow, setInRow] = useState(false);
   const [opened, setOpened] = useState<number | null>(null);
   const selected = panelOpen ? opened : null;
-  const [rest] = useShelfLoop(SHELF.length, 0, inRow || panelOpen);
+  // A recipe removed again and again (data/patterns) leaves this shelf too; the rest keep their colours.
+  const planner = usePlanner();
+  const shelf = SHELF.filter(({ recipeId }) => !isDropped(planner, recipeId));
+  const [rest] = useShelfLoop(shelf.length, 0, inRow || panelOpen);
   const active = hovered ?? selected;
   const isFront = (i: number) => (active !== null ? active === i : !panelOpen && i === rest);
   // While a card is hovered it sits HOVER_GAP from both neighbours (their lean room on its side is
@@ -96,13 +101,13 @@ export function PantryRecipeShelf({ panelOpen, onOpen }: PantryRecipeShelfProps)
       onFocus={() => setInRow(true)}
       onBlur={() => setInRow(false)}
     >
-      {SHELF.map(({ recipeId, have, last, meal }, i) => {
+      {shelf.map(({ recipeId, have, last, meal }, i) => {
         const state = hovered === i ? 'hover' : selected === i ? 'action' : undefined;
         return (
           <Book
             key={recipeId}
-            color={SPINES[i].color}
-            textColor={SPINES[i].light ? 'var(--text-default)' : undefined}
+            color={spineLook(recipeId).color}
+            textColor={spineLook(recipeId).light ? 'var(--text-default)' : undefined}
             place={i}
             room={roomAround(i)}
             spine={spineText(last, meal)}

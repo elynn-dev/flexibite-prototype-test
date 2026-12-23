@@ -1,6 +1,7 @@
 import type { DayKey, Feeling, MealTime, RecipeId } from './types';
 import type { PlannerState } from '../state/plannerReducer';
 import { suits } from './avoid';
+import { isDropped } from './patterns';
 import { RECIPES } from './recipes';
 import { isOut, pantryStock } from './pantryUse';
 import { FIXED_DAY, TODAY, dayNumber, fromKey, seedDay, toKey } from '../lib/dates';
@@ -72,6 +73,13 @@ export function comebackMeals(history: Eaten[]): Eaten[] {
   });
 }
 
+/** Nothing cooked for BREAK_DAYS or more: the user is coming back. */
+export function onBreak(state: PlannerState): boolean {
+  const days = mealHistory(state).map((e) => e.day).sort();
+  const last = days[days.length - 1];
+  return !!last && dayNumber(TODAY) - dayNumber(last) >= BREAK_DAYS;
+}
+
 export type Availability = { kind: 'available' } | { kind: 'needs'; missing: number } | { kind: 'off' };
 
 /** Spoken form of an Availability, for screen readers. */
@@ -123,7 +131,7 @@ export function mealIdeas(state: PlannerState, perSection = PER_SECTION): MealId
     comebacks.set(e.recipeId, { count: (comebacks.get(e.recipeId)?.count ?? 0) + 1, last: e.day });
   }
   // Never suggest something the user is allergic to or dislikes, whatever the history says.
-  const keep = (id: RecipeId) => stats.get(id)?.feeling !== 'disliked' && suits(state.profile, id);
+  const keep = (id: RecipeId) => stats.get(id)?.feeling !== 'disliked' && suits(state.profile, id) && !isDropped(state, id);
   const kept = [...stats.entries()].filter(([id]) => keep(id));
   const liked = kept.filter(([, s]) => s.feeling === 'good' || s.feeling === 'love');
 
@@ -154,7 +162,7 @@ export function mealIdeas(state: PlannerState, perSection = PER_SECTION): MealId
 export function fromYourStaples(state: PlannerState, count = 3): RecipeId[] {
   const have = (id: RecipeId) => RECIPES[id].ingredients.filter((i) => !isOut(pantryStock(state.pantry, i.name, i.unit))).length;
   return (Object.keys(RECIPES) as RecipeId[])
-    .filter((id) => suits(state.profile, id) && availability(state, id).kind !== 'off')
+    .filter((id) => suits(state.profile, id) && !isDropped(state, id) && availability(state, id).kind !== 'off')
     .sort((a, b) => makeRank(state, a) - makeRank(state, b) || have(b) - have(a))
     .slice(0, count);
 }

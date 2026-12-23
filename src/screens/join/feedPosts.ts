@@ -3,6 +3,7 @@ import avatarFemale from '../../assets/profile/avatar-female-02.png';
 import avatarMale from '../../assets/profile/avatar-male-02.jpg';
 import tomatoSoup from '../../assets/images/tomato-soup.jpg';
 import { RECIPES } from '../../data/recipes';
+import type { GroupPost } from '../../data/types';
 import type { PlannerState } from '../../state/plannerReducer';
 import { POSTS } from './joinData';
 
@@ -15,7 +16,7 @@ export interface FeedPost {
   /** "3 min ago": set for the example post, worked out from `at` for the user's own. */
   time?: string;
   at?: number;
-  image: string;
+  image?: string;
   imageAlt: string;
   note: ReactNode;
   comments: number;
@@ -49,19 +50,34 @@ const DEMO_POST: FeedPost = {
   likes: 24,
 };
 
-/** Every post in the group feed, newest first: the meals the user shared, then the example post. */
-export function feedPosts(state: Pick<PlannerState, 'posts' | 'profile'>): FeedPost[] {
-  const mine = state.posts.map((p) => ({
+function ownPost(p: GroupPost, name: string): FeedPost {
+  return {
     id: p.id,
-    name: state.profile.name,
+    name,
     avatar: avatarFemale,
     avatarBackground: '#dcc3a4',
     at: p.at,
-    image: p.photo ?? RECIPES[p.recipeId].thumb,
-    imageAlt: RECIPES[p.recipeId].name,
-    note: p.note ?? `I made ${RECIPES[p.recipeId].name}!`,
+    image: p.photo ?? (p.recipeId ? RECIPES[p.recipeId].thumb : undefined),
+    imageAlt: p.recipeId ? RECIPES[p.recipeId].name : 'Photo',
+    note: p.note ?? (p.recipeId ? `I made ${RECIPES[p.recipeId].name}!` : ''),
     comments: 0,
-  }));
+  };
+}
+
+/** The user's own posts to General, newest first: they lead the Join-in feed. */
+export function generalPosts(state: Pick<PlannerState, 'posts' | 'profile'>): FeedPost[] {
+  return state.posts.filter((p) => p.group === 'general').map((p) => ownPost(p, state.profile.name));
+}
+
+/** "Just now" / "5 min ago" for a post the user made. */
+export function ago(at: number) {
+  const min = Math.max(0, Math.round((Date.now() - at) / 60000));
+  return min < 1 ? 'Just now' : `${min} min ago`;
+}
+
+/** Every post in the group feed, newest first: the meals the user shared, then the example post. */
+export function feedPosts(state: Pick<PlannerState, 'posts' | 'profile'>): FeedPost[] {
+  const mine = state.posts.filter((p) => p.group !== 'general').map((p) => ownPost(p, state.profile.name));
   const join = POSTS.map((p) => ({
     id: joinPostId(p.name),
     name: p.name,

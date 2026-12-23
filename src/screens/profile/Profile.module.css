@@ -645,6 +645,8 @@
 /* the picture, the name with its chips under it, and Setting at the far end, all centred on the picture (Figma "profile": 24 apart) */
 .webPersonal {
   display: flex;
+  /* narrow: Setting drops under the name instead of lying over it */
+  flex-wrap: wrap;
   align-items: center;
   gap: 24px;
   padding: 48px 0;
@@ -660,7 +662,7 @@
 /* Figma "info-container": the name, then the chips 17px lower, 12 between each */
 .webName {
   display: flex;
-  flex: 1;
+  flex: 1 1 280px;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
@@ -672,6 +674,7 @@
 
 .webChips {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   padding-top: 17px;
 }
@@ -792,12 +795,15 @@
 
 .web .logContent {
   flex-direction: row;
+  /* narrow: the rating goes under the title */
+  flex-wrap: wrap;
+  align-content: center;
   align-items: center;
   gap: 4px;
 }
 
 .web .logHeader {
-  align-self: stretch;
+  flex: 1 1 160px;
   justify-content: center;
   min-width: 0;
 }

@@ -45,11 +45,13 @@ interface RecipeBodyProps {
   /** Figma stock orientation for the ingredient cards: horizontal (phone) or vertical (web recipe panel,
    *  Figma serving-pantry → pantry orientation=vertical: cards 16px apart). */
   stockOrientation?: 'horizontal' | 'vertical';
+  /** The web panel opened from the profile's Log: the phone's Recipe / Log tabs under the photo. */
+  withLog?: boolean;
 }
 
 /** Recipe title, tags, photo, steps, ingredients and note (Figma card-detail). */
 /** Recipe ingredients show how much the pantry holds. */
-export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal' }: RecipeBodyProps) {
+export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal', withLog }: RecipeBodyProps) {
   const state = usePlanner();
   const { pantry } = state;
   const category = recipeCategory(state, recipe.id);
@@ -59,6 +61,7 @@ export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, no
   const canOpen = size === 'sm' && stockOrientation === 'horizontal';
   // Phone recipe: Recipe / Log tabs under the photo.
   const [tab, setTab] = useState<'recipe' | 'log'>(state.recipeTab);
+  const tabbed = canOpen || !!withLog;
   const cooked = cookedLog(state.plans, recipe.id).length;
   const sheetItem = () => {
     const stored = pantry.find((p) => sameIngredient(p.name, openIng!));
@@ -102,6 +105,8 @@ export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, no
     />
   );
   const lg = size === 'lg';
+  // A name of three words or more goes on two lines: the first two words, then the rest.
+  const words = recipe.name.split(' ');
   // Rows of at most perRow cards; the rest wrap to the next row. The add button ends the last row.
   const rows: (typeof recipe.ingredients)[] = [];
   // Vertical cards (web panel) are one row that wraps to the room there is.
@@ -114,11 +119,21 @@ export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, no
       <div className={`${styles.head} ${lg ? styles.lg : ''}`}>
         <div className={styles.titleBlock}>
           <div className={styles.title}>
-            <h1 className={lg ? 'heading-h2' : 'heading-h4'}>{recipe.name}</h1>
+            <h1 className={lg ? 'heading-h2' : 'heading-h4'}>
+              {words.length > 2 ? (
+                <>
+                  {words.slice(0, 2).join(' ')} <br />
+                  {words.slice(2).join(' ')}
+                </>
+              ) : (
+                recipe.name
+              )}
+            </h1>
             {titleAction && <span className={styles.titleAction}>{titleAction}</span>}
           </div>
           {/* Figma recipe-info: the meal-history tag is outlined (left out when there is none), time and kcal have no border */}
-          <div className={styles.info}>
+          <div className={`${styles.info} hide-scrollbar`}>
+            <Chip type="info" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={recipe.difficulty} />
             {category && <Chip type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={category} className={styles.infoChip} />}
             {recipe.info.map((t) => (
               <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={lg || canOpen ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
@@ -140,7 +155,7 @@ export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, no
         </div>
       </div>
 
-      {canOpen && (
+      {tabbed && (
         <Tabs
           type="meal-idea-nav"
           className={styles.tabs}
@@ -159,9 +174,9 @@ export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, no
           ] as const}
         />
       )}
-      {canOpen && tab === 'log' && <RecipeLog plans={state.plans} recipeId={recipe.id} />}
+      {tabbed && tab === 'log' && <RecipeLog plans={state.plans} recipeId={recipe.id} />}
 
-      <div className={`${styles.sections} ${lg ? styles.lg : ''}`} hidden={canOpen && tab === 'log'}>
+      <div className={`${styles.sections} ${lg ? styles.lg : ''}`} hidden={tabbed && tab === 'log'}>
         <section className={`${styles.section} ${styles.steps}`}>
           {/* Steps edit button hidden for now: trailing={<Icon name="editSteps" size={lg ? 24 : 16} />} */}
           <SectionHeader size={size} title="Steps" />

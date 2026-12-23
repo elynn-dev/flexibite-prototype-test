@@ -42,24 +42,6 @@
   border-top: 1px solid var(--border-default-secondary);
 }
 
-.keep {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.keepText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  color: var(--text-default-secondary);
-}
-
-.hint {
-  color: #7a7873;
-}
-
 .buttons {
   display: flex;
   justify-content: flex-end;

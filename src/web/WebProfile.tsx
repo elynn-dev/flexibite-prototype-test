@@ -12,7 +12,7 @@ export function WebProfile() {
   const { screen } = usePlanner();
   return (
     <main className={styles.main}>
-      {screen === 'profile' ? (
+      {screen === 'profile' || screen === 'recipe' ? (
         <ProfileMonthScreen web />
       ) : (
         <div className={styles.narrow}>

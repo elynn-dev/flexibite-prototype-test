@@ -4,27 +4,6 @@
   background: var(--surface-page);
 }
 
-.overlayHeader {
-  display: flex;
-  justify-content: flex-end;
-  height: 96px;
-  padding: 56px var(--space-page) 0;
-}
-
-.close {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.close:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
 .main {
   display: flex;
   flex-direction: column;

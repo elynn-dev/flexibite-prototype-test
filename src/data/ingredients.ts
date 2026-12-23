@@ -1,25 +1,35 @@
+import type { CSSProperties } from 'react';
 // Figma Components → Ingredients: one photo per ingredient (1024px). Each sits on its
 // ingredient colour style (#D1C0BB, var(--ingredient-bg)).
-import apple from '../assets/ingredients/photos/apple.jpg';
-import avocado from '../assets/ingredients/photos/avocado.jpg';
-import banana from '../assets/ingredients/photos/banana.jpg';
-import bread from '../assets/ingredients/photos/bread.jpg';
-import carrot from '../assets/ingredients/photos/carrot.jpg';
-import egg from '../assets/ingredients/photos/egg.jpg';
-import eggplant from '../assets/ingredients/photos/eggplant.jpg';
-import lemon from '../assets/ingredients/photos/lemon.jpg';
-import oliveOil from '../assets/ingredients/photos/olive-oil.jpg';
-import onion from '../assets/ingredients/photos/onion.jpg';
-import pumpkin from '../assets/ingredients/photos/pumpkin.jpg';
-import salt from '../assets/ingredients/photos/salt.jpg';
-import tomato from '../assets/ingredients/photos/tomato.jpg';
-
-// Photos for the newer ingredients, keyed by the recipe ingredient id (file name).
+// Keyed by the recipe ingredient id (file name).
 const PHOTOS = import.meta.glob<string>('../assets/ingredients/photos/*.jpg', { eager: true, import: 'default' });
 
 /** Photo for a recipe ingredient id, e.g. 'olive-oil' or 'chicken-breast'. */
 export function ingredientPhoto(id: string): string | undefined {
   return PHOTOS[`../assets/ingredients/photos/${id}.jpg`];
+}
+
+// The same ingredients with no background (Figma colour styles ingredients-no-background), for the chips.
+// The styles cover 13 of them; the rest are cut out of the photos above.
+const CUTOUTS = import.meta.glob<string>('../assets/ingredients/no-bg/*.png', { eager: true, import: 'default' });
+
+/** These seven files are the styles' source pictures, so each takes its Figma crop; the others fill the box as they are. */
+const zoom = (width: string, left: string, top: string): CSSProperties => ({ width, height: width, left, top });
+const CROPS: Record<string, CSSProperties> = {
+  avocado: zoom('137.14%', '-18.6%', '-18.53%'),
+  bread: zoom('117.79%', '-5.49%', '-8.89%'),
+  carrot: zoom('121.77%', '-6.12%', '-7.48%'),
+  egg: zoom('137.74%', '-18.88%', '-14.11%'),
+  lemon: { top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' },
+  onion: zoom('131.56%', '-15.81%', '-11.7%'),
+  tomato: zoom('134.01%', '-17%', '-12.24%'),
+};
+
+/** No-background picture and its crop for a pantry or recipe name ("Eggs", "Olive Oil"). */
+export function ingredientCutout(name: string): { src?: string; crop?: CSSProperties } {
+  const full = name.trim().toLowerCase().replace(/\s+/g, '-');
+  const id = [full, full.replace(/s$/, '')].find((i) => CUTOUTS[`../assets/ingredients/no-bg/${i}.png`]);
+  return id ? { src: CUTOUTS[`../assets/ingredients/no-bg/${id}.png`], crop: CROPS[id] ?? zoom('100%', '0', '0') } : {};
 }
 
 /** Photo for a pantry name ("Eggs", "Olive Oil"). */
@@ -99,4 +109,3 @@ export const catalogById = (id: string): { id: string; name: string; unit: strin
   return c && { id: c[0], name: c[1], unit: c[2] };
 };
 
-export const INGREDIENT_PHOTO = { apple, avocado, banana, bread, carrot, egg, eggplant, lemon, oliveOil, onion, pumpkin, salt, tomato };

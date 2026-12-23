@@ -1,5 +1,5 @@
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
-import type { DayKey, MealTime } from '../data/types';
+import type { DayKey, MealTime, RecipeId } from '../data/types';
 import { CALENDAR_MONTH, TODAY } from '../lib/dates';
 import { draftTypes } from '../state/plannerReducer';
 import { MonthGrid, type DayMeal } from './MonthGrid';
@@ -17,6 +17,13 @@ export interface AgentCalendar {
   /** The day and meal the agent is planning. */
   picked: DayMeal | null;
   onPick: (pick: DayMeal) => void;
+  /** The meal time already chosen in the conversation: clicking a date picks it, without the meal select. */
+  meal: MealTime | null;
+  /** Rearrange my plans: the days picked so far while the calendar picks days (null = it picks a day and meal). */
+  days: DayKey[] | null;
+  onPickDay: (day: DayKey) => void;
+  /** Rearrange my plans, moving a meal: the days that already have that meal time. */
+  moving: { recipeId: RecipeId; meal: MealTime; days: DayKey[] } | null;
 }
 
 interface WebHomeProps {
@@ -37,11 +44,13 @@ interface WebHomeProps {
 
 /** Figma "L1 · Home": header and the month calendar. */
 export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = false, onMoveMeal, view = 'month', onView }: WebHomeProps) {
-  const { draft } = usePlanner();
+  const { draft, shopReview } = usePlanner();
   const dispatch = usePlannerDispatch();
   const planning = panel?.kind === 'plan';
   // The day of the open panel stays selected, also when a meal is opened from it.
-  const openDays = planning ? draft.dates : panel?.kind === 'day' ? [panel.day] : panel?.kind === 'recipe' ? [panel.move?.day ?? panel.day] : [];
+  // "You may need" is still that plan: its days stay on the calendar until it is added.
+  const reviewing = panel?.kind === 'needs' && shopReview?.pending ? shopReview.entries : null;
+  const openDays = agent?.days ? agent.days : planning ? draft.dates : reviewing ? reviewing.map((e) => e.day) : panel?.kind === 'day' ? [panel.day] : panel?.kind === 'recipe' ? [panel.move?.day ?? panel.day] : [];
   // Picking days for the agent or a plan happens on the month calendar.
   const yearly = view === 'year' && !agent && !planning;
 
@@ -51,6 +60,8 @@ export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = 
       : []
     : planning
       ? draft.dates.flatMap((day) => draftTypes(draft, day).map((meal) => ({ day, meal })))
+      : reviewing
+        ? reviewing.map(({ day, meal }) => ({ day, meal }))
       : panel?.kind === 'recipe' && panel.move
         ? [panel.move]
         : [];
@@ -88,6 +99,13 @@ export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = 
             ? (day: DayKey, meal: MealTime) => onMoveMeal({ day, meal })
             : undefined;
 
+  const meal = agent?.meal;
+  const pickDay = agent?.days
+    ? agent.onPickDay
+    : agent && meal && (agent.picking || agent.edit)
+      ? (day: DayKey) => agent.onPick({ day, meal })
+      : undefined;
+
   const startPlan = (day: DayKey) => {
     dispatch({ type: 'startDraft' });
     // The day is picked, its meal time isn't yet: the panel's date shows "Meal time".
@@ -116,6 +134,8 @@ export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = 
           mode={agent?.edit || planEdit ? 'edit' : 'view'}
           picks={picks}
           onPickMeal={pickMeal}
+          onPickDay={pickDay}
+          blocked={agent?.moving ?? undefined}
           onOpenDay={(day) => onPanel({ kind: 'day', day })}
           onOpenMeal={(day, recipeId) => onPanel({ kind: 'recipe', day, recipeId })}
           onLog={(day, meal, recipeId) => onPanel({ kind: 'log', day, meal, recipeId })}
@@ -124,6 +144,11 @@ export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = 
             dispatch({ type: 'startDraft' });
             dispatch({ type: 'updateDraft', draft: { recipeId } });
             onPickDate();
+          }}
+          onPlan={() => {
+            if (panel?.kind === 'plan') return; // already there: keep what is being planned
+            dispatch({ type: 'startDraft' });
+            onPanel({ kind: 'plan' });
           }}
           onMoved={(from, to, recipeId) => {
             // The open recipe follows its card.

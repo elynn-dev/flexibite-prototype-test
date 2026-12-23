@@ -33,6 +33,8 @@ interface RecommendationRowProps {
   panelOpen: boolean;
   /** A tap on a recipe: the calendar goes to edit mode to pick its day. */
   onOpen: (recipeId: RecipeId) => void;
+  /** All, tapped in the menu: on to the planning panel. */
+  onPlan: () => void;
   /** The » button: the recipes were all opened out, or put back to spines. */
   onExpand?: (expanded: boolean) => void;
 }
@@ -88,20 +90,19 @@ function RecipeBook({ book: index, plan, hover, open, ...book }: RecipeBookProps
  *  and the menu shows the list of the recipe facing out. Picking a list turns its first recipe out. The
  *  loop holds still while the pointer is on the row, a card is dragged, or a panel is open (then every
  *  card shows its spine). */
-export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onExpand }: RecommendationRowProps) {
+export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onPlan, onExpand }: RecommendationRowProps) {
   // The recipes come from what has been cooked (Meal Ideas' lists), the same shelf as on the phone.
   const planner = usePlanner();
-  const BOOKS = useMemo(() => shelfBooks(planner), [planner]);
-  const FIRST = RECOMMENDED.map((_, list) => Math.max(0, BOOKS.findIndex((b) => b.list === list)));
+  const all = useMemo(() => shelfBooks(planner), [planner]);
+  // The menu's choice: 0 = All, else only that list's recipes stand on the shelf (each keeps its colour).
+  const [chosen, setChosen] = useState(0);
+  const BOOKS = useMemo(() => (chosen ? all.filter((b) => b.list === chosen - 1) : all), [all, chosen]);
   // Places among the recipes (a list can hold a recipe twice)
   const [hovered, setHovered] = useState<number | null>(null);
   const [inRow, setInRow] = useState(false);
-  // The list under the pointer (its auto layout, gaps included); the menu keeps it across the gaps between lists.
-  const [touched, setTouched] = useState<number | null>(null);
   const [opened, setOpened] = useState<number | null>(null);
-  // Figma "expand" (lists): shown while the pointer is on the lists (or the button), and kept once
-  // tapped; a tap shows every recipe facing out (L1 · Home-expand), another tap shows the spines again.
-  const [onLists, setOnLists] = useState(false);
+  // Figma "expand" (lists): always there, as on the phone; a tap shows every recipe facing out
+  // (L1 · Home-expand), another tap shows the spines again.
   const [expanded, setExpanded] = useState(false);
 
   const selected = panelOpen ? opened : null;
@@ -109,7 +110,6 @@ export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onExpand }
   // The card facing out in the loop
   const [rest, setRest] = useShelfLoop(Math.max(1, BOOKS.length), 0, inRow || !!drag || overlap || expanded);
   const isFront = (i: number) => expanded || (active !== null ? active === i : !overlap && i === rest);
-  const list = active !== null ? BOOKS[active]?.list ?? 0 : ((inRow ? touched : null) ?? BOOKS[rest]?.list ?? 0);
 
   // The shelf can be wider than the room beside the menu (a panel open, a narrow window): it slides so
   // the card turning out by itself (the loop, a list picked, the opened recipe) stays in view. A hovered
@@ -135,45 +135,33 @@ export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onExpand }
   return (
     <div className={styles.row} data-keep-panel>
       <MenuInteraction
-        labels={RECOMMENDED.map(({ label }) => label)}
-        value={list}
+        labels={['All', ...RECOMMENDED.map(({ label }) => label)]}
+        value={chosen}
         onChange={(i) => {
+          // The places change with the list, so nothing stays hovered or opened by its old one.
           setHovered(null);
-          setRest(FIRST[i]);
+          setOpened(null);
+          setChosen(i);
+          setRest(0);
         }}
+        onSelect={(i) => i === 0 && onPlan()}
       />
-      <div
-        className={styles.lists}
-        onPointerEnter={() => setOnLists(true)}
-        onPointerLeave={() => setOnLists(false)}
-        onFocus={() => setOnLists(true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setOnLists(false);
-        }}
-      >
-        {(onLists || expanded) && (
-          <ExpandShrinkButton
-            state={expanded ? 'shrink' : 'expand'}
-            label={expanded ? 'Show spines' : 'Show all recipes'}
-            onClick={() => {
-              setExpanded(!expanded);
-              onExpand?.(!expanded);
-            }}
-          />
-        )}
+      <div className={styles.lists}>
+        <ExpandShrinkButton
+          state={expanded ? 'shrink' : 'expand'}
+          label={expanded ? 'Show spines' : 'Show all recipes'}
+          onClick={() => {
+            setExpanded(!expanded);
+            onExpand?.(!expanded);
+          }}
+        />
         <div className={`${styles.track} hide-scrollbar`} ref={shelfRef}>
           <div
             className={styles.recipes}
             onPointerEnter={() => setInRow(true)}
-            onPointerLeave={() => {
-              setInRow(false);
-              setTouched(null);
-            }}
+            onPointerLeave={() => setInRow(false)}
             onFocus={() => setInRow(true)}
-            onBlur={() => {
-              setInRow(false);
-              setTouched(null);
-            }}
+            onBlur={() => setInRow(false)}
           >
             {groupLists(
               RECOMMENDED.map(({ label, gap, openGap, inner }, li) => {
@@ -205,8 +193,6 @@ export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onExpand }
                     key={label}
                     className={styles.list}
                     style={{ gap: expanded ? openGap : gap }}
-                    onPointerEnter={() => setTouched(li)}
-                    onFocus={() => setTouched(li)}
                   >
                     {inner && (
                       <div className={styles.list} style={{ gap: expanded ? inner.openGap : inner.gap }}>

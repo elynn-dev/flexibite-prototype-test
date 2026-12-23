@@ -112,12 +112,15 @@ import person from './person.svg';
 import plusBlack from './plus-black.svg';
 import plusWhiteThick from './plus-white-thick.svg';
 import plusWhite from './plus-white.svg';
+import plusRecommend from './plus-recommend.svg';
+import searchRecommend from './search-recommend.svg';
 import recipeLg from './recipe-lg.svg';
 import repeat from './repeat.svg';
 import reset from './reset.svg';
 import search from './search.svg';
 import searchTool from './search-tool.svg';
 import createPost from './create-post.svg';
+import import16 from './import-16.svg';
 import searchBar from './search-bar.svg';
 import filter from './filter.svg';
 import sort from './sort.svg';
@@ -235,6 +238,8 @@ export const icons = {
   plusBlack,
   plusWhiteThick,
   plusWhite,
+  plusRecommend,
+  searchRecommend,
   recipeLg,
   repeat,
   reset,
@@ -249,6 +254,7 @@ export const icons = {
   search,
   searchTool,
   createPost,
+  import16,
   searchBar,
   filter,
   sort,

@@ -14,6 +14,8 @@ import { NeedsPanel } from "./panels/NeedsPanel";
 import { PushPanel } from "./panels/PushPanel";
 import { RecipePanel } from "./panels/RecipePanel";
 import type { DayMeal } from "./MonthGrid";
+import { RECIPES } from "../data/recipes";
+import type { DayKey, MealTime, RecipeId } from "../data/types";
 import { WebHome } from "./WebHome";
 import { WebProfile } from "./WebProfile";
 import { WebPantry } from "./pantry/WebPantry";
@@ -26,7 +28,10 @@ const AGENT_IDLE: {
   picking: boolean;
   edit: boolean;
   picked: DayMeal | null;
-} = { picking: false, edit: false, picked: null };
+  meal: MealTime | null;
+  days: DayKey[] | null;
+  moving: { recipeId: RecipeId; meal: MealTime; days: DayKey[] } | null;
+} = { picking: false, edit: false, picked: null, meal: null, days: null, moving: null };
 
 /** The snack bar for 5 seconds; each new change starts the time again. */
 function TimedSnackBar({
@@ -52,8 +57,10 @@ function TimedSnackBar({
  * opens it), the main area, and the AI-agent column or a side panel that pushes it aside on the right.
  */
 export function WebApp() {
-  const { toast, planChange, screen } = usePlanner();
-  const inProfile = PROFILE_SCREENS.includes(screen);
+  const { toast, planChange, screen, openRecipeId, recipeReturnTo } = usePlanner();
+  // A meal opened from the profile's Log: the profile stays, its recipe slides in beside it.
+  const logged = screen === "recipe" && recipeReturnTo === "profile" ? openRecipeId : null;
+  const inProfile = PROFILE_SCREENS.includes(screen) || !!logged;
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<WebTab>("home");
   const [navOpen, setNavOpen] = useState(false);
@@ -67,6 +74,7 @@ export function WebApp() {
   const [agentOpen, setAgentOpen] = useState(false);
   const [agentCalendar, setAgentCalendar] = useState(AGENT_IDLE);
   const [agentPick, setAgentPick] = useState<DayMeal | null>(null);
+  const [agentDay, setAgentDay] = useState<{ day: DayKey } | null>(null);
   const close = () => setPanel(null);
   // A recipe tapped on the shelf waits for its day: Escape gives up.
   useEffect(() => {
@@ -79,6 +87,11 @@ export function WebApp() {
   const toggleEdit = () => {
     setTab("home");
     setPlanEdit((e) => !e);
+  };
+  // The planning page, without a date or recipe yet.
+  const openPlanning = () => {
+    dispatch({ type: "startDraft" });
+    setPanel({ kind: "plan" });
   };
   const dismissToast = useCallback(
     () => dispatch({ type: "clearToast" }),
@@ -184,6 +197,7 @@ export function WebApp() {
                 ? {
                     ...agentCalendar,
                     onPick: setAgentPick,
+                    onPickDay: (day: DayKey) => setAgentDay({ day }),
                   }
                 : null
             }
@@ -197,6 +211,7 @@ export function WebApp() {
               onClose={closeAgent}
               onPickingChange={setAgentCalendar}
               calendarPick={agentPick}
+              calendarDay={agentDay}
             />
           </PushPanel>
         )}
@@ -209,7 +224,30 @@ export function WebApp() {
             move={panel.move}
             calendarEdit={planEdit}
             onCalendar={toggleEdit}
+            onSearch={openPlanning}
             onClose={close}
+          />
+        )}
+        {logged && (
+          <RecipePanel
+            key={`log-${logged}`}
+            recipeId={logged}
+            // no date picked: it lists what's still coming, as the phone's page does
+            day=""
+            withLog
+            calendarEdit={false}
+            onCalendar={() => {
+              dispatch({ type: "goHome" });
+              setTab("home");
+              setPanel({ kind: "recipe", recipeId: logged, day: TODAY });
+              setPlanEdit(true);
+            }}
+            onSearch={() => {
+              dispatch({ type: "goHome" });
+              setTab("home");
+              openPlanning();
+            }}
+            onClose={() => dispatch({ type: "closeRecipe" })}
           />
         )}
         {panel?.kind === "day" && (
@@ -275,10 +313,16 @@ export function WebApp() {
           />
         )}
 
-        {/* Calendar in edit mode: Figma "Choose a date" (snack-bar state=info), beside the panel. */}
-        {(planEdit || (agentOpen && agentCalendar.edit)) && (
+        {/* Calendar in edit mode: Figma "Choose a date" (snack-bar state=info), beside the panel. With the AI agent
+            only while it is waiting for a date: once one is picked the calendar stays in edit mode without it. */}
+        {(planEdit || (agentOpen && agentCalendar.edit && agentCalendar.picking)) && (
           <div className={styles.editSnack} data-keep-panel>
-            <SnackBar sidePadding={60} state="info" text="Choose a date" />
+            <SnackBar
+              sidePadding={60}
+              state="info"
+              text="Choose a date"
+              description={agentOpen && agentCalendar.moving ? `For ${RECIPES[agentCalendar.moving.recipeId].name}` : agentOpen && agentCalendar.days ? "You can choose multiple days" : undefined}
+            />
           </div>
         )}
 
@@ -321,8 +365,8 @@ export function WebApp() {
       <div className={styles.help}>
         <span>
           Click a meal to open its recipe, or the + on an empty day to create a
-          plan. The menu opens Pantry and Create a plan (the AI
-          agent).
+          plan. The menu opens Pantry and Create a plan (the
+          assistant).
         </span>
         <button type="button" onClick={reset}>
           Reset

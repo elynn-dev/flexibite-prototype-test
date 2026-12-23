@@ -46,7 +46,7 @@ export function usePantryEdits() {
     const before = pantry.find((p) => p.name === next.name);
     if (!before) {
       showSnack('1 ingredient added');
-      dispatch({ type: 'setPantry', pantry: [...pantry.map((p) => ({ ...p, highlight: false })), { ...next, highlight: true }] });
+      dispatch({ type: 'setPantry', pantry: [...pantry.map((p) => ({ ...p, highlight: false })), { ...next, highlight: true, updatedAt: Date.now() }] });
       return 'added';
     }
     const changed =
@@ -55,7 +55,7 @@ export function usePantryEdits() {
     showSnack('1 items updated');
     dispatch({
       type: 'setPantry',
-      pantry: pantry.map((p) => (p.name === next.name ? { ...next, highlight: before.quantity !== next.quantity } : { ...p, highlight: false })),
+      pantry: pantry.map((p) => (p.name === next.name ? { ...next, highlight: before.quantity !== next.quantity, updatedAt: Date.now() } : { ...p, highlight: false })),
       used: before.quantity !== next.quantity ? usedIngredients.filter((u) => u.name !== next.name) : usedIngredients,
     });
     return 'updated';

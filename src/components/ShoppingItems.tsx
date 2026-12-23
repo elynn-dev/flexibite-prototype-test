@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { usePlanner, usePlannerDispatch } from '../state/PlannerContext';
 import { Button } from './Button';
 import { Checkbox, Stepper } from './Controls';
@@ -20,6 +21,11 @@ const unitOptions = (name: string, current: string) =>
 export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel' }) {
   const { cart } = usePlanner();
   const dispatch = usePlannerDispatch();
+  const [adding, setAdding] = useState(false);
+  const addItem = (name: string) => {
+    setAdding(false);
+    if (name.trim()) dispatch({ type: 'addCartItem', name, unit: buyUnit(name.trim()) });
+  };
   return (
     <div className={`${styles.section} ${layout === 'panel' ? styles.wide : ''}`}>
       <h2 className={layout === 'panel' ? 'heading-h5' : 'heading-h6'}>Shopping list</h2>
@@ -58,8 +64,21 @@ export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel'
             </div>
           ))}
         </div>
+        {adding && (
+          <input
+            autoFocus
+            className={styles.newName}
+            aria-label="Ingredient name"
+            placeholder="Add an ingredient"
+            onBlur={(e) => addItem(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') addItem(e.currentTarget.value);
+              if (e.key === 'Escape') setAdding(false);
+            }}
+          />
+        )}
         <div className={styles.add}>
-          <Button variant="outline" aria-label="Add item" className={styles.square}>
+          <Button variant="outline" aria-label="Add item" className={styles.square} onClick={() => setAdding(true)}>
             <Icon name="plusBlack" size={18} />
           </Button>
         </div>
@@ -75,19 +94,28 @@ export function ShoppingActions({ onPantry }: { onPantry?: () => void }) {
   const checked = cart.filter((c) => c.checked).length;
   return (
     <div className={styles.footer}>
-      <Button variant="outline" aria-label="Remove checked items" onClick={() => dispatch({ type: 'removeCheckedCartItems' })}>
-        <Icon name="trash" size={20} />
-      </Button>
-      <Button
-        variant="default"
-        disabled={!checked}
-        onClick={() => {
-          dispatch({ type: 'moveCheckedToPantry' });
-          onPantry?.();
-        }}
-      >
-        {checked} Items to pantry
-      </Button>
+      {/* Figma .checkbox, value=checked: all items checked; click checks or unchecks them all */}
+      <Checkbox
+        checked={cart.length > 0 && checked === cart.length}
+        label="Select all items"
+        onChange={() => dispatch({ type: 'setAllCartChecked', checked: checked !== cart.length })}
+      />
+      {/* Figma button-container: delete button and items-to-pantry button, 8 apart */}
+      <div className={styles.actions}>
+        <Button variant="outline" aria-label="Remove checked items" onClick={() => dispatch({ type: 'removeCheckedCartItems' })}>
+          <Icon name="trash" size={20} />
+        </Button>
+        <Button
+          variant="default"
+          disabled={!checked}
+          onClick={() => {
+            dispatch({ type: 'moveCheckedToPantry' });
+            onPantry?.();
+          }}
+        >
+          {checked} Items to pantry
+        </Button>
+      </div>
     </div>
   );
 }

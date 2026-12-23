@@ -94,7 +94,7 @@ export function JoinPanel({ checkIn = false, group = false, onPlan, onClose }: {
               <br />
               others
             </h1>
-            <JoinSearchRow />
+            <JoinSearchRow web />
           </div>
           <JoinLists phone />
         </>

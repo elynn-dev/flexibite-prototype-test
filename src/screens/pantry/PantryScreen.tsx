@@ -16,11 +16,11 @@ import { RECIPES } from '../../data/recipes';
 import type { PantryItem, PantryLocation, PantryShelf } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { IngredientSheet } from './IngredientSheet';
-import { PANTRY_TABS, SHELVES, USED_IMAGE } from './pantryData';
+import { PANTRY_TABS, SHELVES, byRecent } from './pantryData';
 import { usePantryEdits } from './usePantryEdits';
 import { StockCard } from '../../components/StockCard';
 import styles from './Pantry.module.css';
-import { usedPhoto } from '../../data/ingredients';
+import { ingredientCutout } from '../../data/ingredients';
 
 const TABS = PANTRY_TABS;
 
@@ -155,7 +155,8 @@ export function PantryScreen() {
 
   const { snack, undo, moveToShelf, removeItem, applyUsed, saveItem: save } = usePantryEdits();
   const q = (query ?? '').trim().toLowerCase();
-  const items = pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q));
+  const [recent, setRecent] = useState(false);
+  const items = byRecent(pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q)), recent);
   const saveItem = (next: PantryItem) => {
     if (save(next) === 'added') setTab(next.location);
   };
@@ -179,8 +180,8 @@ export function PantryScreen() {
             <DataDisplay
               key={u.name}
               className={styles.usedChip}
-              image={USED_IMAGE[u.name]?.src ?? usedPhoto(u.name)}
-              imageStyle={USED_IMAGE[u.name]?.crop}
+              image={ingredientCutout(u.name).src}
+              imageStyle={ingredientCutout(u.name).crop}
               label={u.name}
               quantity={`-${u.quantity}`}
               quantityClassName={styles.usedQty}
@@ -205,8 +206,10 @@ export function PantryScreen() {
           </Button>
           <div className={styles.barRight}>
             <SearchButton value={query} onChange={setQuery} />
-            <Button variant="outline" aria-label="Sort">
-              <Icon name="sort" size={20} />
+            <Button variant={recent ? 'default' : 'outline'} aria-label="Sort by recently updated" aria-pressed={recent} onClick={() => setRecent((r) => !r)}>
+              <span style={{ display: 'grid', filter: recent ? 'invert(1)' : undefined }}>
+                <Icon name="sort" size={20} />
+              </span>
             </Button>
           </div>
         </div>

@@ -15,6 +15,7 @@
 .header {
   display: flex;
   align-items: center;
+  gap: 24px;
   height: 42px;
 }
 
@@ -35,17 +36,24 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+/* the strip's title has no line under it */
+.usage .usedHead {
+  border-bottom: 0;
 }
 
 /* Figma header → usage-container: data-display type=transparent; the name in Label/Sm/Regular (12 / 15),
-   the amount used in Text/information */
+   the amount used in Red/200 */
 .usedLabel {
   font: var(--type-label-sm-regular);
   letter-spacing: 0;
 }
 
 .usedQty {
-  color: var(--text-information);
+  color: var(--red-200);
 }
 
 /* recipes-from-your-staples: 36px top, 43px sides; filters / recipes 24px apart */

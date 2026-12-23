@@ -30,7 +30,7 @@ export function PlanBuilderScreen() {
   };
 
   const choose = (id: RecipeId) => {
-    dispatch({ type: 'updateDraft', draft: { recipeId: id, removedRows: [], removedNeeds: [] } });
+    dispatch({ type: 'updateDraft', draft: { recipeId: id, removedRows: [] } });
     dispatch({ type: 'openRecipe', recipeId: id, returnTo: 'build', mode: 'plan' });
   };
 

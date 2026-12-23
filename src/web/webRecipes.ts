@@ -21,6 +21,12 @@ export const WEB_RECIPES: Record<RecipeId, Recipe> = {
   'tomato-soup': panel('tomato-soup'),
   'rainbow-salad': panel('rainbow-salad'),
   'shakshuka': panel('shakshuka'),
+  'banana-oat-pancakes': panel('banana-oat-pancakes'),
+  'baked-apple-almond-oats': panel('baked-apple-almond-oats'),
+  'kale-omelette': panel('kale-omelette'),
+  'honey-roasted-carrots': panel('honey-roasted-carrots'),
+  'pumpkin-soup': panel('pumpkin-soup'),
+  'lemon-butter-prawns': panel('lemon-butter-prawns'),
 };
 
 /** The calendar's meals: the same plans as the phone. */
@@ -49,7 +55,7 @@ export const RECOMMENDED: {
   inner?: { count: number; gap: number; openGap: number };
 }[] = [
   {
-    label: 'Enjoyed Meals',
+    label: 'Go-to Meals',
     gap: 6,
     openGap: 2,
     recipes: [
@@ -60,10 +66,10 @@ export const RECOMMENDED: {
     ],
   },
   {
-    label: 'Back-on-it Meals',
+    label: 'Enjoyed Meals',
     gap: 0,
     openGap: 2,
-    inner: { count: 2, gap: 2, openGap: 0 },
+    inner: { count: 2, gap: 2, openGap: 2 },
     recipes: [
       { recipeId: 'butter-chicken-curry', meal: 'dinner', last: '2026-03-12', color: 'var(--green-200)', tilt: -7, light: true },
       { recipeId: 'tomato-soup', meal: 'lunch', last: '2026-03-18', color: 'var(--blue-300)', light: true },
@@ -72,7 +78,7 @@ export const RECOMMENDED: {
     ],
   },
   {
-    label: 'Go-to Meals',
+    label: 'Back-on-it Meals',
     gap: 0,
     openGap: 2,
     inner: { count: 3, gap: 2, openGap: 2 },

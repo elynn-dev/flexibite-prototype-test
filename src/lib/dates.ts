@@ -10,17 +10,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** The day the seed data (plans, past meals) was written around: Tuesday, April 7, 2026. */
 const SEED_TODAY = '2026-04-07';
 
-/** Today. The phone uses the real date; the web page sets its own fixed day (web.html: April 8,
- *  as Figma's web calendar underlines it). */
+/** Today: the real date. A page can pin its own day with data-today on <html>; neither page does now. */
 const FIXED_TODAY = document.documentElement.dataset.today;
-/** The web page runs on a fixed day; the phone on the real date. */
+/** True only when a page pins its own day (data-today); both pages run on the real date now. */
 export const FIXED_DAY = FIXED_TODAY != null;
 const now = new Date();
 export const TODAY: DayKey =
   FIXED_TODAY ?? `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
 /** Moves a seed date by as many days as today is from SEED_TODAY, so the seed plans and history sit
- *  around today the way they sat around April 7. With a fixed day (web) nothing moves. */
+ *  around today the way they sat around April 7. With a pinned day nothing moves. */
 export function seedDay(key: DayKey): DayKey {
   if (FIXED_TODAY) return key;
   return fromDayNumber(dayNumber(key) + dayNumber(TODAY) - dayNumber(SEED_TODAY));
@@ -91,12 +90,6 @@ export function monthStart(key: DayKey, n = 0): DayKey {
 /** Every day in the 5-week grid, as keys. */
 export function calendarDays(): DayKey[] {
   return calendarWeeks().flat().map(toKey);
-}
-
-export function weekIndexOf(key: DayKey): number {
-  const weeks = calendarWeeks();
-  const i = weeks.findIndex((week) => week.some((d) => toKey(d) === key));
-  return Math.max(0, i);
 }
 
 export function weekdayName(key: DayKey): string {

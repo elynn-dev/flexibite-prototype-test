@@ -1,10 +1,11 @@
 /** The app's line weight by icon size: 16px icons draw a 1px line, 24px 1.2px, 48px 1.8px.
- *  Other sizes keep the line they were drawn with, as do the checkboxes and check-rounds (controls). */
+ *  Other sizes keep the line they were drawn with, as do the checkboxes and check-rounds (controls)
+ *  and the recommendation button's icons (-recommend: 1.2px at every size). */
 const STROKE: Record<number, number> = { 16: 1, 24: 1.2, 48: 1.8 };
 
 const raws = import.meta.glob<string>('./*.svg', { query: '?raw', import: 'default', eager: true });
 const urls = import.meta.glob<string>('./*.svg', { query: '?url', import: 'default', eager: true });
-const byUrl = new Map(Object.keys(urls).filter((p) => !/check(box|-round)/.test(p)).map((p) => [urls[p], raws[p]]));
+const byUrl = new Map(Object.keys(urls).filter((p) => !/check(box|-round)|-recommend/.test(p)).map((p) => [urls[p], raws[p]]));
 const cache = new Map<string, string>();
 
 /** The icon's URL with its line set for the size it's shown at. */

@@ -40,8 +40,8 @@ export function DayPanel({ day, onClose, onOpenRecipe }: DayPanelProps) {
               <Checklist
                 wide
                 icon="basketCart"
-                title="You need"
-                items={needs.map((n) => [n.name, String(n.amount), n.unit[0].toUpperCase() + n.unit.slice(1)])}
+                title="You may need"
+                items={needs.map((n) => [n.name, String(n.amount), n.unit.toLowerCase()])}
               />
             </div>
           )}

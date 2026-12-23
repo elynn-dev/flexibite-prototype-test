@@ -50,6 +50,9 @@ export function IngredientStock({ ingredient, need, inPantry = 0, orientation = 
   // The Need select (amount, unit, chevron): the unit list opens under it, as wide as it is.
   const needOption = useRef<HTMLSpanElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  // The buttons that open the menus: pressing one again is not an "outside" press, so its click can close the menu.
+  const unitButton = useRef<HTMLButtonElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   // The three dots' menu, fixed to the page like the unit menu.
   const [more, setMore] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
   const moreMenu = useRef<HTMLDivElement>(null);
@@ -57,7 +60,7 @@ export function IngredientStock({ ingredient, need, inPantry = 0, orientation = 
   useEffect(() => {
     if (!at) return;
     const close = () => setAt(null);
-    const onDown = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && close();
+    const onDown = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && !unitButton.current?.contains(e.target as Node) && close();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
@@ -72,7 +75,7 @@ export function IngredientStock({ ingredient, need, inPantry = 0, orientation = 
   useEffect(() => {
     if (!more) return;
     const close = () => setMore(null);
-    const onDown = (e: PointerEvent) => !moreMenu.current?.contains(e.target as Node) && close();
+    const onDown = (e: PointerEvent) => !moreMenu.current?.contains(e.target as Node) && !moreButton.current?.contains(e.target as Node) && close();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
@@ -114,6 +117,7 @@ export function IngredientStock({ ingredient, need, inPantry = 0, orientation = 
         {onNeed ? (
           <button
             type="button"
+            ref={unitButton}
             className={styles.unitButton}
             aria-haspopup="listbox"
             aria-expanded={!!at}
@@ -170,6 +174,7 @@ export function IngredientStock({ ingredient, need, inPantry = 0, orientation = 
       {onRemove && (
         <button
           type="button"
+          ref={moreButton}
           className={styles.more}
           aria-haspopup="menu"
           aria-expanded={!!more}

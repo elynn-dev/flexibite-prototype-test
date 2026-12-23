@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { SnackBar } from '../../components/Controls';
 import { Chip } from '../../components/Chip';
+import { DataDisplay } from '../../components/DataDisplay';
 import { Icon } from '../../components/Icon';
 import { PanelHeader } from '../../components/PanelHeader';
 import { SearchButton } from '../../components/SearchButton';
 import { StockCard } from '../../components/StockCard';
 import { Tabs } from '../../components/Tabs';
+import { ingredientCutout } from '../../data/ingredients';
 import type { PantryItem, PantryLocation, RecipeId } from '../../data/types';
 import { IngredientForm, IngredientSearch } from '../../screens/pantry/IngredientSheet';
 import pantryStyles from '../../screens/pantry/Pantry.module.css';
-import { PANTRY_TABS, SHELVES, pantryItemFor } from '../../screens/pantry/pantryData';
+import { PANTRY_TABS, SHELVES, byRecent, pantryItemFor } from '../../screens/pantry/pantryData';
 import { usePantryEdits } from '../../screens/pantry/usePantryEdits';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { SidePanel, SidePanelFooter } from '../panels/SidePanel';
@@ -26,7 +28,7 @@ const FILTERS = ['Best Match', 'Recently Cooked', 'Least Ingredients'];
  * is narrower, as in Figma L3 · Pantry(panel)); a card opens the ingredient in a 440px side panel.
  */
 export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => void; onAddToPlan: (recipeId: RecipeId) => void; /** A side panel from the app (the opened recipe) is open. */ panelOpen: boolean }) {
-  const { pantry } = usePlanner();
+  const { pantry, usedIngredients } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [tab, setTab] = useState<PantryLocation>('storage');
   const [open, setOpen] = useState<string | null>(null);
@@ -47,9 +49,10 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const { snack, undo, removeItem, saveItem } = usePantryEdits();
+  const { snack, undo, removeItem, applyUsed, saveItem } = usePantryEdits();
   const q = (query ?? '').trim().toLowerCase();
-  const items = pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q));
+  const [recent, setRecent] = useState(false);
+  const items = byRecent(pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q)), recent);
   const openItem = adding ? picked : open ? pantry.find((p) => p.name === open) : undefined;
   const closeItem = () => {
     setOpen(null);
@@ -70,6 +73,25 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
         <Button variant="outline" noStroke aria-label="Menu" onClick={onMenu}>
           <Icon name="list" size={20} />
         </Button>
+        {/* Figma header → usage-container: the title, then what was used */}
+        <div className={`${styles.usage} hide-scrollbar`}>
+          <DataDisplay type="transparent" className={styles.usedHead} labelClassName={styles.usedLabel} label="Used ingredients" uppercase />
+          {usedIngredients.map((u, i) => (
+            <DataDisplay
+              key={u.name}
+              type="transparent"
+              labelClassName={styles.usedLabel}
+              image={ingredientCutout(u.name).src}
+              imageStyle={ingredientCutout(u.name).crop}
+              label={u.name}
+              quantity={`-${u.quantity}`}
+              quantityClassName={styles.usedQty}
+              unit={u.unit ?? 'whole'}
+              onRemove={() => applyUsed(i)}
+              removeLabel={`Apply ${u.name}`}
+            />
+          ))}
+        </div>
       </header>
 
       {/* Figma title-container */}
@@ -119,8 +141,10 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
           </Button>
           <div className={styles.searchOrder}>
             <SearchButton value={query} onChange={setQuery} />
-            <Button variant="outline" aria-label="Sort">
-              <Icon name="sort" size={20} />
+            <Button variant={recent ? 'default' : 'outline'} aria-label="Sort by recently updated" aria-pressed={recent} onClick={() => setRecent((r) => !r)}>
+              <span style={{ display: 'grid', filter: recent ? 'invert(1)' : undefined }}>
+                <Icon name="sort" size={20} />
+              </span>
             </Button>
           </div>
         </div>

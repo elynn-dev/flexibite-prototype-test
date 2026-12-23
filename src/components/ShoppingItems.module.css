@@ -23,11 +23,11 @@
   overscroll-behavior: contain;
 }
 
-/* items container: 12px between items, 16px above the add button */
+/* items container: 24px between items (Figma shopping list), 16px above the add button */
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
 }
 
 /* item: checkbox (34px down) + shopping cart-item */
@@ -50,6 +50,29 @@
   align-items: flex-end;
   gap: 8px;
   padding: 12px;
+  position: relative;
+}
+
+/* Figma shopping cart-item state=hover: Surface/hover-light, label Text/hover, line Icon/hover */
+.item:hover {
+  background: var(--surface-hover-light);
+}
+
+.item:hover .name {
+  color: var(--text-hover);
+}
+
+.item:hover .main {
+  border-bottom-color: var(--icon-hover, var(--text-hover));
+}
+
+/* state=focus: 2px Border/focus frame 4px outside the card */
+.item:focus-within::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--border-focus);
+  pointer-events: none;
 }
 
 .main {
@@ -84,11 +107,6 @@
   letter-spacing: -0.16px;
 }
 
-.off .name,
-.off .quantity span {
-  color: var(--neutral-500);
-}
-
 .add {
   display: flex;
   justify-content: flex-end;
@@ -97,9 +115,24 @@
 
 .footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   padding-top: 23px;
   border-top: 1px solid var(--text-action);
+}
+
+/* Figma button-container: the two buttons, 8 apart */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Figma delete button: 42 × 42, the 20px icon inside */
+.actions > button:first-child {
+  box-sizing: border-box;
+  width: 42px;
+  padding: 0;
 }
 
 /* Figma add-button: 38 × 38 */
@@ -117,4 +150,17 @@
 
 .wide .add .square {
   width: 39.8px;
+}
+
+/* add an ingredient: a line to type its name */
+.newName {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--text-action);
+  background: none;
+  font: var(--type-label-lg-regular);
+  color: var(--text-action);
+  outline: none;
 }

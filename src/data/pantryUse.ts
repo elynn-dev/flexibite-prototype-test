@@ -3,8 +3,13 @@ import { catalogById, isCountedUnit } from './ingredients';
 import { convertCount } from './units';
 import type { PantryItem, RecipeId, RecipeIngredient, StockLevel, UsedIngredient } from './types';
 
+/** Kinds of the same thing: any bread will do for French toast. */
+const SAME: Record<string, string> = { 'white bread': 'bread' };
 /** Pantry and recipe names differ a little ("Eggs" / "Egg"): compare without case or a plural s. */
-const key = (name: string) => name.trim().toLowerCase().replace(/s$/, '');
+const key = (name: string) => {
+  const k = name.trim().toLowerCase().replace(/s$/, '');
+  return SAME[k] ?? k;
+};
 export const sameIngredient = (a: string, b: string) => key(a) === key(b);
 
 /** What the pantry holds of an ingredient: a count, or a level for a staple. */
@@ -102,7 +107,7 @@ export function applyToPantry(pantry: PantryItem[], used: UsedIngredient): Pantr
   return pantry.map((p) => {
     // Half an onion used from a pantry that counts onions by the whole takes 0.5 off.
     const amount = sameIngredient(p.name, used.name) && p.quantity > 0 ? convertCount(p.name, used.quantity, unit, p.unit) : null;
-    return amount === null ? { ...p, highlight: false } : { ...p, quantity: Math.max(0, Math.round((p.quantity - amount) * 100) / 100), highlight: true };
+    return amount === null ? { ...p, highlight: false } : { ...p, quantity: Math.max(0, Math.round((p.quantity - amount) * 100) / 100), highlight: true, updatedAt: Date.now() };
   });
 }
 
@@ -138,6 +143,7 @@ export function stockFromCart(
       if (held.level) held.level = 'plenty';
       else held.quantity = Math.round((held.quantity + (counted ? (convertCount(b.name, b.quantity, unit, held.unit) ?? b.quantity) : 1)) * 100) / 100;
       held.highlight = true;
+      held.updatedAt = Date.now();
       continue;
     }
     next.push({
@@ -148,6 +154,7 @@ export function stockFromCart(
       image: photo(b.name) ?? '',
       location: storeIn(b.name),
       highlight: true,
+      updatedAt: Date.now(),
     });
   }
   return next;
