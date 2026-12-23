@@ -1,13 +1,19 @@
 <!doctype html>
-<html lang="en" data-today="2026-04-08">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- iPhone zooms in by itself on a text box with text under 16px and stays zoomed; a scale limit stops that.
+         iOS only: on Android the same limit would block pinch zoom. -->
+    <script>
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+        document.querySelector('meta[name="viewport"]').content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0';
+    </script>
     <title>Meal Planner · Web</title>
-    <script type="module" crossorigin src="/flexibite-prototype-test/assets/web-fP-_K--d.js"></script>
-    <link rel="modulepreload" crossorigin href="/flexibite-prototype-test/assets/global-DCCrOEbg.js">
-    <link rel="stylesheet" crossorigin href="/flexibite-prototype-test/assets/global-Dn_dK0VE.css">
-    <link rel="stylesheet" crossorigin href="/flexibite-prototype-test/assets/web-ChJ9eGfp.css">
+    <script type="module" crossorigin src="/flexibite-prototype-test/assets/web-BdBwen0c.js"></script>
+    <link rel="modulepreload" crossorigin href="/flexibite-prototype-test/assets/global-BwPfZ2fY.js">
+    <link rel="stylesheet" crossorigin href="/flexibite-prototype-test/assets/global-BY5LR6lw.css">
+    <link rel="stylesheet" crossorigin href="/flexibite-prototype-test/assets/web-yhnWFgVG.css">
   </head>
   <body>
     <div id="root"></div>
