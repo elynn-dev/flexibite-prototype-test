@@ -1,5 +1,5 @@
 import type { DayKey, MealTime, RecipeId } from '../../data/types';
-import { calendarDays, dayNumber, fromDayNumber, weekdayName } from '../../lib/dates';
+import { dayNumber, fromDayNumber, weekdayName } from '../../lib/dates';
 
 /**
  * "Read the pattern": remember the last few days a meal was dropped on and use the gap
@@ -38,14 +38,10 @@ export function learn(
   return { history: { ...history, [meal]: h }, suggestion: { meal, recipeId, step, last: n, lead: stepText(step, to) } };
 }
 
-/** The days the suggestion would fill: up to 4 weeks ahead, inside the visible calendar. */
+/** The days the suggestion would fill: the next 4 weeks after the last drop, whatever month they fall in
+ *  (not only the month on screen). */
 export function suggestedDays(s: Suggestion): DayKey[] {
-  const all = calendarDays();
-  const first = dayNumber(all[0]);
-  const lastShown = dayNumber(all[all.length - 1]);
   const out: DayKey[] = [];
-  for (let n = s.last + s.step; n <= s.last + Math.max(28, s.step) && n <= lastShown; n += s.step) {
-    if (n >= first) out.push(fromDayNumber(n));
-  }
+  for (let n = s.last + s.step; n <= s.last + Math.max(28, s.step); n += s.step) out.push(fromDayNumber(n));
   return out;
 }

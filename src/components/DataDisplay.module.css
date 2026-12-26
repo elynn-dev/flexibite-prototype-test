@@ -386,3 +386,17 @@
 .labelRowSelect {
   gap: 0;
 }
+
+/* The image, title and amount as one tap target (the used ingredients open their pantry card) */
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}

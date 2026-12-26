@@ -1,0 +1,62 @@
+/* Figma "lists" in L1 · Home-note: the + 24px from the notes, which sit at the bottom of the 134px row */
+.shelf {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  min-width: 0;
+  height: 134px;
+}
+
+.days {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  height: calc(100% + 8px);
+  min-width: 0;
+  overflow-x: auto;
+  /* room for the focus ring, which the scrolling row would cut off */
+  padding: 4px;
+  margin: -4px;
+}
+
+/* daily-note: the day, then its notes 24px apart, the day over the first one */
+.day {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.date {
+  color: var(--text-action);
+}
+
+.notes {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+/* Print only: each day's notes, days side by side and wrapping */
+.printNotes {
+  display: none;
+}
+
+@media print {
+  .printNotes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 32px;
+    margin-top: 24px;
+    break-inside: avoid;
+  }
+  .printNotes .day {
+    height: auto;
+    gap: 8px;
+  }
+  .printNotes button {
+    display: none;
+  }
+}

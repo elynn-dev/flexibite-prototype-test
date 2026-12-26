@@ -41,4 +41,4 @@ export const INITIAL_PANTRY: PantryItem[] = [
 ];
 
 /** Waiting to be taken off the pantry: what the last cooked meal (grilled skewers) used that the pantry counts. */
-export const INITIAL_USED: UsedIngredient[] = [{ name: 'Onion', quantity: 1 }];
+export const INITIAL_USED: UsedIngredient[] = [{ name: 'Onion', quantity: 1, at: Date.now() }];

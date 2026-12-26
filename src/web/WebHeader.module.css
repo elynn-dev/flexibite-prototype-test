@@ -22,3 +22,12 @@
   inset: 0;
   z-index: 70;
 }
+
+/* Figma join-in-check-in: Neutral/200 pill, 1px #d6d6d6 (Neutral/300) line, 52px tall, 6 / 16 / 6 / 20 (inside the line) */
+.checkIn.checkIn {
+  height: 52px;
+  padding: 5px 15px 5px 19px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 30px;
+  background: var(--neutral-200);
+}

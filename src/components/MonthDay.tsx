@@ -46,7 +46,7 @@ export function MonthDayEdit({ month, heading = 'h2', unit = 'month', state = 'd
   return (
     <div className={styles.edit} data-state={state}>
       <span className={`${styles.editMonth} heading-${heading}`}>{month}</span>
-      <div className={styles.editChevrons}>
+      <div className={styles.editChevrons} data-print-hide>
         <button type="button" className={styles.editArrow} aria-label={`Previous ${unit}`} onClick={onPrevious}>
           <Icon name="chevronLeftSm" size={16} />
         </button>

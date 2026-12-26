@@ -5,6 +5,8 @@ import { Checkbox, Stepper } from './Controls';
 import { Icon } from './Icon';
 import { Select } from './Select';
 import { buyUnit, buyUnits } from '../data/shopUnits';
+import { catalogById } from '../data/ingredients';
+import { IngredientPicker } from '../screens/recipe/IngredientPicker';
 import styles from './ShoppingItems.module.css';
 
 /** The unit dropdown offers only the ways this item is sold (shopUnits), plus its current unit if that's
@@ -18,14 +20,10 @@ const unitOptions = (name: string, current: string) =>
 
 /** Figma "shopping list": the heading, an item per product and the add button.
  *  layout: sheet (phone) or panel (web Shopping-cart). */
-export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel' }) {
+export function ShoppingItems({ layout = 'sheet', onAdd }: { layout?: 'sheet' | 'panel'; /** The + is handled by the page (its search covers the whole screen); unset = the search opens inside the list. */ onAdd?: () => void }) {
   const { cart } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [adding, setAdding] = useState(false);
-  const addItem = (name: string) => {
-    setAdding(false);
-    if (name.trim()) dispatch({ type: 'addCartItem', name, unit: buyUnit(name.trim()) });
-  };
   return (
     <div className={`${styles.section} ${layout === 'panel' ? styles.wide : ''}`}>
       <h2 className={layout === 'panel' ? 'heading-h5' : 'heading-h6'}>Shopping list</h2>
@@ -64,26 +62,32 @@ export function ShoppingItems({ layout = 'sheet' }: { layout?: 'sheet' | 'panel'
             </div>
           ))}
         </div>
-        {adding && (
-          <input
-            autoFocus
-            className={styles.newName}
-            aria-label="Ingredient name"
-            placeholder="Add an ingredient"
-            onBlur={(e) => addItem(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') addItem(e.currentTarget.value);
-              if (e.key === 'Escape') setAdding(false);
-            }}
-          />
-        )}
         <div className={styles.add}>
-          <Button variant="outline" aria-label="Add item" className={styles.square} onClick={() => setAdding(true)}>
+          <Button variant="outline" aria-label="Add item" className={styles.square} onClick={() => (onAdd ? onAdd() : setAdding(true))}>
             <Icon name="plusBlack" size={18} />
           </Button>
         </div>
       </div>
+      {adding && <ShoppingPicker onClose={() => setAdding(false)} />}
     </div>
+  );
+}
+
+/** The + on the shopping list: the same ingredient search the recipe's "Add an ingredient" uses; a pick joins the list. */
+export function ShoppingPicker({ onClose }: { onClose: () => void }) {
+  const { cart } = usePlanner();
+  const dispatch = usePlannerDispatch();
+  return (
+    <IngredientPicker
+      title="Add an ingredient"
+      taken={cart.map((c) => c.name.toLowerCase().replace(/\s+/g, '-'))}
+      onPick={(id) => {
+        onClose();
+        const found = catalogById(id);
+        if (found) dispatch({ type: 'addCartItem', name: found.name, unit: buyUnit(found.name) });
+      }}
+      onClose={onClose}
+    />
   );
 }
 

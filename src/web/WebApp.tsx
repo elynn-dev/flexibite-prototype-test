@@ -89,9 +89,9 @@ export function WebApp() {
     setPlanEdit((e) => !e);
   };
   // The planning page, without a date or recipe yet.
-  const openPlanning = () => {
+  const openPlanning = (slot?: { day: DayKey; meal: MealTime }, recipeId?: RecipeId) => {
     dispatch({ type: "startDraft" });
-    setPanel({ kind: "plan" });
+    setPanel({ kind: "plan", replacing: slot && recipeId ? { ...slot, recipeId } : undefined });
   };
   const dismissToast = useCallback(
     () => dispatch({ type: "clearToast" }),
@@ -146,7 +146,7 @@ export function WebApp() {
 
   return (
     <>
-      <div className={styles.app}>
+      <div className={styles.app} data-app>
         {!agentOpen && (navOpen || inProfile) && (
           <NavFab
             active={tab}
@@ -155,6 +155,13 @@ export function WebApp() {
               setPanel(null);
               goTo(t);
               if (t === "home") dispatch({ type: "goHome" });
+            }}
+            joinActive={page === "home" && panel?.kind === "join"}
+            onJoinIn={() => {
+              if (agentOpen) closeAgent();
+              goTo("home");
+              if (inProfile || tab !== "home") dispatch({ type: "goHome" });
+              setPanel({ kind: "join" });
             }}
             onMakePlan={openAgent}
             onBasket={() => setPanel({ kind: "cart" })}
@@ -218,13 +225,14 @@ export function WebApp() {
 
         {panel?.kind === "recipe" && (
           <RecipePanel
-            key={panel.recipeId}
+            key={`${panel.recipeId}${panel.note ? '-note' : ''}`}
             recipeId={panel.recipeId}
             day={panel.day}
             move={panel.move}
+            focusNote={panel.note}
             calendarEdit={planEdit}
             onCalendar={toggleEdit}
-            onSearch={openPlanning}
+            onSearch={(slot) => openPlanning(slot, panel.recipeId)}
             onClose={close}
           />
         )}
@@ -262,6 +270,8 @@ export function WebApp() {
         )}
         {panel?.kind === "plan" && (
           <CreatePlanPanel
+            replacing={panel.replacing}
+            onReplaced={(recipeId, day) => setPanel({ kind: "recipe", recipeId, day })}
             onClose={close}
             calendarEdit={planEdit}
             onCalendar={toggleEdit}
@@ -362,7 +372,7 @@ export function WebApp() {
           </div>
         )}
       </div>
-      <div className={styles.help}>
+      <div className={styles.help} data-print-hide>
         <span>
           Click a meal to open its recipe, or the + on an empty day to create a
           plan. The menu opens Pantry and Create a plan (the

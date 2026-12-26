@@ -78,6 +78,15 @@ export interface UserProfile {
   units: 'metric' | 'imperial';
 }
 
+/** A note on the web home's Notes list. With a recipe it is that recipe's note (state.notes); without, a free note. */
+export interface Memo {
+  id: string;
+  text: string;
+  /** The day it was written. */
+  day: DayKey;
+  recipeId?: RecipeId;
+}
+
 export interface PlannerState {
   screen: Screen;
   overlay: Overlay;
@@ -100,6 +109,8 @@ export interface PlannerState {
   servings: Partial<Record<RecipeId, number>>;
   /** The note written on each recipe's page. */
   notes: Partial<Record<RecipeId, string>>;
+  /** The Notes list on the web home: the recipe notes (with the day each was written) and the free notes. */
+  memos: Memo[];
   cart: CartItem[];
   /** Increments whenever the basket count should animate. */
   basketBump: number;
@@ -177,7 +188,8 @@ export const initialState: PlannerState = {
   weeklyView: false,
   calendarExpanded: false,
   servings: {},
-  notes: {},
+  notes: { 'granola-yogurt-bowl': 'Prepare before the night' },
+  memos: [{ id: 'memo-granola', text: 'Prepare before the night', day: TODAY, recipeId: 'granola-yogurt-bowl' }],
   // Starts empty: it fills from You may need (Add to plan / Add to basket).
   cart: [],
   basketBump: 0,
@@ -236,6 +248,8 @@ export type PlannerAction =
   | { type: 'clearDay'; day: DayKey }
   /** Move a meal to another day (web: dragging its card). */
   | { type: 'movePlan'; from: DayKey; to: DayKey; meal: MealTime; recipeId?: RecipeId }
+  /** Dragging a meal onto a day that already has that meal time: the two trade places. */
+  | { type: 'swapPlans'; from: DayKey; to: DayKey; meal: MealTime; recipeId?: RecipeId }
   /** Phone review slider let go: the meal is eaten, with how it went. */
   | { type: 'reviewMeal'; day: DayKey; meal: MealTime; recipeId?: RecipeId; feeling: Feeling; note?: string; photo?: string; shared?: boolean }
   /** Complete card's reset-button: not reviewed yet, the slider comes back. */
@@ -251,6 +265,10 @@ export type PlannerAction =
   | { type: 'planRecipe'; recipeId: RecipeId; from: NonNullable<PlanDraft['from']>; /** A day already chosen (Edit plans' selected day): it comes with the recipe, so there's no date to choose. */ day?: DayKey }
   | { type: 'closeRecipe' }
   | { type: 'saveNote'; recipeId: RecipeId; note: string }
+  /** The Notes list: a free note (the + button), its text as it is typed, and the X that removes one (a recipe's note too). */
+  | { type: 'addMemo'; id: string }
+  | { type: 'editMemo'; id: string; text: string }
+  | { type: 'removeMemo'; id: string }
   /** move: also move the meal to another day or meal time (web). */
   | { type: 'saveRecipe'; recipeId: RecipeId; servings: number; amounts?: Record<string, number>; move?: { from: DayKey; to: { day: DayKey; meal: MealTime } } }
   /** The recipe page's Done: every date it showed, as edited there (a date left out was removed, one without `from` is new). */
@@ -265,6 +283,8 @@ export type PlannerAction =
       /** The web panel: stay on the page it is on instead of going back to where the recipe was opened from. */
       stay?: boolean;
     }
+  /** A planned meal gets another recipe (web: search on the recipe panel, then Replace the recipe). */
+  | { type: 'replaceMeal'; day: DayKey; meal: MealTime; from: RecipeId; to: RecipeId }
   // Create-a-plan draft
   | { type: 'startDraft'; day?: DayKey }
   /** Straight to Choose a meal (Home's and Pantry's "See more"), with no date chosen yet. */
@@ -482,6 +502,18 @@ function afterRemoval(state: PlannerState, plans: PlannerState['plans'], gone: P
     })
     .filter((c) => c.quantity > 0);
   return { cart, usedIngredients };
+}
+
+/** A save from before the Notes list has recipe notes without a memo (and the seed memo without its note):
+ *  makes the two lists agree, so a note is on its page and on the Notes list. */
+export function withMemos(state: PlannerState): PlannerState {
+  const notes = { ...state.notes };
+  for (const m of state.memos) if (m.recipeId && notes[m.recipeId] === undefined) notes[m.recipeId] = m.text;
+  const memos = [...state.memos];
+  for (const [id, text] of Object.entries(notes) as [RecipeId, string][]) {
+    if (text.trim() && !memos.some((m) => m.recipeId === id)) memos.push({ id: `memo-${id}`, text, day: TODAY, recipeId: id });
+  }
+  return { ...state, notes, memos };
 }
 
 /** The planner's reducer. It also notes every change to the plans in planChange. */
@@ -703,6 +735,14 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
       };
     }
 
+    case 'swapPlans': {
+      const a = state.plans[action.from]?.find((p) => isPlan(p, action.meal, action.recipeId));
+      const b = state.plans[action.to]?.find((p) => p.meal === action.meal);
+      if (!a || !b || action.from < TODAY || action.to < TODAY) return state;
+      const lifted = withoutMeal(withoutMeal(state.plans, action.from, (p) => p !== a), action.to, (p) => p !== b);
+      return { ...state, plans: withEntries(lifted, [{ ...a, day: action.to }, { ...b, day: action.from }]) };
+    }
+
     case 'reviewMeal': {
       // Eating it puts its ingredients on the pantry's "used" row, waiting to be applied.
       const plan = (state.plans[action.day] ?? []).find((p) => isPlan(p, action.meal, action.recipeId));
@@ -859,8 +899,35 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
     case 'closeRecipe':
       return { ...state, screen: state.recipeReturnTo, openRecipeId: null };
 
-    case 'saveNote':
-      return { ...state, notes: { ...state.notes, [action.recipeId]: action.note } };
+    case 'saveNote': {
+      // The recipe's note is also on the Notes list, dated the day it was first written; an empty note leaves the list.
+      const text = action.note.trim();
+      const mine = state.memos.find((m) => m.recipeId === action.recipeId);
+      const memos = !text
+        ? state.memos.filter((m) => m !== mine)
+        : mine
+          ? state.memos.map((m) => (m === mine ? { ...m, text: action.note } : m))
+          : [...state.memos, { id: `memo-${action.recipeId}`, text: action.note, day: TODAY, recipeId: action.recipeId }];
+      return { ...state, notes: { ...state.notes, [action.recipeId]: action.note }, memos };
+    }
+
+    case 'addMemo':
+      return { ...state, memos: [...state.memos, { id: action.id, text: '', day: TODAY }] };
+
+    case 'editMemo': {
+      const memo = state.memos.find((m) => m.id === action.id);
+      if (!memo) return state;
+      const memos = state.memos.map((m) => (m.id === action.id ? { ...m, text: action.text } : m));
+      return { ...state, memos, notes: memo.recipeId ? { ...state.notes, [memo.recipeId]: action.text } : state.notes };
+    }
+
+    case 'removeMemo': {
+      const memo = state.memos.find((m) => m.id === action.id);
+      if (!memo) return state;
+      const notes = { ...state.notes };
+      if (memo.recipeId) delete notes[memo.recipeId];
+      return { ...state, memos: state.memos.filter((m) => m.id !== action.id), notes };
+    }
 
     case 'saveRecipe': {
       const before = state.servings[action.recipeId] ?? 1;
@@ -947,6 +1014,21 @@ function reduce(state: PlannerState, action: PlannerAction): PlannerState {
         screen: action.stay ? state.screen : state.recipeReturnTo,
         openRecipeId: null,
         toast: { kind: 'ok', text: 'Changes saved!', durationMs: 2200 },
+      };
+    }
+
+    case 'replaceMeal': {
+      const old = (state.plans[action.day] ?? []).find((x) => isPlan(x, action.meal, action.from));
+      // A day that has passed keeps what was cooked.
+      if (!old || action.day < TODAY || action.from === action.to) return state;
+      const kept = (state.plans[action.day] ?? []).filter((x) => x !== old);
+      const taken = kept.some((x) => isPlan(x, action.meal, action.to));
+      // A new meal: nothing of the old one (done, note, servings) carries over; the day, meal time and plan date stay.
+      const swapped: PlannedMeal = { meal: old.meal, recipeId: action.to, plannedOn: old.plannedOn };
+      return {
+        ...state,
+        plans: { ...state.plans, [action.day]: taken ? kept : [...kept, swapped] },
+        toast: { kind: 'ok', text: 'Recipe replaced', durationMs: 2200 },
       };
     }
 

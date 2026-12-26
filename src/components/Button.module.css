@@ -54,15 +54,19 @@
 }
 
 /* Icon-only buttons are square, as in Figma. */
-.sm:has(> img:only-child) {
+.sm:has(> img:only-child),
+.sm.icon {
   width: 32px;
   padding: 0;
 }
 
-/* Medium icon-only: 12px padding round a 20px icon = 44 × 42, as in Figma (labelled buttons have 20). */
-.md:has(> img:only-child) {
+/* Medium icon-only (Figma "button- medium-icon"): 42 × 42, the 20px icon centred (labelled buttons have 20px padding). */
+.md:has(> img:only-child),
+.md.icon {
+  box-sizing: border-box;
+  width: 42px;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0;
 }
 
 /* Variant: default (dark) */
@@ -117,16 +121,12 @@
 }
 
 /* Figma draws strokes inside the box, so the padding gives up the border's width. */
-.outline.sm:not(:has(> img:only-child)) {
+.outline.sm:not(:has(> img:only-child)):not(.icon) {
   padding-inline: 19px;
 }
 
-.outline.md:not(:has(> img:only-child)) {
+.outline.md:not(:has(> img:only-child)):not(.icon) {
   padding-inline: 18.8px;
-}
-
-.outline.md:has(> img:only-child) {
-  padding-inline: 10.8px;
 }
 
 .outline:hover:not(:disabled) {

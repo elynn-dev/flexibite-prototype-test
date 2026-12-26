@@ -4,6 +4,7 @@ import { CALENDAR_MONTH, TODAY } from '../lib/dates';
 import { draftTypes } from '../state/plannerReducer';
 import { MonthGrid, type DayMeal } from './MonthGrid';
 import { YearGrid } from './YearGrid';
+import { PrintNotes } from './NoteShelf';
 import { WebHeader } from './WebHeader';
 import type { WebPanel } from './panels';
 import styles from './WebHome.module.css';
@@ -115,7 +116,7 @@ export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = 
 
   return (
     <main className={`${styles.main} ${yearly ? styles.yearly : styles.monthly}`}>
-      <WebHeader onMenu={onMenu} onProfile={() => dispatch({ type: 'navigate', screen: 'profile' })} onJoinIn={() => onPanel(panel?.kind === 'join' ? null : { kind: 'join' })} onCheckIn={() => onPanel({ kind: 'join', checkIn: true })} />
+      <WebHeader onMenu={onMenu} onProfile={() => dispatch({ type: 'navigate', screen: 'profile' })} onCheckIn={() => onPanel({ kind: 'join', checkIn: true })} />
       {yearly ? (
         <YearGrid
           onMonthly={() => onView?.('month')}
@@ -145,6 +146,7 @@ export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = 
             dispatch({ type: 'updateDraft', draft: { recipeId } });
             onPickDate();
           }}
+          onOpenNote={(recipeId) => onPanel({ kind: 'recipe', day: '', recipeId, note: true })}
           onPlan={() => {
             if (panel?.kind === 'plan') return; // already there: keep what is being planned
             dispatch({ type: 'startDraft' });
@@ -158,6 +160,7 @@ export function WebHome({ panel, onPanel, onPickDate, onMenu, agent, planEdit = 
           keepPanel={agent ? agent.picking || agent.edit : planEdit}
         />
       )}
+      {!yearly && <PrintNotes />}
     </main>
   );
 }

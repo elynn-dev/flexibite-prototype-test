@@ -12,16 +12,24 @@
   justify-content: space-between;
 }
 
+/* Figma button-container: Today, then 20px to print-monthly (its two buttons 4px apart) */
 .tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
+}
+
+.print {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* Figma button- small (17353:46890): 32 tall, 20 each side, pill, label 12px */
 .todayButton.todayButton {
   border-radius: 500px;
   font: var(--type-label-sm-regular);
+  text-transform: uppercase;
 }
 
 /* 62px under the recommended recipes, 20px with a panel open */
@@ -186,4 +194,18 @@
 /* Moving a meal: a day that has passed, or already has that meal time */
 .closed {
   opacity: 0.35;
+}
+
+/* Print: the month at its full height, a week never split over two pages */
+@media print {
+  .month {
+    padding: 0;
+  }
+  .scroll {
+    height: auto !important;
+    overflow: visible;
+  }
+  .week {
+    break-inside: avoid;
+  }
 }

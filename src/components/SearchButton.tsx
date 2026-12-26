@@ -12,7 +12,7 @@ interface SearchButtonProps {
 export function SearchButton({ value, onChange }: SearchButtonProps) {
   if (value === null)
     return (
-      <Button variant="outline" aria-label="Search" onClick={() => onChange('')}>
+      <Button variant="outline" icon aria-label="Search" onClick={() => onChange('')}>
         <Icon name="search" size={20} />
       </Button>
     );

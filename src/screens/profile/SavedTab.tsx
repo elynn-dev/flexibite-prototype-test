@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import { Select } from '../../components/Select';
+import { iconUrl } from '../../assets/icons/stroke';
 import heartInfo from '../../assets/icons/heart-info.svg';
 import heartSaved from '../../assets/icons/heart-saved.svg';
 import type { DayKey } from '../../data/types';
@@ -67,7 +68,7 @@ export function SavedTab({ web }: { web?: { picker: ReactNode; month: DayKey; mo
                       </span>
                       <span className={styles.logLabels}>
                         <span className={styles.savedLikes}>
-                          <img src={web ? heartSaved : heartInfo} alt="" width={web ? 20 : 16} height={web ? 20 : 16} />
+                          <img src={web ? heartSaved : iconUrl(heartInfo, 16)} alt="" width={web ? 20 : 16} height={web ? 20 : 16} />
                           {post.likes ?? 0}
                         </span>
                       </span>

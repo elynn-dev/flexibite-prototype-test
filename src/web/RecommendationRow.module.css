@@ -4,6 +4,8 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
+  /* Figma recommendation: 134px for Recipes and Notes alike, so the menu and what's below stay put */
+  height: 134px;
 }
 
 /* Figma recipe-list. When it's wider than the room it slides
@@ -40,4 +42,31 @@
   justify-content: flex-end;
   gap: 24px;
   min-width: 0;
+  height: 134px;
+}
+
+/* Recipes ⇄ Notes: the shelf rolls in the way the menu does (one line, 0.3s ease-out) */
+.swap {
+  min-width: 0;
+  animation: roll-in 0.3s ease-out;
+}
+.fromBelow {
+  display: flex;
+  justify-content: flex-end;
+  height: 134px;
+  --from: 22px;
+}
+.fromAbove {
+  --from: -22px;
+}
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap {
+    animation: none;
+  }
 }

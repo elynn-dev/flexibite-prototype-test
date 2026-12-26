@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { CroppedImage } from '../../components/CroppedImage';
@@ -47,13 +47,24 @@ interface RecipeBodyProps {
   stockOrientation?: 'horizontal' | 'vertical';
   /** The web panel opened from the profile's Log: the phone's Recipe / Log tabs under the photo. */
   withLog?: boolean;
+  /** Scroll to the note and put the cursor in it (web: from a note on the Notes list). */
+  focusNote?: boolean;
 }
 
 /** Recipe title, tags, photo, steps, ingredients and note (Figma card-detail). */
 /** Recipe ingredients show how much the pantry holds. */
-export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal', withLog }: RecipeBodyProps) {
+export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, note, onNote, onAddIngredient, titleAction, perRow = 3, size = 'sm', stockOrientation = 'horizontal', withLog, focusNote }: RecipeBodyProps) {
   const state = usePlanner();
   const { pantry } = state;
+  const noteBox = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!focusNote) return;
+    const box = noteBox.current;
+    if (!box) return;
+    box.scrollIntoView({ block: 'center' });
+    box.focus({ preventScroll: true });
+    box.setSelectionRange(box.value.length, box.value.length);
+  }, [focusNote]);
   const category = recipeCategory(state, recipe.id);
   const { saveItem, removeItem } = usePantryEdits();
   // Phone recipe: tapping an ingredient opens its pantry sheet (the one already stored, or a new one).
@@ -131,12 +142,12 @@ export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, no
             </h1>
             {titleAction && <span className={styles.titleAction}>{titleAction}</span>}
           </div>
-          {/* Figma recipe-info: the meal-history tag is outlined (left out when there is none), time and kcal have no border */}
+          {/* Figma recipe-info: every tag is outlined, on the web as on the phone (the meal-history tag is left out when there is none) */}
           <div className={`${styles.info} hide-scrollbar`}>
             <Chip type="info" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={recipe.difficulty} />
             {category && <Chip type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={category} className={styles.infoChip} />}
             {recipe.info.map((t) => (
-              <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={lg || canOpen ? styles.infoChip : `${styles.infoChip} ${styles.plain}`} />
+              <Chip key={t} type="outline" size={lg ? 'lg' : 'sm'} upperLabel={lg} label={t} className={styles.infoChip} />
             ))}
           </div>
         </div>
@@ -207,6 +218,7 @@ export function RecipeBody({ recipe, servings, onServings, amounts, onAmount, no
         <section className={styles.section}>
           <SectionHeader size={size} title="Note" />
           <textarea
+            ref={noteBox}
             className={`${styles.note} ${lg ? 'body-regular-16' : 'body-sm-regular'}`}
             placeholder="Placeholder"
             aria-label="Note"

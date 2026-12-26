@@ -327,3 +327,13 @@
 .doneChip .logLabel {
   margin-right: 11px;
 }
+
+/* Print: a past meal is its meal time and name, without the LOG / SKIP chips */
+@media print {
+  .chipRow {
+    display: none;
+  }
+  .logCard {
+    min-height: 0;
+  }
+}

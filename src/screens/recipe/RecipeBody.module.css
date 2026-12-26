@@ -54,14 +54,10 @@
   flex-shrink: 0;
 }
 
-/* Chip on the page background; the plain ones drop the border */
+/* Chip on the page background */
 .info .infoChip {
   background: transparent;
   border-color: var(--text-action);
-}
-
-.info .plain {
-  border-color: transparent;
 }
 
 /* Figma recipe-image-container: 163px photo (246px in the web panel), upload button in the bottom-right (6px / 8px in) */

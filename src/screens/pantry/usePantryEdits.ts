@@ -35,6 +35,11 @@ export function usePantryEdits() {
     snackTimer.current = setTimeout(() => setSnack(null), 5000);
   };
 
+  /** Opening a card means its change has been seen: the "New" badge and the red number go. */
+  const markSeen = (name: string) => {
+    if (pantry.some((p) => p.name === name && p.highlight)) dispatch({ type: 'setPantry', pantry: pantry.map((p) => (p.name === name ? { ...p, highlight: false } : p)) });
+  };
+
   const removeItem = (name: string) => dispatch({ type: 'setPantry', pantry: pantry.filter((p) => p.name !== name) });
 
   const applyUsed = (index: number) => {
@@ -67,5 +72,5 @@ export function usePantryEdits() {
     setSnack(null);
   };
 
-  return { snack, undo, moveToShelf, removeItem, applyUsed, saveItem };
+  return { snack, undo, moveToShelf, markSeen, removeItem, applyUsed, saveItem };
 }

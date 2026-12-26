@@ -212,7 +212,7 @@ export interface PantryItem {
   location: PantryLocation;
   /** Missing means Top. */
   shelf?: PantryShelf;
-  /** Shown in red after the amount was just changed. */
+  /** Shown in red, with the green "New" badge, after the item was just added or its amount changed. */
   highlight?: boolean;
   /** When it was last added or changed (ms); Sort → Recently updated puts these first. */
   updatedAt?: number;
@@ -223,6 +223,8 @@ export interface UsedIngredient {
   quantity: number;
   /** Missing means whole. */
   unit?: string;
+  /** When it was last added to the row (ms); it drops off after USED_FOR_MS. */
+  at?: number;
 }
 
 export type ToastKind = 'hint' | 'ok' | 'fail';

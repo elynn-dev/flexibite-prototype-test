@@ -29,7 +29,26 @@
 }
 
 /* image container: 88px photo on the ingredient colour (#D1C0BB) */
+/* toast (succeed): 16px pill, 3px from the top and 3.23px from the right of the photo */
+.badge {
+  position: absolute;
+  top: 3px;
+  right: 3.23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 3.692px 7.385px;
+  border-radius: 18.462px;
+  background: var(--surface-success);
+  color: var(--text-success);
+  font: 700 8px/13px var(--font-body);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .stockImage {
+  position: relative;
   display: block;
   width: 88px;
   height: 88px;
@@ -128,6 +147,15 @@
 .lg .stockImage {
   width: 136px;
   height: 136px;
+}
+
+/* toast size=lg: 26px pill, 3px from the top and 4px from the right, Label/Xs/Bold uppercase */
+.lg .badge {
+  right: 4px;
+  height: 26px;
+  padding: 6px 12px;
+  border-radius: 30px;
+  font: var(--type-label-xs-bold-upper);
 }
 
 /* Heading/H6, text/default-secondary, 12px under the image */

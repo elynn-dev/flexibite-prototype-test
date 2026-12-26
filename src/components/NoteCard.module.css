@@ -1,0 +1,188 @@
+/* Figma "note-component": 162 × 106, 8px above and 12px around the rest, 6px corners */
+.card {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 162px;
+  height: 106px;
+  padding: 8px 12px 12px;
+  border-radius: 6px;
+  color: var(--text-default-secondary);
+  background-color: var(--surface-disabled);
+}
+
+.breakfast {
+  background-color: var(--accent-orange-50);
+}
+.lunch {
+  background-color: var(--surface-information);
+}
+.dinner {
+  background-color: var(--surface-success);
+}
+.free {
+  background-color: var(--secondary-warm-light);
+}
+
+/* state=hover: the colour 50% lighter (Color/neutral/transparent over it), the text and arrow Text/hover */
+.card:hover:not(.disabled),
+.free:focus-within:not(.disabled) {
+  background-image: linear-gradient(rgba(238, 238, 238, 0.5), rgba(238, 238, 238, 0.5));
+}
+.card:hover:not(.disabled) {
+  --note-text: var(--text-hover);
+}
+
+/* state=focus: a 2px ring 1px outside the card */
+.card:has(button:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--border-focus);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* state=disabled */
+.disabled {
+  background-color: var(--surface-disabled);
+  --note-text: var(--text-disabled);
+  color: var(--text-disabled);
+}
+
+.closeRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.close,
+.link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* icon-button: 16px, the X in Text/default-secondary (it stays so on hover) */
+.close {
+  width: 16px;
+  height: 16px;
+  border-radius: 2.667px;
+}
+
+.detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+/* Label/Sm/Regular, 112px wide; the typed note is the same text */
+.text {
+  box-sizing: border-box;
+  width: 112px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--note-text, var(--text-default-secondary));
+  font: var(--type-label-sm-regular);
+  overflow-wrap: anywhere;
+  resize: none;
+  outline: 0;
+}
+textarea.text {
+  flex: 1;
+  width: 100%;
+  color: var(--text-default-secondary);
+}
+textarea.text::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+.disabled textarea.text::placeholder,
+.disabled textarea.text {
+  color: var(--text-disabled);
+}
+
+/* meal-name: the recipe on the left, the round arrow on the right */
+.meal {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--note-label, var(--text-action));
+  font: var(--type-label-xs-regular);
+  white-space: nowrap;
+}
+.card:hover:not(.disabled) .label {
+  color: var(--text-hover);
+}
+.disabled .label {
+  color: var(--text-disabled);
+}
+
+/* meal-time: a 17.5px box round a 10.5px shape */
+.shape {
+  display: block;
+  box-sizing: content-box;
+  width: 10.5px;
+  height: 10.5px;
+  padding: 3.5px;
+  background-clip: content-box;
+}
+.shape-breakfast {
+  border-radius: 50%;
+  background-color: var(--meal-time-breakfast);
+}
+.shape-lunch {
+  background-color: var(--meal-time-lunch);
+}
+.shape-dinner {
+  background-color: var(--meal-time-dinner);
+  clip-path: polygon(50% 17%, 83% 83%, 17% 83%);
+}
+.disabled .shape {
+  background-color: var(--icon-disabled);
+}
+
+/* link-small: a 16px round outline holding the arrow */
+.link {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-default);
+  border-radius: 500px;
+  color: var(--icon-default-secondary);
+}
+.link > span {
+  margin: -1px;
+}
+.card:hover:not(.disabled) .link {
+  border-color: var(--icon-action-hover);
+  color: var(--icon-action-hover);
+}
+.disabled .link {
+  border-color: var(--icon-disabled);
+  color: var(--icon-disabled);
+}
+.disabled button {
+  cursor: default;
+}
+
+/* the card's ring is the focus mark */
+.close:focus-visible,
+.link:focus-visible {
+  outline: 0;
+}

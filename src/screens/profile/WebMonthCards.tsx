@@ -8,6 +8,8 @@ import styles from "./WebMonthCards.module.css";
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+export type MonthDetail = 'back' | 'collection' | 'comeback' | 'rhythm';
+
 interface WebMonthCardsProps {
   m: YourMonth;
   /** The usual cooking days, by name ("Sunday"). */
@@ -15,6 +17,9 @@ interface WebMonthCardsProps {
   onLog: () => void;
   onPlanAgain: (recipeId: RecipeId) => void;
   onRecurring: () => void;
+  /** Phone: the cards are compact, and the arrow opens the card's own page. */
+  compact?: boolean;
+  onDetail?: (detail: MonthDetail) => void;
 }
 
 /**
@@ -27,30 +32,35 @@ export function WebMonthCards({
   onLog,
   onPlanAgain,
   onRecurring,
+  compact,
+  onDetail,
 }: WebMonthCardsProps) {
+  const open = (d: MonthDetail, action?: () => void) => (onDetail ? () => onDetail(d) : action);
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${compact ? styles.compact : ''}`}>
       <div className={styles.cards}>
         <Card
+          compact={compact}
           eyebrow="Coming back"
           value={m.comebacks ? capital(timesWord(m.comebacks)) : "None"}
           text={
             m.comebacks
-              ? "You picked things back up"
+              ? "You picked things\nback up"
               : m.meals
                 ? "No breaks to come back from"
                 : "Nothing cooked yet"
           }
-          action="See your log"
-          onAction={onLog}
+          action={onDetail ? 'Coming back' : 'See your log'}
+          onAction={open('back', onLog)}
         >
           <FitTimeline m={m} />
         </Card>
 
         <Card
+          compact={compact}
           eyebrow={`${m.name.slice(0, 3)} collection`}
-          action="See your log"
-          onAction={onLog}
+          action={onDetail ? 'Collection' : 'See your log'}
+          onAction={open('collection', onLog)}
           figures={[
             { figure: m.meals, unit: m.meals === 1 ? "meal" : "meals" },
             {
@@ -73,19 +83,19 @@ export function WebMonthCards({
         </Card>
 
         <Card
-          eyebrow="Your comeback meal"
+          compact={compact}
+          eyebrow={compact ? "Comeback meal" : "Your comeback meal"}
           value={m.comeback ? capital(timesWord(m.comeback.times)) : "No data"}
           text={
             m.comeback
-              ? "Helped you get back on track"
+              ? "Helped you get back\non track"
               : "No comeback meal this month"
           }
+          thumb={compact && m.comeback ? RECIPES[m.comeback.recipeId].thumb : undefined}
           action={
-            m.comeback ? `Plan ${m.comeback.name} again` : "Plan it again"
+            onDetail ? 'Your comeback meal' : m.comeback ? `Plan ${m.comeback.name} again` : "Plan it again"
           }
-          onAction={
-            m.comeback ? () => onPlanAgain(m.comeback!.recipeId) : undefined
-          }
+          onAction={open('comeback', m.comeback ? () => onPlanAgain(m.comeback!.recipeId) : undefined)}
         >
           <div className={styles.single}>
             {m.comeback ? (
@@ -100,6 +110,7 @@ export function WebMonthCards({
         </Card>
 
         <Card
+          compact={compact}
           eyebrow="Your rhythm"
           value={
             m.rhythmReady
@@ -108,11 +119,11 @@ export function WebMonthCards({
           }
           text={
             m.rhythmReady
-              ? "You usually cook on"
+              ? "You usually cook on\n\u200b"
               : "Your usual days show after 4 weeks of cooking"
           }
-          action="Go to choose a meal"
-          onAction={m.rhythmReady ? onRecurring : undefined}
+          action={onDetail ? 'Your rhythm' : 'Go to choose a meal'}
+          onAction={open('rhythm', m.rhythmReady ? onRecurring : undefined)}
           tight
         >
           <div className={styles.week}>
@@ -145,6 +156,8 @@ function Card({
   action,
   onAction,
   tight,
+  compact,
+  thumb,
   children,
 }: {
   eyebrow: string;
@@ -160,6 +173,9 @@ function Card({
   onAction?: () => void;
   /** Less space between the eyebrow and the picture (Your rhythm, 16 not 24). */
   tight?: boolean;
+  /** Phone (Figma 17430:37671): 10px text, a 32px arrow, no picture, the comeback meal as a 24px thumb beside its figure. */
+  compact?: boolean;
+  thumb?: string;
   children: ReactNode;
 }) {
   const arrow = (
@@ -170,13 +186,13 @@ function Card({
       disabled={!onAction}
       onClick={onAction}
     >
-      <Icon name="chevronRightSm" size={20} />
+      <Icon name={compact ? "chevronRight16" : "chevronRightSm"} size={compact ? 12 : 20} />
     </button>
   );
   return (
     <section className={styles.card}>
       <div className={styles.data}>
-        <span className={`${styles.eyebrow} label-sm-regular-upper`}>
+        <span className={`${styles.eyebrow} ${compact ? "label-xs-regular-upper" : "label-sm-regular-upper"}`}>
           {eyebrow}
         </span>
         <div className={`${styles.visual} ${tight ? styles.tight : ""}`}>
@@ -187,18 +203,21 @@ function Card({
         {figures ? (
           <>
             <div className={styles.figures}>
-              <Figure {...figures[0]} />
+              <Figure {...figures[0]} compact={compact} />
             </div>
-            <div className={styles.foot}>
-              <Figure {...figures[1]} />
+            <div className={`${styles.foot} ${styles.footFigures}`}>
+              <Figure {...figures[1]} compact={compact} />
               {arrow}
             </div>
           </>
         ) : (
           <>
-            <div className={`${styles.value} heading-h5`}>{value}</div>
+            <div className={`${styles.value} ${compact ? "heading-h6" : "heading-h5"}`}>
+              {thumb && <img className={styles.thumb} src={thumb} alt="" />}
+              {value}
+            </div>
             <div className={styles.foot}>
-              <span className={`${styles.text} label-lg-regular`}>{text}</span>
+              <span className={`${styles.text} ${compact ? "label-xs-regular" : "label-lg-regular"}`}>{compact ? text : text?.replace(/\n\u200b?/g, " ").trim()}</span>
               {arrow}
             </div>
           </>
@@ -208,11 +227,11 @@ function Card({
   );
 }
 
-function Figure({ figure, unit }: { figure: number; unit: string }) {
+function Figure({ figure, unit, compact }: { figure: number; unit: string; compact?: boolean }) {
   return (
     <div className={styles.figure}>
-      <span className={`${styles.number} heading-h3`}>{figure}</span>
-      <span className={`${styles.unit} label-lg-regular`}>{unit}</span>
+      <span className={`${styles.number} ${compact ? "heading-h6" : "heading-h3"}`}>{figure}</span>
+      <span className={`${styles.unit} ${compact ? "label-xs-regular" : "label-lg-regular"}`}>{unit}</span>
     </div>
   );
 }

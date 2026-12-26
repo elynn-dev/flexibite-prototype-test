@@ -1,10 +1,10 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { DispatchContext, StateContext } from './PlannerContext';
-import { initialState, plannerReducer, type PlannerState } from './plannerReducer';
+import { initialState, plannerReducer, withMemos, type PlannerState } from './plannerReducer';
 
 /** The parts of the state that are the user's data and survive a reload. Where they are on screen
  *  (screen, overlay, open menus, toasts) always starts fresh. */
-const SAVED_KEYS = ['plans', 'servings', 'notes', 'cart', 'pantry', 'usedIngredients', 'join', 'profile', 'nextUpDismissed', 'reviewDismissed', 'posts', 'history', 'saved', 'offers', 'postsRead'] as const;
+const SAVED_KEYS = ['plans', 'servings', 'notes', 'memos', 'cart', 'pantry', 'usedIngredients', 'join', 'profile', 'nextUpDismissed', 'reviewDismissed', 'posts', 'history', 'saved', 'offers', 'postsRead'] as const;
 type Saved = Pick<PlannerState, (typeof SAVED_KEYS)[number]>;
 
 /** Bump when the saved shape changes in a way old saves can't be read as. */
@@ -44,7 +44,7 @@ export function PlannerProvider({
   plans?: PlannerState['plans'];
   storageKey?: string;
 }) {
-  const [state, dispatch] = useReducer(plannerReducer, undefined, () => ({ ...initialState, plans, ...load(storageKey) }));
+  const [state, dispatch] = useReducer(plannerReducer, undefined, () => withMemos({ ...initialState, plans, ...load(storageKey) }));
 
   useEffect(() => save(storageKey, state), [storageKey, state]);
 

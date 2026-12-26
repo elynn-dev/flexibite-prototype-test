@@ -19,7 +19,7 @@ import styles from './CreatePlanPanel.module.css';
  * panel (like L1 · Home(edit)-3), where days are added or removed by clicking them. Opened from the pantry's
  * recipes it starts on the recipe, as "card-detail panel (no date yet)".
  */
-export function CreatePlanPanel({ onClose, calendarEdit, onCalendar, onReview }: { onClose: () => void; calendarEdit: boolean; onCalendar: () => void; /** Done: on to "You may need". */ onReview: () => void }) {
+export function CreatePlanPanel({ onClose, calendarEdit, onCalendar, onReview, replacing, onReplaced }: { onClose: () => void; /** A planned meal being swapped: the recipe step offers Replace the recipe. */ replacing?: { recipeId: RecipeId; day: DayKey; meal: MealTime }; /** After the swap: the new recipe, on the same day. */ onReplaced: (recipeId: RecipeId, day: DayKey) => void; calendarEdit: boolean; onCalendar: () => void; /** Done: on to "You may need". */ onReview: () => void }) {
   const { draft, servings: saved, notes } = usePlanner();
   const dispatch = usePlannerDispatch();
   const [note, setNote] = useState(draft.recipeId ? (notes[draft.recipeId] ?? '') : '');
@@ -71,6 +71,12 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar, onReview }:
     onReview();
   };
 
+  const replace = () => {
+    if (!replacing || !recipe) return;
+    dispatch({ type: 'replaceMeal', day: replacing.day, meal: replacing.meal, from: replacing.recipeId, to: recipe.id });
+    onReplaced(recipe.id, replacing.day);
+  };
+
   const chips = (
     <SelectedDates
       size={recipe ? 'md' : 'lg'}
@@ -116,6 +122,11 @@ export function CreatePlanPanel({ onClose, calendarEdit, onCalendar, onReview }:
             <Button variant="outline" size="lg" onClick={() => dispatch({ type: 'updateDraft', draft: { recipeId: null } })}>
               Back
             </Button>
+            {replacing && recipe && recipe.id !== replacing.recipeId && (
+              <Button variant="default" size="lg" onClick={replace}>
+                Replace the recipe
+              </Button>
+            )}
             {draft.dates.length > 0 && (
               <Button variant="default" size="lg" onClick={done}>
                 Check what you need

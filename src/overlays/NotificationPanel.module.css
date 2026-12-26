@@ -206,11 +206,12 @@
   letter-spacing: 0;
 }
 
-/* inline: the web profile's Summary, the two lists side by side (Figma "notification", 56 apart, 36 right padding) */
+/* inline: the web profile's Summary, the two lists side by side (Figma "notification", 56 apart, 36 right and top padding) */
 .inline {
   display: flex;
   gap: 56px;
   width: 100%;
+  padding-top: 36px;
 }
 
 .inline > .section1,

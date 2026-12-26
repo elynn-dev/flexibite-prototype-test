@@ -8,9 +8,10 @@ export const PANTRY_TABS: [PantryLocation, string][] = [
 ];
 
 /** Each shelf is one row of cards (Figma Pantry-default: Top 3, Middle 2, Bottom 2). */
-/** Sort → Recently updated: within a shelf, what was added or changed last comes first. Items never touched keep their order. */
-export const byRecent = (items: PantryItem[], on: boolean): PantryItem[] =>
-  on ? [...items].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)) : items;
+/** Figma order-button: descending (default) puts what was added or changed last first, ascending the oldest first.
+ *  Items nobody has touched keep their order. */
+export const byRecent = (items: PantryItem[], ascending: boolean): PantryItem[] =>
+  [...items].sort((a, b) => (ascending ? 1 : -1) * ((a.updatedAt ?? 0) - (b.updatedAt ?? 0)));
 
 export const SHELVES: PantryShelf[] = ['Top', 'Middle', 'Bottom'];
 

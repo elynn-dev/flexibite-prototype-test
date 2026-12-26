@@ -39,7 +39,7 @@ export function MonthTimeline({ m, width }: { m: YourMonth; /** Web card (Figma 
       {tl.cooked
         .filter((c) => c.back)
         .map((c) => (
-          <img key={`r${c.day}`} src={cameBack} alt="" className={styles.ring} style={{ left: x(c.day) - (width ? 5.6 : 7.5) }} />
+          <img key={`r${c.day}`} src={cameBack} alt="" className={styles.ring} style={{ left: x(c.day) - 7.5 }} />
         ))}
       {tl.cooked.map((c) => (
         <img
@@ -47,7 +47,7 @@ export function MonthTimeline({ m, width }: { m: YourMonth; /** Web card (Figma 
           src={c.back ? cookedFirst : cooked}
           alt=""
           className={styles.dot}
-          style={{ left: x(c.day) - (width ? 2.6 : 3.5) }}
+          style={{ left: x(c.day) - 3.5 }}
         />
       ))}
       <span className={`${styles.tick} label-xs-regular`} style={{ left: 0 }}>

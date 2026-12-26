@@ -1,11 +1,11 @@
 import type { PlannerState } from '../state/plannerReducer';
 import type { DayKey, PlannedMeal, RecipeId, SuggestedChange, SuggestionItem, SuggestionReason } from './types';
 import { judgeMeal, rankMeals, type RankedMeal, type Weights } from './findMeals';
-import { isOut, pantryStock } from './pantryUse';
+import { MOODS, matchMoods, type Mood } from './moods';
 import { RECIPES } from './recipes';
 import { TODAY, addDays, fromKey, toKey } from '../lib/dates';
 
-/** What the user can ask "Rearrange my plans" to do (they tick any of them). */
+/** What the user can ask "Rearrange my plans" to do (one at a time). */
 export type RearrangeOption = 'move' | 'easier' | 'remove';
 
 export const REARRANGE_OPTIONS: { id: RearrangeOption; label: string }[] = [
@@ -15,13 +15,14 @@ export const REARRANGE_OPTIONS: { id: RearrangeOption; label: string }[] = [
 ];
 
 /** What makes a meal easier is different for everyone, so "Swap for easier meals" asks (they tick any of them). */
-export type EasierWay = 'time' | 'pantry' | 'ingredients' | 'cooked';
+export type EasierWay = 'time' | 'pantry' | 'ingredients' | 'cooked' | 'mood';
 
 export const EASIER_WAYS: { id: EasierWay; label: string }[] = [
   { id: 'time', label: 'Less time' },
   { id: 'pantry', label: 'Nothing to buy' },
   { id: 'ingredients', label: 'Fewer ingredients' },
   { id: 'cooked', label: 'Something I\u2019ve cooked before' },
+  { id: 'mood', label: 'Something I\u2019m in the mood for' },
 ];
 
 /** A swapped-in meal needs at most this many ingredients the pantry doesn't have. */
@@ -94,15 +95,17 @@ export function settleMoves(state: PlannerState, slots: PlannedSlot[], moves: Mo
 /**
  * Swap for easier meals, on the days the user picked (any days, not only a run of them). Moving and removing meals
  * has no rules here: the app can't know which day suits someone, so the user picks the meals and the days.
- * - For every meal (not the ones in `except`, which the user is moving or removing): the ranking of Find meals for me
+ * - For every meal: the ranking of Find meals for me
  *   (rankMeals) for that meal time, with the ways it should be easier (`ways`) counting more. The meal has to do
  *   better on one of them and worse on none. Only when no meal on these days can, the closest matches are offered,
  *   and `why` says what is and isn't better.
+ * - In the mood for something (`moods`): only meals that are at least one of them, more of them first. `why` leaves the mood out:
+ *   they just picked it, so saying "It's warm" again tells them nothing.
  * - Never a meal labelled harder, or one with more than MAX_TO_BUY ingredients to buy.
  * Every reason is worked out from the data; the text only words it.
  */
-export function suggestSwaps(state: PlannerState, picked: DayKey[], ways: EasierWay[], except: string[] = []): SuggestionItem[] {
-  const slots = plansOn(state, picked).filter((s) => !except.includes(slotKey(s)));
+export function suggestSwaps(state: PlannerState, picked: DayKey[], ways: EasierWay[], moods: Mood[] = []): SuggestionItem[] {
+  const slots = plansOn(state, picked);
   const changes: { change: SuggestedChange; reasons: SuggestionReason[]; why?: string; alternatives?: SuggestionItem['alternatives'] }[] = [];
   const handled = new Set<PlannedSlot>();
 
@@ -113,27 +116,35 @@ export function suggestSwaps(state: PlannerState, picked: DayKey[], ways: Easier
       ...(ways.includes('cooked') ? { often: ASKED } : {}),
     };
     const count = (id: RecipeId) => RECIPES[id].ingredients.length;
+    const fitsMood = (m: RankedMeal) => matchMoods(m, moods);
     /** How much better `m` is than `cur` on one way: above 0 = better, below 0 = worse. */
     const gain = (way: EasierWay, cur: RankedMeal, m: RankedMeal): number => {
       if (way === 'time') return (cur.minutes ?? 0) - (m.minutes ?? 0);
       if (way === 'ingredients') return count(cur.id) - count(m.id);
       if (way === 'cooked') return m.times - cur.times;
+      if (way === 'mood') {
+        // Any mood they picked that the planned meal isn't is a gain, so opposite moods (warm, fresh) still lead somewhere.
+        const now = fitsMood(cur);
+        return fitsMood(m).some((x) => !now.includes(x)) ? 1 : fitsMood(m).length - now.length;
+      }
       // "Nothing to buy" means nothing: a meal that still needs something is never better.
       return m.missing.length === 0 ? cur.missing.length : Math.min(-1, cur.missing.length - m.missing.length);
     };
     const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-    /** What is better about it, and for a closest match what isn't, in one sentence. */
+    /** What is better about it, and for a closest match what isn't, in one sentence ('' = only the mood). */
     const whyEasier = (cur: RankedMeal, m: RankedMeal): string => {
-      const say: Record<EasierWay, [better: string, worse: string]> = {
+      const say: Record<Exclude<EasierWay, 'mood'>, [better: string, worse: string]> = {
         time: [`it takes ${m.minutes} min instead of ${cur.minutes}`, `it takes ${m.minutes} min, not ${cur.minutes}`],
         pantry: ['you have everything for it', `you need to buy ${m.missing.join(' and ')}`],
         ingredients: [`it uses ${plural(count(m.id), 'ingredient')} instead of ${count(cur.id)}`, `it uses ${plural(count(m.id), 'ingredient')}, not ${count(cur.id)}`],
         cooked: [`you\u2019ve cooked it ${plural(m.times, 'time')}`, m.times ? 'you\u2019ve cooked it less often' : 'you haven\u2019t cooked it yet'],
       };
-      const better = ways.filter((w) => gain(w, cur, m) > 0).map((w) => say[w][0]);
-      const worse = ways.filter((w) => gain(w, cur, m) < 0).map((w) => say[w][1]);
+      const said = ways.filter((w) => w !== 'mood');
+      const better = said.filter((w) => gain(w, cur, m) > 0).map((w) => say[w][0]);
+      const worse = said.filter((w) => gain(w, cur, m) < 0).map((w) => say[w][1]);
       const list = better.length > 1 ? `${better.slice(0, -1).join(', ')} and ${better[better.length - 1]}` : better[0];
-      return `${list}${worse.length ? `, but ${worse.join(' and ')}` : ''}.`;
+      const text = [list, worse.join(' and ')].filter(Boolean).join(', but ');
+      return text && `${text}.`;
     };
 
     const brought = new Set<RecipeId>();
@@ -142,13 +153,14 @@ export function suggestSwaps(state: PlannerState, picked: DayKey[], ways: Easier
       const cur = judgeMeal(state, s.plan.recipeId, s.day);
       const rated = rankMeals(state, s.plan.meal, s.day, boost)
         .filter((m) => m.id !== cur.id && m.missing.length <= MAX_TO_BUY && level[RECIPES[m.id].difficulty] <= level[RECIPES[cur.id].difficulty])
+        .filter((m) => !ways.includes('mood') || fitsMood(m).length > 0)
         .map((m) => {
           const gains = ways.map((w) => gain(w, cur, m));
           return { m, better: gains.filter((g) => g > 0).length, worse: gains.filter((g) => g < 0).length };
         })
         .filter((r) => r.better > 0 && passes(r.better, r.worse));
       // Closest first; the sort keeps the ranking for equal ones.
-      const fits = rated.sort((a, b) => a.worse - b.worse || b.better - a.better).map((r) => r.m);
+      const fits = rated.sort((a, b) => a.worse - b.worse || b.better - a.better || fitsMood(b.m).length - fitsMood(a.m).length).map((r) => r.m);
       // Our pick is one no other swap here brings in; the others may be another swap's pick (the page keeps a meal
       // from being brought in twice).
       const pick = fits.find((m) => !brought.has(m.id));
@@ -163,7 +175,7 @@ export function suggestSwaps(state: PlannerState, picked: DayKey[], ways: Easier
         .map((m) => ({ recipeId: m.id, reasons: reasonsFor(m) }));
       changes.push({
         change: { kind: 'swap', recipeId: cur.id, at: { day: s.day, meal: s.plan.meal }, toRecipeId: pick.id },
-        why: whyEasier(cur, pick),
+        why: whyEasier(cur, pick) || undefined,
         reasons: reasonsFor(pick),
         ...(alternatives.length ? { alternatives } : {}),
       });
@@ -181,11 +193,13 @@ export function suggestSwaps(state: PlannerState, picked: DayKey[], ways: Easier
 }
 
 /** The ways to be easier that change at least one of these meals; only those are offered. */
-export function swapWays(state: PlannerState, picked: DayKey[], except: string[] = []): EasierWay[] {
-  return EASIER_WAYS.map((w) => w.id).filter((w) => suggestSwaps(state, picked, [w], except).length > 0);
+export function swapWays(state: PlannerState, picked: DayKey[]): EasierWay[] {
+  return EASIER_WAYS.map((w) => w.id).filter((w) =>
+    w === 'mood' ? swapMoods(state, picked).length > 0 : suggestSwaps(state, picked, [w]).length > 0,
+  );
 }
 
-/** A recipe's ingredients and whether the pantry has each (for "what you'd need"). */
-export function ingredientCheck(state: PlannerState, id: RecipeId): { name: string; have: boolean }[] {
-  return RECIPES[id].ingredients.map((i) => ({ name: i.name, have: !isOut(pantryStock(state.pantry, i.name, i.unit)) }));
+/** The moods that change at least one of these meals; only those are offered. */
+export function swapMoods(state: PlannerState, picked: DayKey[]): Mood[] {
+  return MOODS.map((m) => m.id).filter((m) => suggestSwaps(state, picked, ['mood'], [m]).length > 0);
 }

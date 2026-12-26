@@ -82,14 +82,22 @@ export const mealAmount = (p: { amounts?: Record<string, number> }, i: { id: str
 
 /** Add to the pantry's "used" row, joining amounts of the same ingredient. */
 export function addUsed(list: UsedIngredient[], add: UsedIngredient[]): UsedIngredient[] {
-  const next = list.map((u) => ({ ...u }));
+  const now = Date.now();
+  const next = list.filter(isFreshUsed).map((u) => ({ ...u }));
   for (const a of add) {
     const same = next.find((u) => sameIngredient(u.name, a.name));
-    if (same) same.quantity = Math.round((same.quantity + a.quantity) * 100) / 100;
-    else next.push({ ...a });
+    if (same) {
+      same.quantity = Math.round((same.quantity + a.quantity) * 100) / 100;
+      same.at = now;
+    } else next.push({ ...a, at: now });
   }
   return next;
 }
+
+/** How long a used ingredient waits on the pantry's row to be checked off: 48 hours. */
+export const USED_FOR_MS = 48 * 60 * 60 * 1000;
+/** Still waiting on the row (one with no time was saved before this and starts counting from now). */
+export const isFreshUsed = (u: UsedIngredient) => !u.at || Date.now() - u.at < USED_FOR_MS;
 
 /** Take amounts back out of the "used" row (a meal's review was reset). */
 export function removeUsed(list: UsedIngredient[], sub: UsedIngredient[]): UsedIngredient[] {

@@ -10,6 +10,7 @@ import { Book } from './Bookshelf';
 import { spineText } from './spineText';
 import { useShelfLoop } from './useShelfLoop';
 import type { MealDrag } from './useMealDrag';
+import { NoteShelf } from './NoteShelf';
 import { RECOMMENDED, squareImage, type ShelfRecipe } from './webRecipes';
 import styles from './RecommendationRow.module.css';
 
@@ -37,6 +38,8 @@ interface RecommendationRowProps {
   onPlan: () => void;
   /** The » button: the recipes were all opened out, or put back to spines. */
   onExpand?: (expanded: boolean) => void;
+  /** A recipe note's arrow on the Notes list: its page opens on its note. */
+  onOpenNote: (recipeId: RecipeId) => void;
 }
 
 interface RecipeBookProps {
@@ -90,13 +93,13 @@ function RecipeBook({ book: index, plan, hover, open, ...book }: RecipeBookProps
  *  and the menu shows the list of the recipe facing out. Picking a list turns its first recipe out. The
  *  loop holds still while the pointer is on the row, a card is dragged, or a panel is open (then every
  *  card shows its spine). */
-export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onPlan, onExpand }: RecommendationRowProps) {
+export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onPlan, onExpand, onOpenNote }: RecommendationRowProps) {
   // The recipes come from what has been cooked (Meal Ideas' lists), the same shelf as on the phone.
   const planner = usePlanner();
   const all = useMemo(() => shelfBooks(planner), [planner]);
-  // The menu's choice: 0 = All, else only that list's recipes stand on the shelf (each keeps its colour).
+  // The menu's choice: 0 = Recipes (every recipe stands on the shelf), 1 = Notes.
   const [chosen, setChosen] = useState(0);
-  const BOOKS = useMemo(() => (chosen ? all.filter((b) => b.list === chosen - 1) : all), [all, chosen]);
+  const BOOKS = all;
   // Places among the recipes (a list can hold a recipe twice)
   const [hovered, setHovered] = useState<number | null>(null);
   const [inRow, setInRow] = useState(false);
@@ -133,9 +136,9 @@ export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onPlan, on
   }, [shown, panelOpen]);
 
   return (
-    <div className={styles.row} data-keep-panel>
+    <div className={styles.row} data-keep-panel data-print-hide>
       <MenuInteraction
-        labels={['All', ...RECOMMENDED.map(({ label }) => label)]}
+        labels={['Recipes', 'Notes']}
         value={chosen}
         onChange={(i) => {
           // The places change with the list, so nothing stays hovered or opened by its old one.
@@ -146,7 +149,12 @@ export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onPlan, on
         }}
         onSelect={(i) => i === 0 && onPlan()}
       />
-      <div className={styles.lists}>
+      {chosen === 1 ? (
+        <div key="notes" className={`${styles.swap} ${styles.fromBelow}`}>
+          <NoteShelf onOpen={onOpenNote} />
+        </div>
+      ) : (
+      <div key="recipes" className={`${styles.lists} ${styles.swap} ${styles.fromAbove}`}>
         <ExpandShrinkButton
           state={expanded ? 'shrink' : 'expand'}
           label={expanded ? 'Show spines' : 'Show all recipes'}
@@ -208,6 +216,7 @@ export function RecommendationRow({ overlap, drag, panelOpen, onOpen, onPlan, on
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

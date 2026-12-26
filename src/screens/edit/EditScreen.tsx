@@ -150,7 +150,7 @@ export function EditScreen() {
       return;
     }
     setPlaced({ from: src, to: day, plan, moved });
-    setToast({ kind: 'placed', text: `${moved ? 'Moved' : 'Copied'} to ${shortLabel(day)}` }, 4000);
+    setToast({ kind: 'placed', text: `${moved ? 'Moved' : 'Copied'} to ${shortLabel(day)}` }, 2000);
   };
 
   const undoPlaced = () => {
@@ -257,7 +257,7 @@ export function EditScreen() {
       .map((day) => ({ day, meal: suggestion.meal, recipeId: suggestion.recipeId }));
     if (!entries.length) {
       setSuggestion(null);
-      setToast({ kind: 'hint', text: 'Nothing more to add in view' }, 2200);
+      setToast({ kind: 'hint', text: 'Those days already have it' }, 2200);
       return;
     }
     dispatch({ type: 'addPlans', entries });

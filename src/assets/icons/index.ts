@@ -22,6 +22,7 @@ import arrowUpCircle20 from './arrow-up-circle-20.svg';
 import joinIn from './join-in.svg';
 import list from './list.svg';
 import monthlyCalendar from './monthly-calendar.svg';
+import print from './print.svg';
 import yearlyCalendar from './yearly-calendar.svg';
 import doubleChevronRight from './double-chevron-right.svg';
 import doubleChevronLeft16 from './double-chevron-left-16.svg';
@@ -116,6 +117,7 @@ import plusRecommend from './plus-recommend.svg';
 import searchRecommend from './search-recommend.svg';
 import recipeLg from './recipe-lg.svg';
 import repeat from './repeat.svg';
+import swapDiagonal from './swap-diagonal.svg';
 import reset from './reset.svg';
 import search from './search.svg';
 import searchTool from './search-tool.svg';
@@ -124,6 +126,7 @@ import import16 from './import-16.svg';
 import searchBar from './search-bar.svg';
 import filter from './filter.svg';
 import sort from './sort.svg';
+import sortAscending from './sort-ascending.svg';
 import sparkle from './sparkle.svg';
 import spatulaLg from './spatula-lg.svg';
 import trendingFlame from './trending-flame.svg';
@@ -155,6 +158,7 @@ export const icons = {
   joinIn,
   list,
   monthlyCalendar,
+  print,
   yearlyCalendar,
   arrowUpCircle16,
   arrowIndicator,
@@ -242,6 +246,7 @@ export const icons = {
   searchRecommend,
   recipeLg,
   repeat,
+  swapDiagonal,
   reset,
   audience,
   orderDescending,
@@ -258,6 +263,7 @@ export const icons = {
   searchBar,
   filter,
   sort,
+  sortAscending,
   sparkle,
   spatulaLg,
   trendingFlame,

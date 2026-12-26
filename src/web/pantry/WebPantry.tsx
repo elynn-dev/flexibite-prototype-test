@@ -9,6 +9,7 @@ import { SearchButton } from '../../components/SearchButton';
 import { StockCard } from '../../components/StockCard';
 import { Tabs } from '../../components/Tabs';
 import { ingredientCutout } from '../../data/ingredients';
+import { isFreshUsed } from '../../data/pantryUse';
 import type { PantryItem, PantryLocation, RecipeId } from '../../data/types';
 import { IngredientForm, IngredientSearch } from '../../screens/pantry/IngredientSheet';
 import pantryStyles from '../../screens/pantry/Pantry.module.css';
@@ -49,10 +50,10 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const { snack, undo, removeItem, applyUsed, saveItem } = usePantryEdits();
+  const { snack, undo, markSeen, removeItem, applyUsed, saveItem } = usePantryEdits();
   const q = (query ?? '').trim().toLowerCase();
-  const [recent, setRecent] = useState(false);
-  const items = byRecent(pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q)), recent);
+  const [ascending, setAscending] = useState(false);
+  const items = byRecent(pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q)), ascending);
   const openItem = adding ? picked : open ? pantry.find((p) => p.name === open) : undefined;
   const closeItem = () => {
     setOpen(null);
@@ -76,7 +77,7 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
         {/* Figma header → usage-container: the title, then what was used */}
         <div className={`${styles.usage} hide-scrollbar`}>
           <DataDisplay type="transparent" className={styles.usedHead} labelClassName={styles.usedLabel} label="Used ingredients" uppercase />
-          {usedIngredients.map((u, i) => (
+          {usedIngredients.map((u, i) => isFreshUsed(u) && (
             <DataDisplay
               key={u.name}
               type="transparent"
@@ -89,6 +90,9 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
               unit={u.unit ?? 'whole'}
               onRemove={() => applyUsed(i)}
               removeLabel={`Apply ${u.name}`}
+              removeIcon="check"
+              onOpen={pantry.some((p) => p.name === u.name) ? () => setOpen(u.name) : undefined}
+              openLabel={`Open ${u.name}`}
             />
           ))}
         </div>
@@ -131,6 +135,7 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
         <div className={styles.toolbar}>
           <Button
             variant="default"
+            icon
             aria-label="Add ingredient"
             onClick={() => {
               closeItem();
@@ -141,10 +146,13 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
           </Button>
           <div className={styles.searchOrder}>
             <SearchButton value={query} onChange={setQuery} />
-            <Button variant={recent ? 'default' : 'outline'} aria-label="Sort by recently updated" aria-pressed={recent} onClick={() => setRecent((r) => !r)}>
-              <span style={{ display: 'grid', filter: recent ? 'invert(1)' : undefined }}>
-                <Icon name="sort" size={20} />
-              </span>
+            <Button
+              variant="outline"
+              icon
+              aria-label={ascending ? 'Order: oldest first' : 'Order: most recent first'}
+              onClick={() => setAscending((a) => !a)}
+            >
+              <Icon name={ascending ? 'sortAscending' : 'sort'} size={20} />
             </Button>
           </div>
         </div>
@@ -159,6 +167,7 @@ export function WebPantry({ onMenu, onAddToPlan, panelOpen }: { onMenu: () => vo
                 {row.map((it) => (
                   <StockCard key={it.name} item={it} size={narrow ? 'sm' : 'lg'} onOpen={() => {
                     closeItem();
+                    markSeen(it.name);
                     setOpen(it.name);
                   }} onDelete={() => removeItem(it.name)} />
                 ))}

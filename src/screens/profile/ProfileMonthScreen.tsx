@@ -10,7 +10,7 @@ import { IconButton } from '../../components/IconButton';
 import { Select } from '../../components/Select';
 import { Tabs } from '../../components/Tabs';
 import { LogTab } from './LogTab';
-import { WebMonthCards } from './WebMonthCards';
+import { WebMonthCards, type MonthDetail } from './WebMonthCards';
 import { MonthTimeline } from './MonthTimeline';
 import { NotificationPanel } from '../../overlays/NotificationPanel';
 import { SavedTab } from './SavedTab';
@@ -22,6 +22,13 @@ import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
 import { monthsWithHistory, timesWord, yourMonth } from './yourMonth';
 import styles from './Profile.module.css';
 
+const DETAIL_TITLE: Record<MonthDetail, string> = {
+  back: 'Coming back',
+  collection: 'Month collection',
+  comeback: 'Your comeback meal',
+  rhythm: 'Your rhythm',
+};
+
 /** Figma "Profile – Your month": who you are, then April the way it went — coming back after
  *  breaks, the dishes cooked, the comeback meal and the usual cooking days. */
 export function ProfileMonthScreen({ web = false }: { /** The web page: same data and tabs, laid out wide (Figma Profile – Your month (web)). */ web?: boolean }) {
@@ -31,6 +38,8 @@ export function ProfileMonthScreen({ web = false }: { /** The web page: same dat
   const go = (screen: 'profileSettings') => dispatch({ type: 'navigate', screen });
   const openRecipe = (recipeId: RecipeId) => dispatch({ type: 'planRecipe', recipeId, from: 'profile' });
 
+  // Phone Summary: the card whose page is open
+  const [detail, setDetail] = useState<MonthDetail | null>(null);
   const history = useMemo(() => mealHistory(state), [state]);
   const months = useMemo(() => monthsWithHistory(history), [history]);
   // Opens on last month (a whole month to look back on); the current month fills in as you cook.
@@ -64,94 +73,10 @@ export function ProfileMonthScreen({ web = false }: { /** The web page: same dat
   );
   const webLists = web ? { picker: monthPicker, month, monthName: monthLabel(month) } : undefined;
 
-  return (
-    <section className={`${styles.screen} ${web ? styles.web : ''}`} aria-label="Your month">
-      {web ? (
-        <PanelHeader onCollapse={() => dispatch({ type: 'goHome' })} />
-      ) : (
-        <OverlayHeader onClose={() => dispatch({ type: 'goHome' })} />
-      )}
-
-      <div className={styles.page}>
-        {/* personal details: 48px picture, name (H6) and a summary of the preferences */}
-        {web ? (
-          /* Web: a 148px picture, the name (H2) with the three preference chips under it, Setting on the right */
-          <div className={styles.webPersonal}>
-            <img className={styles.webAvatar} src={avatar} alt="" width={148} height={148} />
-            <div className={styles.webName}>
-              <h1 className="heading-h2">{profile.name}</h1>
-              <div className={styles.webChips}>
-                <Chip size="lg" type="outline" label={`${profile.householdSize} ${profile.householdSize === 1 ? 'person' : 'people'}`} />
-                <Chip size="lg" type="outline" label={profile.diet} />
-                <Chip size="lg" type="outline" label={profile.units === 'metric' ? 'Metric' : 'Imperial'} />
-              </div>
-            </div>
-            <Link variant="default" size="md" className={styles.webSetting} onClick={() => go('profileSettings')}>
-              <Icon name="setting" size={20} />
-              Setting
-            </Link>
-          </div>
-        ) : (
-        <div className={styles.personal}>
-          <img className={styles.avatar} src={avatar} alt="" width={48} height={48} />
-          <div className={styles.nameContainer}>
-            <span className="heading-h6">{profile.name}</span>
-            <span className={`${styles.caption} label-sm-regular`}>
-              {profile.householdSize} {profile.householdSize === 1 ? 'person' : 'people'} · {profile.diet} ·{' '}
-              {profile.units === 'metric' ? 'Metric' : 'Imperial'}
-            </span>
-          </div>
-          <Link variant="outline-all" className={styles.settingLink} onClick={() => go('profileSettings')}>
-            Setting
-          </Link>
-        </div>
-        )}
-
-        {/* Figma tabs: Summary, Log, Saved */}
-        <Tabs
-          type={web ? 'pantry-nav' : 'meal-idea-nav'}
-          className={styles.tabs}
-          value={state.profileTab}
-          onChange={(id) => dispatch({ type: 'openProfileTab', tab: id })}
-          items={[
-            { id: 'summary', label: 'Summary' },
-            { id: 'log', label: 'Log' },
-            { id: 'saved', label: 'Saved' },
-          ] as const}
-        />
-
-        {state.profileTab === 'log' ? (
-          <LogTab web={webLists} />
-        ) : state.profileTab === 'saved' ? (
-          <SavedTab web={webLists} />
-        ) : (
-          <>
-        {/* Figma select (fit): the month, its options the months with meals, newest first */}
-        {web ? (
-          <div className={styles.webTools}>{monthPicker}</div>
-        ) : (
-        <Select
-          className={styles.monthSelect}
-          fit
-          ariaLabel="Month"
-          value={month}
-          options={months.map((k) => ({ value: k, label: monthLabel(k) }))}
-          onChange={setMonth}
-        />
-        )}
-
-        {web && (
-          <WebMonthCards
-            m={m}
-            usual={usual.map((d) => d.name)}
-            onLog={() => dispatch({ type: 'openProfileTab', tab: 'log' })}
-            onPlanAgain={openRecipe}
-            onRecurring={() => dispatch({ type: 'startDraft' })}
-          />
-        )}
-
-        {!web && (
-        <div className={`${styles.sections} ${styles.monthSections}`}>
+  // Each card of the Summary opens its own page (the part of the month it sums up), with a way back.
+  const detailBody = detail && (
+          <div className={`${styles.sections} ${styles.monthSections}`}>
+        {detail === 'back' && (
           <Section
             eyebrow="Coming back"
             statement={
@@ -179,7 +104,8 @@ export function ProfileMonthScreen({ web = false }: { /** The web page: same dat
             <MonthTimeline m={m} />
             <p className={`${styles.caption} label-sm-regular`}>Breaks are part of it. What counts is that you came back.</p>
           </Section>
-
+        )}
+        {detail === 'collection' && (
           <Section
             eyebrow={`${m.name} collection`}
             statement={
@@ -210,7 +136,8 @@ export function ProfileMonthScreen({ web = false }: { /** The web page: same dat
               </div>
             )}
           </Section>
-
+        )}
+        {detail === 'comeback' && (
           <Section
             eyebrow="Your comeback meal"
             statement={
@@ -267,7 +194,8 @@ export function ProfileMonthScreen({ web = false }: { /** The web page: same dat
               </div>
             )}
           </Section>
-
+        )}
+        {detail === 'rhythm' && (
           <Section
             eyebrow="Your rhythm"
             statement={
@@ -323,7 +251,128 @@ export function ProfileMonthScreen({ web = false }: { /** The web page: same dat
               </div>
             </div>
           </Section>
+        )}
+          </div>
+  );
+
+  if (!web && detail) {
+    return (
+      <section className={styles.screen} aria-label={DETAIL_TITLE[detail]}>
+        <OverlayHeader onBack={() => setDetail(null)} onClose={() => dispatch({ type: 'goHome' })} />
+        <div className={styles.page}>{detailBody}</div>
+      </section>
+    );
+  }
+
+  return (
+    <section className={`${styles.screen} ${web ? styles.web : ''}`} aria-label="Your month">
+      {web ? (
+        <PanelHeader onCollapse={() => dispatch({ type: 'goHome' })} />
+      ) : (
+        <OverlayHeader onClose={() => dispatch({ type: 'goHome' })} />
+      )}
+
+      <div className={styles.page}>
+        {/* personal details: 48px picture, name (H6) and a summary of the preferences */}
+        {web ? (
+          /* Web: a 148px picture, the name (H2) with the three preference chips under it, Setting on the right */
+          <div className={styles.webPersonal}>
+            <img className={styles.webAvatar} src={avatar} alt="" width={148} height={148} />
+            <div className={styles.webName}>
+              <h1 className="heading-h2">{profile.name}</h1>
+              <div className={styles.webChips}>
+                <Chip size="lg" type="outline" label={`${profile.householdSize} ${profile.householdSize === 1 ? 'person' : 'people'}`} />
+                <Chip size="lg" type="outline" label={profile.diet} />
+                <Chip size="lg" type="outline" label={profile.units === 'metric' ? 'Metric' : 'Imperial'} />
+              </div>
+            </div>
+            {/* The web Setting page isn't built yet: the button has no action */}
+            <Link variant="default" size="md" className={styles.webSetting}>
+              <Icon name="setting" size={20} />
+              Setting
+            </Link>
+          </div>
+        ) : (
+        <div className={styles.personal}>
+          <img className={styles.avatar} src={avatar} alt="" width={48} height={48} />
+          <div className={styles.nameContainer}>
+            <span className="heading-h6">{profile.name}</span>
+            <span className={`${styles.caption} label-sm-regular`}>
+              {profile.householdSize} {profile.householdSize === 1 ? 'person' : 'people'} · {profile.diet} ·{' '}
+              {profile.units === 'metric' ? 'Metric' : 'Imperial'}
+            </span>
+          </div>
+          <Link variant="outline-all" className={styles.settingLink} onClick={() => go('profileSettings')}>
+            Setting
+          </Link>
         </div>
+        )}
+
+        {/* Figma tabs: Summary, Log, Saved */}
+        <Tabs
+          type={web ? 'pantry-nav' : 'meal-idea-nav'}
+          className={styles.tabs}
+          value={state.profileTab}
+          onChange={(id) => dispatch({ type: 'openProfileTab', tab: id })}
+          items={[
+            { id: 'summary', label: 'Summary' },
+            { id: 'log', label: 'Log' },
+            { id: 'saved', label: 'Saved' },
+          ] as const}
+        />
+
+        {state.profileTab === 'log' ? (
+          <LogTab web={webLists} />
+        ) : state.profileTab === 'saved' ? (
+          <SavedTab web={webLists} />
+        ) : (
+          <>
+        {/* Figma select (fit): the month, its options the months with meals, newest first */}
+        {web ? (
+          <div className={styles.webTools}>{monthPicker}</div>
+        ) : (
+        <Select
+          className={styles.monthSelect}
+          fit
+          ariaLabel="Month"
+          value={month}
+          options={months.map((k) => ({ value: k, label: monthLabel(k) }))}
+          onChange={setMonth}
+        />
+        )}
+
+        {web && detail && (
+          <div className={styles.webDetail}>
+            <Link variant="default" size="md" onClick={() => setDetail(null)}>
+              Back
+            </Link>
+            {detailBody}
+          </div>
+        )}
+        {web && !detail && (
+          <WebMonthCards
+            m={m}
+            usual={usual.map((d) => d.name)}
+            onLog={() => dispatch({ type: 'openProfileTab', tab: 'log' })}
+            onPlanAgain={openRecipe}
+            onRecurring={() => dispatch({ type: 'startDraft' })}
+            // The web detail pages aren't finished: the arrows have no action for now (setDetail opens them)
+            onDetail={() => undefined}
+          />
+        )}
+
+        {!web && (
+          <div className={styles.cardsPhone}>
+            <WebMonthCards
+              compact
+              m={m}
+              usual={usual.map((d) => d.name)}
+              onLog={() => dispatch({ type: 'openProfileTab', tab: 'log' })}
+              onPlanAgain={openRecipe}
+              onRecurring={() => dispatch({ type: 'startDraft' })}
+              onDetail={setDetail}
+            />
+          </div>
         )}
         {web && (
           <div className={styles.webNotifications}>

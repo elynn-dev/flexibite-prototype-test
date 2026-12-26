@@ -23,7 +23,8 @@
   right: 0;
   bottom: 0;
   z-index: 41;
-  height: 608px;
+  /* 652px on the 852px frame: the month stays in view above it, on a shorter screen too */
+  height: min(652px, 100% - 200px);
   overflow: hidden;
   outline: 0;
   background: var(--surface-page);
@@ -199,7 +200,7 @@
   margin-top: 24px;
 }
 
-/* See other meals: the recipe search sits under the heading */
+/* See others: the recipe search sits under the heading */
 .browse {
   margin-top: 24px;
 }
@@ -214,6 +215,22 @@
 
 .mealTimes > * {
   height: 40px;
+}
+
+/* In the mood for: opens under the choices, as pills */
+.moods {
+  margin-top: 24px;
+}
+
+.moods h3 {
+  margin: 0;
+  font: var(--type-label-lg-medium);
+  letter-spacing: -0.16px;
+  color: var(--text-default-secondary);
+}
+
+.moods .mealTimes {
+  margin-top: 16px;
 }
 
 /* Meal ideas reply */
@@ -246,6 +263,15 @@
   flex-direction: column;
   gap: 16px;
   margin-top: 16px;
+}
+
+/* Closer than the 48px between blocks, so the first of More ideas shows there is more to scroll to */
+.mealGroup .section {
+  margin-top: 36px;
+}
+
+.mealGroup + .mealGroup .section {
+  margin-top: 28px;
 }
 
 /* Web: the section header already spaces the rows */
@@ -302,6 +328,37 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 18px;
+}
+
+/* The buttons that stay in view (Meal ideas, Confirm), 16px above the message box, with the list ending 16px above them */
+.actions {
+  position: absolute;
+  left: var(--space-page);
+  right: var(--space-page);
+  bottom: 101px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  animation: reveal 0.4s cubic-bezier(0, 0, 0.58, 1) both;
+}
+
+.feed.withActions,
+.panel .feed.withActions {
+  bottom: 159px;
+}
+
+.panel .actions {
+  left: 44px;
+  right: 48px;
+}
+
+/* Confirm on the phone's swaps: no message box, so the button takes its place */
+.actions.noMessage {
+  bottom: 24px;
+}
+
+.feed.withActions.noMessage {
+  bottom: 82px;
 }
 
 /* Message box at the bottom */
@@ -511,63 +568,79 @@
   padding: 10px 0;
 }
 
-/* A swap: what it replaces, then a card per meal that fits and one to keep it */
+/* The swaps (Figma create-a-plan-1): 24px under the heading, 48px between blocks */
+.swaps,
 .swapGroup {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 48px;
+}
+
+.swaps {
   margin-top: 24px;
 }
 
-.swapFor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: var(--type-label-sm-regular);
-  color: var(--neutral-500);
-}
-
-.swapFor b {
-  font-weight: 500;
-  color: var(--text-action);
-}
-
-.swapGroup .sectionNote {
+/* Label/Sm at 16px line height, #84655C */
+.swapNote {
   margin: 0;
+  font: 400 12px/16px var(--font-body);
+  letter-spacing: -0.12px;
+  color: #84655c;
 }
 
-.swapIngredients {
+.planned {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 6px;
+}
+
+.swapMeals {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.swapHeader {
+  display: flex;
+  flex-direction: column;
   gap: 4px;
 }
 
-.swapIngredients .ingredientList {
-  align-self: stretch;
-  padding-left: 0;
-}
-
-/* A swap's ingredients, under its row: in your pantry or to buy */
-.ingredientList {
+.swapHeader .section {
   margin: 0;
-  padding: 8px 0 8px 64px;
-  list-style: none;
 }
 
-.ingredientList li {
+.choiceCards {
   display: flex;
-  justify-content: space-between;
-  padding: 4px 0;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.choiceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* checklist-row: what the picked meal needs, 32px pills 12px apart */
+.needs {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.needs .need.need {
+  padding: 7px 15px;
+  border-color: var(--surface-disabled);
+}
+
+.need .needLabel {
   font: var(--type-label-sm-regular);
-  color: var(--text-action);
+  letter-spacing: 0;
 }
 
-.ingredientList li > :last-child {
-  color: var(--neutral-500);
-}
-
-.ingredientList li.missing > :last-child {
+.need .needQuantity {
   color: var(--red-200);
 }
 
@@ -596,7 +669,7 @@
   max-width: none;
 }
 
-/* Move: under a ticked meal, its new day (in line with the meal's name, after the 48px photo and the 12px gap) */
+/* Move: under a ticked meal, its new day, on the right like the check above it */
 .moveMeal {
   display: flex;
   flex-direction: column;
@@ -604,6 +677,7 @@
 }
 
 .newDay {
+  align-self: flex-end;
   height: 40px;
-  margin: 8px 0 12px 60px;
+  margin: 8px 0 12px;
 }

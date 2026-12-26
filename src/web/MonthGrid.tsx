@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, useLayoutEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { Button } from '../components/Button';
 import { ButtonIcon } from '../components/ButtonIcon';
 import { Chip } from '../components/Chip';
@@ -37,6 +37,8 @@ interface MonthGridProps {
   onLog: (day: DayKey, meal: MealTime, recipeId: RecipeId) => void;
   /** A recommended recipe tapped: open it in the side panel, without a date yet. */
   onOpenRecipe: (recipeId: RecipeId) => void;
+  /** A recipe note's arrow: its page opens on its note. */
+  onOpenNote: (recipeId: RecipeId) => void;
   /** All, tapped in the shelf's menu: the planning panel, without a date or recipe yet. */
   onPlan: () => void;
   /** A card was dragged to another day. */
@@ -78,6 +80,7 @@ export function MonthGrid({
   onOpenMeal,
   onLog,
   onOpenRecipe,
+  onOpenNote,
   onPlan,
   onMoved,
   onAdd,
@@ -117,7 +120,20 @@ export function MonthGrid({
     ro.observe(grid);
     return () => ro.disconnect();
   }, []);
-  const iconOnly = edit || narrow;
+  // Printing: the page is shown at full width, so meals are the full cards (meal time + name) and only
+  // the month on the page is laid out (the calendar scrolls without an end on screen).
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
+  const iconOnly = edit || (narrow && !printing);
   // The meal whose Log sheet is open (LOG on a past meal)
 
   // The date whose meal is being chosen (Figma L1 · Home(edit)-2).
@@ -187,14 +203,14 @@ export function MonthGrid({
         return;
       }
       if (mealsOn(plans, to).some((p) => p.meal === plan.meal)) {
-        dispatch({
-          type: 'showToast',
-          toast: {
-            kind: 'fail',
-            text: `${MEAL_LABEL[plan.meal]} is already on ${shortLabel(to)}`,
-            durationMs: 2200,
-          },
-        });
+        // Same meal time already there: the two trade places
+        if (from < TODAY) {
+          dispatch({ type: 'showToast', toast: { kind: 'fail', text: "Can't plan a day that has passed", durationMs: 2200 } });
+          return;
+        }
+        dispatch({ type: 'swapPlans', from, to, meal: plan.meal, recipeId: plan.recipeId });
+        onMoved?.(from, to, plan.recipeId);
+        land();
         return;
       }
       dispatch({
@@ -318,10 +334,10 @@ export function MonthGrid({
     <section className={styles.month} data-keep-panel={keepPanel || undefined}>
       <div className={styles.monthRow}>
         <MonthDayEdit month={MONTH_SHORT[month]} heading="h1" onPrevious={() => showMonth(-1)} onNext={() => showMonth(1)} />
-        <div className={styles.tools}>
-          {/* Figma tool-container: Today (button- small, outline), always there on the web */}
+        <div className={styles.tools} data-print-hide>
+          {/* Figma tool-container: Today (button- small, dark, upper case), always there on the web */}
           <Button
-            variant="outline"
+            variant="default"
             size="sm"
             className={styles.todayButton}
             onClick={() => {
@@ -331,11 +347,15 @@ export function MonthGrid({
           >
             Today
           </Button>
-          <ButtonIcon icon="monthlyCalendar" aria-label="Monthly calendar, show the year" onClick={onYearly} />
+          {/* Figma print-monthly: print and monthly calendar, 4px apart */}
+          <div className={styles.print}>
+            <ButtonIcon icon="print" aria-label="Print" onClick={() => window.print()} />
+            <ButtonIcon icon="monthlyCalendar" aria-label="Monthly calendar, show the year" onClick={onYearly} />
+          </div>
         </div>
       </div>
 
-      <RecommendationRow overlap={beside || tight} drag={drag} panelOpen={beside} onOpen={onOpenRecipe} onPlan={onPlan} onExpand={(open) => open && goTo(monthAnchor(TODAY), true)} />
+      <RecommendationRow overlap={beside || tight} drag={drag} panelOpen={beside} onOpen={onOpenRecipe} onOpenNote={onOpenNote} onPlan={onPlan} onExpand={(open) => open && goTo(monthAnchor(TODAY), true)} />
 
       <div className={`${styles.grid} ${beside || tight ? styles.near : ''}`} ref={gridRef}>
         <div className={styles.weekdays} aria-hidden="true">
@@ -348,7 +368,7 @@ export function MonthGrid({
       </div>
       <div className={`${styles.scroll} hide-scrollbar`} ref={scrollRef} style={{ height: scrollHeight }} onScroll={onScroll}>
         <div ref={weeksRef}>
-          {weeks.map((week) => (
+          {(printing ? weeks.filter((week) => week.some((d) => monthStart(toKey(d)) === monthStart(selectedDay))) : weeks).map((week) => (
             <div className={styles.week} key={toKey(week[0])} data-week={toKey(week[0])} style={{ '--day-height': `${weekHeight(week)}px` } as CSSProperties}>
               {week.map((d) => {
                 const day = toKey(d);

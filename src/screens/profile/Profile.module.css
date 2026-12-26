@@ -876,3 +876,17 @@
 .savedDays {
   min-width: 0;
 }
+
+/* Phone Summary: the compact cards under the month */
+.cardsPhone {
+  padding-top: 24px;
+}
+
+/* Web: a card's own page in place of the cards, a Back link over it */
+.webDetail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 760px;
+}

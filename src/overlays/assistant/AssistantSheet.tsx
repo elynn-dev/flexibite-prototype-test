@@ -11,19 +11,21 @@ import { RECIPES } from '../../data/recipes';
 import { MEAL_LABEL, MEAL_TIMES, type DayKey, type MealTime, type RecipeId, type SuggestedChange, type SuggestionItem } from '../../data/types';
 import { TODAY, WEEKDAY_NAMES, addDays, chipLabel, fromKey, toKey } from '../../lib/dates';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
+import { planNeeds } from '../../state/plannerReducer';
+import { isOut, pantryStock } from '../../data/pantryUse';
 import { availability, availabilityLabel } from '../../data/history';
 import { MealRow } from '../../components/MealRow';
 import { AvailabilityChip } from '../../components/AvailabilityChip';
-import { findMeals, hasPlansToChange, mealNote } from '../../data/findMeals';
+import { MOODS, type Mood } from '../../data/moods';
+import { findMeals, hasPlansToChange, mealMoods, mealNote } from '../../data/findMeals';
 import prep1 from '../../assets/images/prep-1.jpg';
 import prep2 from '../../assets/images/prep-2.jpg';
 import prep3 from '../../assets/images/prep-3.jpg';
 import { DatePicker } from './DatePicker';
 import { CheckRound } from '../../components/CheckRound';
-import { Link } from '../../components/Link';
 import { ChooseRecipe } from '../../screens/plan/ChooseRecipe';
 import {
-  EASIER_WAYS, REARRANGE_OPTIONS, daysBetween, ingredientCheck, plansOn, settleMoves, slotKey, suggestSwaps, swapWays, takenDays, upcoming,
+  EASIER_WAYS, REARRANGE_OPTIONS, daysBetween, plansOn, settleMoves, slotKey, suggestSwaps, swapMoods, swapWays, takenDays, upcoming,
   type EasierWay, type Moves, type PlannedSlot, type RearrangeOption,
 } from '../../data/rearrange';
 import { rushedWeekday } from '../../data/patterns';
@@ -39,7 +41,11 @@ type Step =
   | 'mealTime'
   | 'ideasLoading'
   | 'ideas'
-  // See other meals: the recipe search from Create a plan, when no suggestion fits.
+  // Craving something?: when these don't fit, what they feel like, then the ideas for it.
+  | 'moodAsk'
+  | 'moodLoading'
+  | 'moodIdeas'
+  // See others: the recipe search from Create a plan, when no suggestion fits.
   | 'browse'
   | 'mealLoading'
   | 'pickDay'
@@ -47,8 +53,8 @@ type Step =
   | 'dayPicked'
   | 'prepLoading'
   | 'prep'
-  // Rearrange my plans: which days, what would help, then a step for each: the meals to move and their new days, the
-  // meals to remove, what easier means and the swaps to confirm.
+  // Rearrange my plans: which days, what would help (one thing at a time), then its step: the meals to move and their
+  // new days, the meals to remove, or what easier means and the swaps to confirm.
   | 'rangeAsk'
   | 'rangeCalendar'
   | 'options'
@@ -60,6 +66,7 @@ type Step =
 
 const AUTO_NEXT: Partial<Record<Step, Step>> = {
   ideasLoading: 'ideas',
+  moodLoading: 'moodIdeas',
   mealLoading: 'pickDay',
   dayPicked: 'prepLoading',
   prepLoading: 'prep',
@@ -72,6 +79,9 @@ const MESSAGE: Record<Step, string> = {
   mealTime: 'mealTime',
   ideasLoading: 'ideas',
   ideas: 'ideas',
+  moodAsk: 'moodAsk',
+  moodLoading: 'moodIdeas',
+  moodIdeas: 'moodIdeas',
   browse: 'browse',
   mealLoading: 'meal',
   pickDay: 'meal',
@@ -103,9 +113,6 @@ const QUICK_RANGES: [string, DayKey, DayKey][] = [
   ['Next 7 days', TODAY, toKey(addDays(fromKey(TODAY), 6))],
   ['Next 2 weeks', TODAY, toKey(addDays(fromKey(TODAY), 13))],
 ];
-
-/** The options the user ticked, short, for the chip above the changes. */
-const OPTION_SHORT: Record<RearrangeOption, string> = { move: 'Move', easier: 'Easier', remove: 'Fewer meals' };
 
 const QUICK_DAYS: [string, DayKey][] = [
   ['Today', TODAY],
@@ -164,19 +171,20 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
   const [history, setHistory] = useState<Step[]>([]);
   // Find meals for me: the meal time, then the recipe picked.
   const [mealTime, setMealTime] = useState<MealTime>('breakfast');
+  // What they feel like, when they asked for ideas by mood.
+  const [ideaMoods, setIdeaMoods] = useState<Mood[]>([]);
   const [recipeId, setRecipeId] = useState<RecipeId>('avocado-toast');
   const recipe = RECIPES[recipeId];
   const [date, setDate] = useState<{ day: DayKey; meal: MealTime } | null>(null);
-  // Rearrange my plans: the days, the options ticked, and the changes offered (logged as one offer) with the ones still ticked.
+  // Rearrange my plans: the days, the option picked, and the changes offered (logged as one offer) with the ones still ticked.
   const [days, setDays] = useState<DayKey[]>([]);
-  const [options, setOptions] = useState<RearrangeOption[]>([]);
+  const [option, setOption] = useState<RearrangeOption | null>(null);
   const [ways, setWays] = useState<EasierWay[]>([]);
+  const [moods, setMoods] = useState<Mood[]>([]);
   const [offer, setOffer] = useState<{ id: string; items: SuggestionItem[] } | null>(null);
   const [kept, setKept] = useState<string[]>([]);
   // A swap where the user took one of the other fitting meals instead: item id → recipe.
   const [instead, setInstead] = useState<Record<string, RecipeId>>({});
-  // The change whose ingredients are open.
-  const [openItem, setOpenItem] = useState<string | null>(null);
   // The meals ticked to move with their new days, the one whose day is being chosen, and the meals ticked to remove.
   const [moves, setMoves] = useState<Moves>({});
   const [movingKey, setMovingKey] = useState<string | null>(null);
@@ -298,6 +306,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     setStepOnly(to);
     setLog((l) => {
       const i = l.map((x) => WEB_MESSAGE[x]).lastIndexOf(WEB_MESSAGE[to]);
+      // Already there: the same list, so the web feed doesn't jump back to the message's top on every tick.
+      if (i >= 0 && i === l.length - 1 && l[i] === to) return l;
       return i >= 0 ? [...l.slice(0, i), to] : withStep(l, to);
     });
   };
@@ -321,6 +331,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
   // Find meals for me: the suggestion rules (data/findMeals), worked out when the ideas are shown.
   const ideas = step === 'ideas' || log.includes('ideas') ? findMeals(planner, mealTime) : null;
+  const moodIdeas = step === 'moodIdeas' || log.includes('moodIdeas') ? findMeals(planner, mealTime, ideaMoods) : null;
+  const ideaMoodChoices = useMemo(() => mealMoods(planner, mealTime), [planner, mealTime]);
   const chooseMeal = (id: RecipeId) => {
     setRecipeId(id);
     go('mealLoading');
@@ -336,28 +348,21 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     const next = upcoming(list);
     const can = swapWays(planner, next);
     setDays(next);
-    setOptions((o) => o.filter((x) => x !== 'easier' || can.length > 0));
+    setOption((o) => (o === 'easier' && !can.length ? null : o));
     setMoves({});
     setMovingKey(null);
     setRemoves([]);
+    setMoods([]);
     // Their own habit is the first guess of what easier means; they can untick it.
     setWays(can.includes('time') && rushedWeekday(planner, next) !== null ? ['time'] : []);
     go('options');
   };
-  // The steps the user ticked, in order: Move, Remove, Easier. One with no meals left for it is skipped.
-  const wants = (o: RearrangeOption) => options.includes(o);
-  const moved = wants('move') ? slots.filter((s) => slotKey(s) in moves) : [];
-  const removable = slots.filter((s) => !moved.includes(s));
-  const removed = wants('remove') ? removable.filter((s) => removes.includes(slotKey(s))) : [];
-  const except = [...moved, ...removed].map(slotKey);
-  const exceptId = except.join();
-  // Only the ways that would change one of the meals left are offered, so no choice leads nowhere.
-  const easyWays = useMemo(() => (days.length ? swapWays(planner, days, exceptId ? exceptId.split(',') : []) : []), [planner, days, exceptId]);
-  const nextStep = (from: Step): Step | null => {
-    if (from === 'options' && wants('move')) return 'moveMeals';
-    if ((from === 'options' || from === 'moveMeals') && wants('remove') && removable.length) return 'removeMeals';
-    return wants('easier') && easyWays.length ? 'easierAsk' : null;
-  };
+  const moved = option === 'move' ? slots.filter((s) => slotKey(s) in moves) : [];
+  const removed = option === 'remove' ? slots.filter((s) => removes.includes(slotKey(s))) : [];
+  // Only the ways that would change one of the meals are offered, so no choice leads nowhere.
+  const easyWays = useMemo(() => (days.length ? swapWays(planner, days) : []), [planner, days]);
+  const moodChoices = useMemo(() => (days.length ? swapMoods(planner, days) : []), [planner, days]);
+  const pickedMoods = ways.includes('mood') ? moods.filter((m) => moodChoices.includes(m)) : [];
   /** The user's own moves and removals, for the plan. */
   const ownChanges = (): SuggestedChange[] => [
     ...moved.flatMap<SuggestedChange>((s) => {
@@ -366,7 +371,6 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     }),
     ...removed.map<SuggestedChange>((s) => ({ kind: 'remove', recipeId: s.plan.recipeId, from: { day: s.day, meal: s.plan.meal } })),
   ];
-  const allWays = useMemo(() => (days.length ? swapWays(planner, days) : []), [planner, days]);
   const rushedDay = rushedWeekday(planner, days);
   /** On to the next step from `from`. Web: an earlier message can be answered again, so what followed it goes. */
   const goFrom = (from: Step, to: Step) => {
@@ -374,10 +378,16 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     setHistory((h) => [...(h.includes(from) ? h.slice(0, h.indexOf(from)) : h), from]);
     setStep(to);
   };
+  /** Craving something?: the moods, on their own page. From the ideas for a mood, back to the same page with the moods still picked. */
+  const askMood = (from: Step) => {
+    if (from === 'ideas') return goFrom('ideas', 'moodAsk');
+    rewind('moodAsk');
+    setHistory((h) => (h.includes('moodAsk') ? h.slice(0, h.indexOf('moodAsk')) : h));
+  };
   const toggle = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
-  const toggleOption = (o: RearrangeOption) => {
+  const pickOption = (o: RearrangeOption) => {
     rewind('options');
-    setOptions((list) => toggle(list, o));
+    setOption(o);
   };
   const toggleMove = (s: PlannedSlot) => {
     const key = slotKey(s);
@@ -391,27 +401,46 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     setMoves({ ...moves, [key]: null });
     // Ticked: straight to its new day.
     setMovingKey(key);
+    // Its new day opens under the meal, which can be below the fold: bring it into view.
+    requestAnimationFrame(() => feedRef.current?.querySelector(`[data-move="${key}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
   const toggleRemove = (s: PlannedSlot) => {
     rewind('removeMeals');
     setRemoves((list) => toggle(list, slotKey(s)));
   };
-  /** The button of a step: on to the next one, or, after the last, the changes are made. */
-  const onward = (from: Step) => {
-    const to = nextStep(from);
+  /** Next under "What would help?": on to the step of the option picked. */
+  const startOption = () => {
+    if (!option) return;
     setMovingKey(null);
-    if (!to) return confirmChanges();
-    if (to === 'easierAsk') setWays((list) => list.filter((w) => easyWays.includes(w)));
-    goFrom(from, to);
+    if (option === 'easier') setWays((list) => list.filter((w) => easyWays.includes(w)));
+    goFrom('options', option === 'move' ? 'moveMeals' : option === 'remove' ? 'removeMeals' : 'easierAsk');
   };
   const toggleWay = (w: EasierWay) => {
     rewind('easierAsk');
     setWays((list) => toggle(list, w));
+    // The moods open under the last choice, below the fold on a phone: bring them into view.
+    if (w === 'mood' && !ways.includes('mood')) {
+      requestAnimationFrame(() => feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: 'smooth' }));
+    }
+  };
+  const toggleMood = (m: Mood) => {
+    rewind('easierAsk');
+    setMoods((list) => toggle(list, m));
+  };
+  /** What they asked for, short, for the chip above the changes: "Less time · Warm". */
+  const askedLabel = () => {
+    const picked = [
+      ...EASIER_WAYS.filter((w) => w.id !== 'mood' && ways.includes(w.id)).map((w) => ({ ...w, short: w.id === 'cooked' ? 'Cooked before' : w.label })),
+      ...MOODS.filter((m) => pickedMoods.includes(m.id)).map((m) => ({ ...m, short: m.label })),
+    ];
+    if (picked.length === 1) return picked[0].label;
+    if (picked.length <= 2) return picked.map((p) => p.short).join(' · ');
+    return pickedMoods.length ? `${picked.length} things you picked` : `${picked.length} ways to make it easier`;
   };
   const showChanges = (from: Step) => {
     if (!days.length) return;
     dropOffer();
-    const items = suggestSwaps(planner, days, ways, except);
+    const items = suggestSwaps(planner, days, ways, pickedMoods);
     const next = { id: `offer-${Date.now()}`, items };
     if (items.length) dispatch({ type: 'logOffer', offer: { id: next.id, at: Date.now(), mode: 'together', items } });
     offerRef.current = items.length ? next : null;
@@ -447,7 +476,6 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     if (first) dispatch({ type: 'selectDay', day: first });
     close();
   };
-  const optionsChip = () => promptChip('monthlyCalendar', options.map((o) => OPTION_SHORT[o]).join(' · '));
   // The days picked, for the chip: a run of days as "first – last", a few days by name, more as a count.
   const daysLabel = (() => {
     const list = upcoming(days);
@@ -456,22 +484,34 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     if (list.length > 2 && daysBetween(list[0], list[list.length - 1]).length === list.length) return `${chipLabel(list[0])} – ${chipLabel(list[list.length - 1])}`;
     return list.length <= 3 ? list.map(chipLabel).join(', ') : `${list.length} days`;
   })();
-  const checkBox = (on: boolean, label: string, toggle: () => void) => (
-    <button type="button" className={styles.check} role="checkbox" aria-checked={on} aria-label={label} onClick={toggle}>
+  const checkBox = (on: boolean, label: string, toggle: () => void, role: 'checkbox' | 'radio' = 'checkbox') => (
+    <button type="button" className={styles.check} role={role} aria-checked={on} aria-label={label} onClick={toggle}>
       <CheckRound checked={on} size={16} />
     </button>
   );
-  /** A recipe's ingredients, ticked against the pantry: in your pantry or to buy. */
-  const ingredientList = (id: RecipeId) => (
-    <ul className={styles.ingredientList} aria-label={`${RECIPES[id].name} ingredients`}>
-      {ingredientCheck(planner, id).map((i) => (
-        <li key={i.name} className={i.have ? undefined : styles.missing}>
-          <span>{i.name}</span>
-          <span>{i.have ? 'In your pantry' : 'To buy'}</span>
-        </li>
-      ))}
-    </ul>
-  );
+  /** What a meal needs from the shop, as Figma checklist items: name, how many, unit. */
+  const needsRow = (at: { day: DayKey; meal: MealTime }, id: RecipeId) => {
+    // The ones the pantry has none of, as the card's "Needs 1" counts them.
+    const out = RECIPES[id].ingredients.filter((i) => isOut(pantryStock(planner.pantry, i.name, i.unit))).map((i) => i.name);
+    const needs = planNeeds({ ...planner, cart: [] }, [{ ...at, recipeId: id }]).filter((n) => out.includes(n.name));
+    return needs.length > 0 && (
+      <div className={`${styles.needs} hide-scrollbar`} role="group" aria-label={`To buy for ${RECIPES[id].name}`}>
+        {needs.map((n) => (
+          <DataDisplay
+            key={n.name}
+            type="transparent"
+            pill
+            className={styles.need}
+            labelClassName={styles.needLabel}
+            label={n.name}
+            quantity={n.amount}
+            quantityClassName={styles.needQuantity}
+            unit={n.unit.charAt(0).toUpperCase() + n.unit.slice(1).toLowerCase()}
+          />
+        ))}
+      </div>
+    );
+  };
   /** A swap's meal in one short line: "Easy to cook · 15min · Needs 1" (how many ingredients, when they asked for fewer). */
   const choiceNote = (id: RecipeId) => {
     const a = availability(planner, id);
@@ -480,9 +520,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
     return `${note} · ${a.kind === 'needs' ? `Needs\u00a0${a.missing}` : 'Available'}`;
   };
 
-  /** One swap, a group of its own: which meal it replaces, then
-   *  one card for each meal that fits (ours first, then the others that pass the same test) and one to keep the
-   *  meal as it is; the picked meal's ingredients open under the cards. */
+  /** One swap (Figma create-a-plan-1): the planned meal, then one card for each meal that fits (ours first, then the
+   *  others that pass the same test) and one to keep the meal as it is. The picked card shows what it needs. */
   const changeRow = (item: SuggestionItem) => {
     const c = item.change;
     const name = RECIPES[c.recipeId].name;
@@ -502,46 +541,51 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
         setInstead((m) => ({ ...m, [item.id]: to }));
         setKept((k) => (k.includes(item.id) ? k : [...k, item.id]));
       };
-      const open = openItem === item.id && picked !== 'keep';
-      return (
-        <div key={item.id} className={styles.swapGroup} role="radiogroup" aria-label={`Instead of ${name}, ${chipLabel(c.at.day)}`}>
-          <div className={styles.swapFor}>
-            <MealMarker meal={c.at.meal} size="sm" />
-            <span>
-              Instead of <b>{name}</b> · {chipLabel(c.at.day)}
-            </span>
-          </div>
-          {/* The reason is about our pick, the first card (it can be gone when another swap took it). */}
-          {item.why && fitting[0] === c.toRecipeId && <p className={styles.sectionNote}>Best pick: {item.why}</p>}
-          {fitting.map((id) => (
+      // Why the picked meal fits. Picked by mood alone there is nothing to add: they just chose the mood.
+      const why = picked === 'keep' ? item.why && 'your plan stays as it is.' : picked === c.toRecipeId ? item.why : item.alternatives?.find((a) => a.recipeId === picked)?.reasons[0]?.text;
+      const card = (id: RecipeId, to: RecipeId | 'keep') => {
+        const label = to === 'keep' ? `Keep ${name}` : RECIPES[id].name;
+        return (
+          <div key={to} className={styles.choiceCard}>
             <MealRow
-              key={id}
               className={styles.choice}
-              name={RECIPES[id].name}
+              name={label}
               image={RECIPES[id].thumb}
               description={choiceNote(id)}
-              trailing={<CheckRound checked={picked === id} size={16} />}
-              ariaLabel={`${RECIPES[id].name}${picked === id ? ', picked' : ''}`}
-              onClick={() => choose(id)}
+              trailing={<CheckRound checked={picked === to} size={16} />}
+              ariaLabel={`${label}${picked === to ? ', picked' : ''}`}
+              onClick={() => choose(to)}
             />
-          ))}
-          <MealRow
-            className={styles.choice}
-            name={`Keep ${name}`}
-            image={RECIPES[c.recipeId].thumb}
-            description={choiceNote(c.recipeId)}
-            trailing={<CheckRound checked={picked === 'keep'} size={16} />}
-            ariaLabel={`Keep ${name}${picked === 'keep' ? ', picked' : ''}`}
-            onClick={() => choose('keep')}
-          />
-          {picked !== 'keep' && (
-            <div className={styles.swapIngredients}>
-              <Link variant="outline-all" onClick={() => setOpenItem(open ? null : item.id)}>
-                {open ? 'Hide ingredients' : `${RECIPES[picked].name} ingredients`}
-              </Link>
-              {open && ingredientList(picked)}
+            {picked === to && needsRow(c.at, id)}
+          </div>
+        );
+      };
+      return (
+        <div key={item.id} className={styles.swapGroup} role="group" aria-label={`Instead of ${name}, ${chipLabel(c.at.day)}`}>
+          <div className={styles.planned}>
+            <span className={styles.swapNote}>Planned meal</span>
+            <DataDisplay
+              type="edit"
+              picked
+              className={styles.dateChip}
+              image={RECIPES[c.recipeId].thumb}
+              marker={<MealMarker meal={c.at.meal} size="md" />}
+              label={chipLabel(c.at.day)}
+            />
+          </div>
+          <div className={styles.swapMeals}>
+            <div className={styles.swapHeader}>
+              <h3 className={styles.section}>
+                <Icon name="swapDiagonal" size={16} />
+                Pick a meal to change
+              </h3>
+              {why && <p className={styles.swapNote}>{why.charAt(0).toUpperCase() + why.slice(1)}</p>}
             </div>
-          )}
+            <div className={styles.choiceCards}>
+              {fitting.map((id) => card(id, id))}
+              {card(c.recipeId, 'keep')}
+            </div>
+          </div>
         </div>
       );
     }
@@ -568,15 +612,41 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
       />
     );
   };
-  /** Beside the swaps: what the user already chose to move or remove, as Confirm makes those changes too. */
-  const mealCount = (n: number) => `${n} meal${n === 1 ? '' : 's'}`;
-  const ownNote = [moved.length && `moving ${mealCount(moved.length)}`, removed.length && `removing ${mealCount(removed.length)}`].filter(Boolean).join(' and ');
+
+  /** Move, Remove: makes the changes, once every meal ticked to move has its new day. */
+  const confirmOwn = (
+    <Button variant="default" disabled={(!moved.length && !removed.length) || moved.some((m) => !moves[slotKey(m)])} onClick={confirmChanges}>
+      Confirm
+    </Button>
+  );
+
+  /** The mood choices, as pills. */
+  const moodPills = (choices: Mood[], picked: Mood[], onToggle: (m: Mood) => void) => (
+    <div className={styles.mealTimes} role="group" aria-label="What are you in the mood for?">
+      {MOODS.filter((m) => choices.includes(m.id)).map((m) => (
+        <DataDisplay key={m.id} label={m.label} selected={picked.includes(m.id)} pressed={picked.includes(m.id)} onClick={() => onToggle(m.id)} />
+      ))}
+    </div>
+  );
+  /** Under the ideas, when none of them fits: by mood, or the whole recipe list. */
+  const ideaButtons = (from: Step) => (
+    <>
+      {ideaMoodChoices.length > 0 && (
+        <Button variant="outline" onClick={() => askMood(from)}>
+          {from === 'moodIdeas' ? 'Something else?' : 'Craving something?'}
+        </Button>
+      )}
+      <Button variant="default" onClick={() => go('browse')}>
+        See others
+      </Button>
+    </>
+  );
 
   const hint = (text: string) => () => dispatch({ type: 'showToast', toast: { kind: 'hint', text, durationMs: 2200 } });
 
   /** Find meals for me: a section header, a line under it, and its meals as Figma meal-cards (type=detail). */
   const ideaSection = (icon: IconName, title: string, ids: RecipeId[], note?: string) => (
-    <div className={panel ? styles.webMeals : undefined}>
+    <div className={panel ? styles.webMeals : styles.mealGroup}>
       {panel ? (
         <SectionHeader size="lg" as="h3" titleStyle="label-xlg-medium" icon={<Icon name={icon} size={24} />} title={title} />
       ) : (
@@ -697,6 +767,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
                 label={MEAL_LABEL[m]}
                 onClick={() => {
                   setMealTime(m);
+                  setIdeaMoods([]);
                   setDate(null);
                   // Web: an earlier question can be answered again; what followed it goes.
                   rewind('mealTime');
@@ -712,22 +783,42 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
     case 'ideasLoading':
     case 'ideas':
-      chip = <ListItem picked labelColor="var(--text-action)" image={<Icon name="recipeLg" size={39} />} mealTime={mealTime} label={MEAL_LABEL[mealTime]} />;
-      body = s === 'ideas' && (
+    case 'moodLoading':
+    case 'moodIdeas': {
+      const byMood = s === 'moodLoading' || s === 'moodIdeas';
+      const found = byMood ? moodIdeas : ideas;
+      const moodLabel = ideaMoods.length > 3 ? `${ideaMoods.length} moods` : MOODS.filter((m) => ideaMoods.includes(m.id)).map((m) => m.label).join(' · ');
+      chip = <ListItem picked labelColor="var(--text-action)" image={<Icon name="recipeLg" size={39} />} mealTime={mealTime} label={byMood ? moodLabel : MEAL_LABEL[mealTime]} />;
+      body = (s === 'ideas' || s === 'moodIdeas') && (
         <>
-          <h2 className={styles.heading}>Here&rsquo;s your<br />suggested meal ideas</h2>
-          {!ideas ? (
+          <h2 className={styles.heading}>{byMood ? <>Ideas for<br />your mood</> : <>Here&rsquo;s your<br />suggested meal ideas</>}</h2>
+          {!found ? (
             <p className={styles.empty}>Nothing to suggest yet. Pick any meal, or add what&rsquo;s in your kitchen and ideas will show up here.</p>
           ) : (
             <>
-              {ideaSection('starOutlined', 'Best pick for you', [ideas.best], ideas.why)}
-              {ideas.more.length > 0 && ideaSection('recipe', 'More ideas', ideas.more)}
+              {ideaSection('starOutlined', 'Best pick for you', [found.best], found.why)}
+              {found.more.length > 0 && ideaSection('recipe', 'More ideas', found.more)}
             </>
           )}
-          {/* None of these, or none at all: the whole recipe list, as in Create a plan. */}
+          {/* The buttons stay in view under the list (see actions); on the web an answered message keeps its own. */}
+          {panel && step !== s && <div className={styles.buttonRow}>{ideaButtons(s)}</div>}
+        </>
+      );
+      break;
+    }
+
+    case 'moodAsk':
+      chip = promptChip('recipeLg', 'Craving something');
+      body = (
+        <>
+          <h2 className={styles.heading}>What are you<br />in the mood for?</h2>
+          {moodPills(ideaMoodChoices, ideaMoods, (m) => {
+            rewind('moodAsk');
+            setIdeaMoods((list) => toggle(list, m));
+          })}
           <div className={styles.buttonRow}>
-            <Button variant="default" onClick={() => go('browse')}>
-              See other meals
+            <Button variant="default" disabled={!ideaMoods.length} onClick={() => goFrom('moodAsk', 'moodLoading')}>
+              Show ideas
             </Button>
           </div>
         </>
@@ -735,7 +826,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
       break;
 
     case 'browse':
-      chip = promptChip('recipeLg', 'See other meals');
+      chip = promptChip('recipeLg', 'See others');
       body = (
         <>
           <h2 className={styles.heading}>Pick any meal</h2>
@@ -879,15 +970,15 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
         <>
           <h2 className={styles.heading}>What would help?</h2>
           <p className={styles.note}>
-            {count} meal{count === 1 ? '' : 's'} planned. Pick any.
+            {count} meal{count === 1 ? '' : 's'} planned.
           </p>
-          <div className={styles.options}>
-            {REARRANGE_OPTIONS.filter((o) => o.id !== 'easier' || allWays.length > 0).map((o) => (
-              <ListItem key={o.id} label={o.label} iconButton={checkBox(options.includes(o.id), o.label, () => toggleOption(o.id))} />
+          <div className={styles.options} role="radiogroup" aria-label="What would help?">
+            {REARRANGE_OPTIONS.filter((o) => o.id !== 'easier' || easyWays.length > 0).map((o) => (
+              <ListItem key={o.id} label={o.label} iconButton={checkBox(option === o.id, o.label, () => pickOption(o.id), 'radio')} />
             ))}
           </div>
           <div className={styles.buttonRow}>
-            <Button variant="default" disabled={!options.length} onClick={() => onward('options')}>
+            <Button variant="default" disabled={!option} onClick={startOption}>
               Next
             </Button>
           </div>
@@ -908,7 +999,6 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
     case 'moveMeals': {
       chip = promptChip('monthlyCalendar', 'Move meals to other days');
-      const ready = moved.length > 0 && moved.every((m) => moves[slotKey(m)]);
       body = (
         <>
           <h2 className={styles.heading}>Which meals do you<br />want to move?</h2>
@@ -921,7 +1011,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
               const on = key in moves;
               const to = moves[key];
               return (
-                <div key={key} className={styles.moveMeal}>
+                <div key={key} className={styles.moveMeal} data-move={key}>
                   {mealTick(slot, on, () => toggleMove(slot))}
                   {on && (
                     <DataDisplay
@@ -939,11 +1029,6 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
               );
             })}
           </div>
-          <div className={styles.buttonRow}>
-            <Button variant="default" disabled={!ready} onClick={() => onward('moveMeals')}>
-              {nextStep('moveMeals') ? 'Next' : 'Confirm'}
-            </Button>
-          </div>
         </>
       );
       break;
@@ -956,32 +1041,33 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
           <h2 className={styles.heading}>Which meals do you<br />want to remove?</h2>
           <p className={styles.note}>Tick the meals to take off your plan.</p>
           <div className={styles.options}>
-            {removable.map((slot) => mealTick(slot, removes.includes(slotKey(slot)), () => toggleRemove(slot)))}
-          </div>
-          <div className={styles.buttonRow}>
-            <Button variant="default" disabled={!removed.length} onClick={() => onward('removeMeals')}>
-              {nextStep('removeMeals') ? 'Next' : 'Confirm'}
-            </Button>
+            {slots.map((slot) => mealTick(slot, removes.includes(slotKey(slot)), () => toggleRemove(slot)))}
           </div>
         </>
       );
       break;
 
     case 'easierAsk':
-      chip = optionsChip();
+      chip = promptChip('monthlyCalendar', 'Swap for easier meals');
       body = (
         <>
           <h2 className={styles.heading}>What would make<br />it easier?</h2>
-          <p className={styles.note}>
-            {rushedDay !== null && easyWays.includes('time') ? `You often skip meals on ${WEEKDAY_NAMES[rushedDay]}s because of time. Pick any.` : 'Pick any.'}
-          </p>
+          {rushedDay !== null && easyWays.includes('time') && (
+            <p className={styles.note}>You often skip meals on {WEEKDAY_NAMES[rushedDay]}s because of time.</p>
+          )}
           <div className={styles.options}>
             {EASIER_WAYS.filter((w) => easyWays.includes(w.id)).map((w) => (
               <ListItem key={w.id} label={w.label} iconButton={checkBox(ways.includes(w.id), w.label, () => toggleWay(w.id))} />
             ))}
           </div>
+          {ways.includes('mood') && moodChoices.length > 0 && (
+            <div className={styles.moods}>
+              <h3>What are you in the mood for?</h3>
+              {moodPills(moodChoices, moods, toggleMood)}
+            </div>
+          )}
           <div className={styles.buttonRow}>
-            <Button variant="default" disabled={!ways.length} onClick={() => showChanges('easierAsk')}>
+            <Button variant="default" disabled={!ways.length || (ways.includes('mood') && !pickedMoods.length)} onClick={() => showChanges('easierAsk')}>
               Show changes
             </Button>
           </div>
@@ -991,24 +1077,13 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
     case 'changesLoading':
     case 'changes':
-      // What easier means, when that was the last answer; otherwise the options.
-      chip = options.includes('easier')
-        ? promptChip('monthlyCalendar', ways.length <= 2 ? EASIER_WAYS.filter((w) => ways.includes(w.id)).map((w) => (ways.length > 1 && w.id === 'cooked' ? 'Cooked before' : w.label)).join(' · ') : `${ways.length} ways to make it easier`)
-        : optionsChip();
+      // What easier means to them.
+      chip = promptChip('monthlyCalendar', askedLabel());
       body = s === 'changes' && offer && (
         offer.items.length ? (
           <>
-            <h2 className={styles.heading}>Here&rsquo;s what<br />could change</h2>
-            <p className={styles.note}>
-              Pick a meal, or keep the one you have.{ownNote && ` You’re also ${ownNote}.`}
-            </p>
-            <div className={styles.options}>{offer.items.map(changeRow)}</div>
-            {/* Other options: the back arrow at the top. */}
-            <div className={styles.buttonRow}>
-              <Button variant="default" disabled={!kept.length && !except.length} onClick={confirmChanges}>
-                Confirm
-              </Button>
-            </div>
+            <h2 className={styles.heading}>Here&rsquo;s what could change</h2>
+            <div className={styles.swaps}>{offer.items.map(changeRow)}</div>
           </>
         ) : (
           <>
@@ -1030,6 +1105,22 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
 
   const current = render(step);
   const { inputLabel, placeholder } = current;
+  // Ideas: the buttons sit above the message box, always in view, and the meals scroll behind them.
+  // The same for Confirm under the swaps; on the phone that step has no message box, as in Figma, so the cards get its room.
+  const confirming = step === 'changes' && !!offer?.items.length;
+  const actions =
+    step === 'ideas' || step === 'moodIdeas' ? (
+      ideaButtons(step)
+    ) : confirming ? (
+      // Other options: the back arrow at the top.
+      <Button variant="default" disabled={!kept.length} onClick={confirmChanges}>
+        Confirm
+      </Button>
+    ) : step === 'moveMeals' || step === 'removeMeals' ? (
+      // In view without scrolling, however many meals there are.
+      confirmOwn
+    ) : null;
+  const noMessage = confirming && !panel;
 
   return (
     <>
@@ -1057,7 +1148,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
             <i />
           </div>
         )}
-        <div ref={feedRef} className={`${styles.feed} hide-scrollbar`} style={panel ? undefined : { bottom: inputLabel ? 112 : 128 }}>
+        <div ref={feedRef} className={`${styles.feed} ${actions ? styles.withActions : ''} ${noMessage ? styles.noMessage : ''} hide-scrollbar`} style={panel || actions ? undefined : { bottom: inputLabel ? 112 : 128 }}>
           {/* A new key per message replays the "message arrives" animation. A loading step and the
               reply after it share a key, so the reply just appears under the choice that stays put. */}
           {panel ? (
@@ -1081,7 +1172,8 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
             </div>
           )}
         </div>
-        <div className={styles.message}>
+        {actions && <div className={`${styles.actions} ${noMessage ? styles.noMessage : ''}`}>{actions}</div>}
+        {!noMessage && <div className={styles.message}>
           {inputLabel && <div className={styles.messageLabel}>{inputLabel}</div>}
           <label className={styles.input}>
             <span className={styles.inputIcon}>
@@ -1089,7 +1181,7 @@ export function AssistantSheet({ layout = 'sheet', onClose, onPickingChange, cal
             </span>
             <input type="text" placeholder={placeholder} aria-label={placeholder} />
           </label>
-        </div>
+        </div>}
       </section>
       {step === 'rangeCalendar' && !panel && <DatePicker days={days} onPickDays={pickDays} onClose={() => setStep('rangeAsk')} />}
       {movingSlot && !panel && (

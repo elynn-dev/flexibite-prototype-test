@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Link } from '../../components/Link';
+import { TODAY } from '../../lib/dates';
 import { PanelHeader } from '../../components/PanelHeader';
 import type { DayKey, MealTime, RecipeId } from '../../data/types';
 import { usePlanner, usePlannerDispatch } from '../../state/PlannerContext';
@@ -21,10 +22,12 @@ interface RecipePanelProps {
   calendarEdit: boolean;
   onCalendar: () => void;
   /** The search button by the title: on to the planning page. */
-  onSearch: () => void;
+  onSearch: (slot?: { day: DayKey; meal: MealTime }) => void;
   onClose: () => void;
   /** Opened from the profile's Log: with the Log tab, showing it first. */
   withLog?: boolean;
+  /** Opened from a note on the Notes list: the page scrolls to the note and is ready to type in it. */
+  focusNote?: boolean;
 }
 
 /**
@@ -32,7 +35,7 @@ interface RecipePanelProps {
  * meal that was clicked and lists what's still coming of the same recipe, each date with its own servings;
  * a date picked on the calendar moves the selected one. Save stays disabled until something changes.
  */
-export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onSearch, onClose, withLog }: RecipePanelProps) {
+export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onSearch, onClose, withLog, focusNote }: RecipePanelProps) {
   const { plans, servings: saved, notes } = usePlanner();
   const dispatch = usePlannerDispatch();
   const recipe = WEB_RECIPES[recipeId];
@@ -150,7 +153,7 @@ export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onS
           withLog={withLog}
           stockOrientation="vertical"
           titleAction={
-            <Link variant="outline-all" aria-label="Search recipes" onClick={onSearch}>
+            <Link variant="outline-all" aria-label="Search recipes" onClick={() => onSearch(active?.from && active.from.day >= TODAY ? { day: active.from.day, meal: active.from.meal } : undefined)}>
               <Icon name="search" size={16} />
             </Link>
           }
@@ -164,6 +167,7 @@ export function RecipePanel({ recipeId, day, move, calendarEdit, onCalendar, onS
             setDirty(true);
           }}
           onAddIngredient={notBuilt('Adding ingredients')}
+          focusNote={focusNote}
         />
       </div>
     </SidePanel>

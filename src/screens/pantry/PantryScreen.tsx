@@ -21,6 +21,7 @@ import { usePantryEdits } from './usePantryEdits';
 import { StockCard } from '../../components/StockCard';
 import styles from './Pantry.module.css';
 import { ingredientCutout } from '../../data/ingredients';
+import { isFreshUsed } from '../../data/pantryUse';
 
 const TABS = PANTRY_TABS;
 
@@ -153,10 +154,10 @@ export function PantryScreen() {
     return () => clearTimeout(t);
   }, [arrivedToast, dispatch]);
 
-  const { snack, undo, moveToShelf, removeItem, applyUsed, saveItem: save } = usePantryEdits();
+  const { snack, undo, moveToShelf, markSeen, removeItem, applyUsed, saveItem: save } = usePantryEdits();
   const q = (query ?? '').trim().toLowerCase();
-  const [recent, setRecent] = useState(false);
-  const items = byRecent(pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q)), recent);
+  const [ascending, setAscending] = useState(false);
+  const items = byRecent(pantry.filter((p) => p.location === tab && p.name.toLowerCase().includes(q)), ascending);
   const saveItem = (next: PantryItem) => {
     if (save(next) === 'added') setTab(next.location);
   };
@@ -175,7 +176,7 @@ export function PantryScreen() {
         <div className={`${styles.used} hide-scrollbar`}>
           {/* Figma data-display (type=transparent): the strip's title, before the ingredients */}
           <DataDisplay type="transparent" className={styles.usedHead} labelClassName={styles.usedLabel} label="Used ingredients" uppercase />
-          {usedIngredients.map((u, i) => (
+          {usedIngredients.map((u, i) => isFreshUsed(u) && (
             // Figma data-display (type=outline) with the ingredient's no-background image style
             <DataDisplay
               key={u.name}
@@ -188,6 +189,9 @@ export function PantryScreen() {
               unit={u.unit ?? 'whole'}
               onRemove={() => applyUsed(i)}
               removeLabel={`Apply ${u.name}`}
+              removeIcon="check"
+              onOpen={pantry.some((p) => p.name === u.name) ? () => setOpen(u.name) : undefined}
+              openLabel={`Open ${u.name}`}
             />
           ))}
         </div>
@@ -201,15 +205,18 @@ export function PantryScreen() {
         />
 
         <div className={styles.bar}>
-          <Button variant="default" aria-label="Add ingredient" onClick={() => setOpen('new')}>
+          <Button variant="default" icon aria-label="Add ingredient" onClick={() => setOpen('new')}>
             <Icon name="plusWhiteThick" size={20} />
           </Button>
           <div className={styles.barRight}>
             <SearchButton value={query} onChange={setQuery} />
-            <Button variant={recent ? 'default' : 'outline'} aria-label="Sort by recently updated" aria-pressed={recent} onClick={() => setRecent((r) => !r)}>
-              <span style={{ display: 'grid', filter: recent ? 'invert(1)' : undefined }}>
-                <Icon name="sort" size={20} />
-              </span>
+            <Button
+              variant="outline"
+              icon
+              aria-label={ascending ? 'Order: oldest first' : 'Order: most recent first'}
+              onClick={() => setAscending((a) => !a)}
+            >
+              <Icon name={ascending ? 'sortAscending' : 'sort'} size={20} />
             </Button>
           </div>
         </div>
@@ -236,7 +243,11 @@ export function PantryScreen() {
                     item={it}
                     lifted={drag?.name === it.name}
                     onPress={(e) => startPress(e, it)}
-                    onOpen={() => !justDragged.current && setOpen(it.name)}
+                    onOpen={() => {
+                      if (justDragged.current) return;
+                      markSeen(it.name);
+                      setOpen(it.name);
+                    }}
                     onDelete={() => removeItem(it.name)}
                   />
                 ))}

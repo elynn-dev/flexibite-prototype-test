@@ -22,3 +22,23 @@ html.panel-dragging * {
 html.panel-dragging main {
   transition: none;
 }
+
+/* Print: the calendar with its planned meals, then the notes; no header, shelf, menu or panels. */
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-print-hide],
+  [data-app] > :not(main) {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    zoom: 0.85;
+  }
+}

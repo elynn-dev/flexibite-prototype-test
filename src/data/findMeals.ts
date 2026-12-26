@@ -2,6 +2,7 @@ import type { PlannerState } from '../state/plannerReducer';
 import type { DayKey, MealTime, RecipeId } from './types';
 import { prepMinutes, suits } from './avoid';
 import { IDEAS_MONTHS, availability, mealHistory } from './history';
+import { MOODS, matchMoods, type Mood } from './moods';
 import { isDropped, rushedWeekday } from './patterns';
 import { isOut, pantryStock } from './pantryUse';
 import { RECIPE_MEALS } from './recipeTags';
@@ -24,14 +25,16 @@ export interface RankedMeal {
   missing: string[];
   minutes: number | null;
   liked: boolean;
+  /** Last rated Love it! */
+  loved: boolean;
   /** Times cooked in the last IDEAS_MONTHS months. */
   times: number;
   /** The weekday it's for, when that is one often skipped for "No time" (0 = Sunday). */
   rushed: number | null;
 }
 
-/** How many meals follow the best pick: a few, not a catalogue. */
-const MORE = 4;
+/** How many meals follow the best pick: a few, so there's little to scroll (See others has them all). */
+const MORE = 2;
 /** A meal already planned within this many days of the day it's for (that day included) isn't suggested again. */
 const PLANNED_DAYS = 7;
 /** Cooked this many times in the last IDEAS_MONTHS months counts as "often". */
@@ -68,7 +71,7 @@ export function judgeMeal(state: PlannerState, id: RecipeId, day: DayKey, boost:
     weight('often') * (0.75 * Math.min(1, eaten.length / OFTEN) + (liked ? 0.25 : 0)) +
     weight('quick') * (rushed === null ? 1 : 2) * (minutes === null ? 0 : Math.max(0, 1 - minutes / SLOW)) +
     weight('easy') * EASE[RECIPES[id].difficulty];
-  return { id, score, missing, minutes, liked, times: eaten.length, rushed };
+  return { id, score, missing, minutes, liked, loved: feeling === 'love', times: eaten.length, rushed };
 }
 
 /**
@@ -98,7 +101,8 @@ export function rankMeals(state: PlannerState, meal: MealTime, day: DayKey, boos
     .sort((a, b) => b.score - a.score);
 }
 
-/** Why a meal is on top, in one sentence. The card already shows the time and difficulty: this says what it can't. */
+/** Why a meal is on top, in one sentence. The card already shows the time and difficulty: this says what it can't.
+ *  The mood asked for isn't repeated: they just picked it. */
 export function whyMeal({ missing, times, rushed, minutes, liked }: RankedMeal): string {
   const have =
     missing.length === 0
@@ -120,10 +124,24 @@ export function whyMeal({ missing, times, rushed, minutes, liked }: RankedMeal):
   return `${have}${also ? `, and ${also}` : ''}.`;
 }
 
-/** Find meals for me: the best pick for a meal, why, and the next best. */
-export function findMeals(state: PlannerState, meal: MealTime): MealSuggestions | null {
-  const [best, ...rest] = rankMeals(state, meal, TODAY);
+/** Find meals for me: the best pick for a meal, why, and the next best. In the mood for something (`moods`): only meals
+ *  that are at least one of them: those that are more of them first, then those not among the ideas just shown (they
+ *  didn't fit, or a mood wouldn't be asked), then the usual order. */
+export function findMeals(state: PlannerState, meal: MealTime, moods: Mood[] = []): MealSuggestions | null {
+  const fits = (m: RankedMeal) => matchMoods(m, moods);
+  const all = rankMeals(state, meal, TODAY);
+  const shown = all.slice(0, 1 + MORE);
+  // The sort keeps the ranking for equal ones.
+  const [best, ...rest] = moods.length
+    ? all.filter((m) => fits(m).length > 0).sort((a, b) => fits(b).length - fits(a).length || Number(shown.includes(a)) - Number(shown.includes(b)))
+    : all;
   return best ? { best: best.id, why: whyMeal(best), more: rest.slice(0, MORE).map((r) => r.id) } : null;
+}
+
+/** The moods at least one suggestable meal is, for this meal time; only those are offered. */
+export function mealMoods(state: PlannerState, meal: MealTime): Mood[] {
+  const ranked = rankMeals(state, meal, TODAY);
+  return MOODS.map((m) => m.id).filter((m) => ranked.some((r) => matchMoods(r, [m]).length > 0));
 }
 
 /** The line under a suggested meal's name (Figma meal-card: "Easy to cook · 20min"). */
